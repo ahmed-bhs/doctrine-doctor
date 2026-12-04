@@ -371,6 +371,23 @@ GRANT SELECT ON database.* TO 'app_user'@'localhost';
 - `explain_queries: false` - Disable if database user lacks permissions or for performance
 - Higher `min_rows_scanned` reduces false positives on small tables
 
+#### OR Across Joined Tables Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        or_across_joined_tables:
+            enabled: true
+            min_execution_time_ms: 10
+            critical_execution_time_ms: 100
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+| `min_execution_time_ms` | float | `10` | Queries faster than this are not reported |
+| `critical_execution_time_ms` | float | `100` | From this execution time, the issue is critical instead of a warning |
+
 ---
 
 #### Hydration Analyzer

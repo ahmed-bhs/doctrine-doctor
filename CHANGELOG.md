@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `OrAcrossJoinedTables`: a WHERE whose OR branches filter different joined tables (`s.user_id = :user OR m.id = :user`).
+  The database can only test it on joined rows, so no index narrows the join first. The suggestion moves each branch
+  into an `IN` subquery. Queries under `min_execution_time_ms` (10) are skipped, and the issue is critical from
+  `critical_execution_time_ms` (100).
 - French translation: `locale: fr` shows the profiler panel, the `doctrine:doctor:analyze` command, the issue titles
   and descriptions and the suggestions in French. English stays the default and the fallback for a missing text. The
   translations live in `translations/fr.php`; code examples are not translated.

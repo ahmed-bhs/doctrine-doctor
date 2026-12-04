@@ -352,6 +352,14 @@ services:
         tags:
             - { name: doctrine_doctor.analyzer }
 
+    AhmedBhs\DoctrineDoctor\Analyzer\Performance\OrAcrossJoinedTablesAnalyzer:
+        arguments:
+            $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'
+            $minExecutionTimeMs: '%doctrine_doctor.analyzers.or_across_joined_tables.min_execution_time_ms%'
+            $criticalExecutionTimeMs: '%doctrine_doctor.analyzers.or_across_joined_tables.critical_execution_time_ms%'
+        tags:
+            - { name: doctrine_doctor.analyzer }
+
     AhmedBhs\DoctrineDoctor\Analyzer\Performance\BulkInsertAnalyzer:
         arguments:
             $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'

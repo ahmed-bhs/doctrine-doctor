@@ -32,6 +32,7 @@ enum IssueType: string
     case GET_REFERENCE = 'get_reference';
     case CARTESIAN_PRODUCT = 'cartesian_product';
     case CARTESIAN_PRODUCT_RISK = 'cartesian_product_risk';
+    case OR_ACROSS_JOINED_TABLES = 'or_across_joined_tables';
     case UNUSED_EAGER_LOAD = 'unused_eager_load';
     case EAGER_LOADING_MAPPING = 'eager_loading_mapping';
     case GEDMO_LOGGABLE = 'gedmo_loggable';

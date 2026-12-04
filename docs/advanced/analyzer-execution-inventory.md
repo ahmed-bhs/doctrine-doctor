@@ -51,6 +51,7 @@ These checks need SQL or other context captured while a request runs.
 - `NPlusOneAnalyzer`
 - `NPlusOneSqlAnalyzer`
 - `NullComparisonAnalyzer`
+- `OrAcrossJoinedTablesAnalyzer`
 - `OrderByNullableLeadingColumnAnalyzer`
 - `OrderByWithoutLimitAnalyzer`
 - `PaginationWithoutOrderByAnalyzer`
