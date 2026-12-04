@@ -215,6 +215,7 @@ services:
             $slowQueryThreshold: '%doctrine_doctor.analyzers.missing_index.slow_query_threshold%'
             $minRowsScanned: '%doctrine_doctor.analyzers.missing_index.min_rows_scanned%'
             $enabled: '%doctrine_doctor.analyzers.missing_index.explain_queries%'
+            $maxFilteredPercentForInefficientIndex: '%doctrine_doctor.analyzers.missing_index.inefficient_index_max_filtered_percent%'
 
     AhmedBhs\DoctrineDoctor\Analyzer\Performance\MissingIndexAnalyzer:
         arguments:

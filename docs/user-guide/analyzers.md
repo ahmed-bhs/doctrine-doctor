@@ -60,9 +60,10 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 #### 3.2.2 MissingIndexAnalyzer
 
 - **Severity**: Critical
-- **Purpose**: Identifies queries doing full table scans
-- **Detection**: Database EXPLAIN plan analysis
+- **Purpose**: Identifies queries doing full table scans, and indexes that read many rows the WHERE then discards
+- **Detection**: Database EXPLAIN plan analysis. On MySQL and MariaDB, an index whose rows the WHERE mostly discards (`filtered` at or below `inefficient_index_max_filtered_percent`, 10% by default, over `min_rows_scanned` rows) is reported as an inefficient index, with a composite index covering the filtered columns
 - **Impact**: 10-1000x performance improvement
+- **Limit**: plain EXPLAIN gives estimates. Row estimates gone wrong (a nested loop scanning its inner table thousands of times) and sorts spilling to disk only show in `EXPLAIN ANALYZE`, which Doctrine Doctor does not run
 
 #### 3.2.3 FlushInLoopAnalyzer
 
@@ -108,7 +109,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | Analyzer ID | Detection Method | Typical Impact | Configuration |
 |-------------|------------------|----------------|---------------|
 | NPlusOneAnalyzer | Query signature matching | 90-99% query reduction | `threshold: 5` |
-| MissingIndexAnalyzer | EXPLAIN analysis | 10-1000x speedup | `slow_query_threshold: 50` |
+| MissingIndexAnalyzer | EXPLAIN analysis | 10-1000x speedup | `slow_query_threshold: 50`, `inefficient_index_max_filtered_percent: 10` |
 | SlowQueryAnalyzer | Execution time | Direct | `threshold: 100` (ms) |
 | HydrationAnalyzer | Result set size | 50-80% memory reduction | `row_threshold: 99` |
 | FlushInLoopAnalyzer | Trace analysis | 10-100x | `flush_count_threshold: 5` |

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The database can only test it on joined rows, so no index narrows the join first. The suggestion moves each branch
   into an `IN` subquery. Queries under `min_execution_time_ms` (10) are skipped, and the issue is critical from
   `critical_execution_time_ms` (100).
+- `MissingIndex` reports an index that is used but whose rows the WHERE mostly discards (MySQL and MariaDB, `filtered`
+  at or below `inefficient_index_max_filtered_percent`, 10% by default), with a composite index on the filtered columns.
 - French translation: `locale: fr` shows the profiler panel, the `doctrine:doctor:analyze` command, the issue titles
   and descriptions and the suggestions in French. English stays the default and the fallback for a missing text. The
   translations live in `translations/fr.php`; code examples are not translated.

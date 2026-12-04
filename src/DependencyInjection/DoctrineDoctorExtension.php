@@ -125,6 +125,7 @@ class DoctrineDoctorExtension extends Extension implements PrependExtensionInter
         $containerBuilder->setParameter('doctrine_doctor.analyzers.missing_index.slow_query_threshold', $analyzers['missing_index']['slow_query_threshold']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.missing_index.min_rows_scanned', $analyzers['missing_index']['min_rows_scanned']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.missing_index.explain_queries', $analyzers['missing_index']['explain_queries']);
+        $containerBuilder->setParameter('doctrine_doctor.analyzers.missing_index.inefficient_index_max_filtered_percent', $analyzers['missing_index']['inefficient_index_max_filtered_percent']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.find_all.threshold', $analyzers['find_all']['threshold']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.get_reference.threshold', $analyzers['get_reference']['threshold']);
 

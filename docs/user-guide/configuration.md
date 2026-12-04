@@ -347,6 +347,7 @@ doctrine_doctor:
             slow_query_threshold: 100
             min_rows_scanned: 1000
             explain_queries: true
+            inefficient_index_max_filtered_percent: 10
 ```
 
 | Parameter | Type | Default | Description |
@@ -355,6 +356,7 @@ doctrine_doctor:
 | `slow_query_threshold` | integer | `100` | Minimum execution time (ms) to trigger EXPLAIN analysis |
 | `min_rows_scanned` | integer | `1000` | Minimum rows scanned to recommend index |
 | `explain_queries` | boolean | `true` | Execute EXPLAIN queries (requires database permissions) |
+| `inefficient_index_max_filtered_percent` | float | `10` | MySQL/MariaDB: report a used index when the WHERE keeps this share of its rows or less (`filtered` column of EXPLAIN), over `min_rows_scanned` rows |
 
 **Database Permission Requirements**:
 
