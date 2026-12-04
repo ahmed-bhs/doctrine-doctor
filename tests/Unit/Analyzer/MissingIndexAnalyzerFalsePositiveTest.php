@@ -288,11 +288,9 @@ final class MissingIndexAnalyzerFalsePositiveTest extends TestCase
             'Should suggest index for full table scan with rows above threshold (2000 >= 1000)',
         );
 
-        if (count($issues) > 0) {
-            $suggestion = $issues[0]->getSuggestion();
-            self::assertInstanceOf(SuggestionInterface::class, $suggestion);
-            self::assertStringContainsString('archived', $suggestion->getCode());
-        }
+        $suggestion = $issues[0]->getSuggestion();
+        self::assertInstanceOf(SuggestionInterface::class, $suggestion);
+        self::assertStringContainsString('archived', $suggestion->getCode());
     }
 
     #[Test]

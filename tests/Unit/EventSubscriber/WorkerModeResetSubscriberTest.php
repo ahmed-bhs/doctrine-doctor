@@ -54,11 +54,7 @@ final class WorkerModeResetSubscriberTest extends TestCase
     {
         $events = $this->subscriber::getSubscribedEvents();
 
-        $terminateConfig = $events[KernelEvents::TERMINATE];
-
-        self::assertIsArray($terminateConfig);
-        self::assertSame('onKernelTerminate', $terminateConfig[0]);
-        self::assertSame(-2048, $terminateConfig[1]);
+        self::assertSame(['onKernelTerminate', -2048], $events[KernelEvents::TERMINATE]);
     }
 
     #[Test]

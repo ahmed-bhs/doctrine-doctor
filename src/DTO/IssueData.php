@@ -100,7 +100,7 @@ final class IssueData
             type: $data['type'] ?? 'unknown',
             title: $data['title'] ?? 'Unknown Issue',
             description: $data['description'] ?? 'No description',
-            severity: Severity::fromString($data['severity'] ?? Severity::INFO),
+            severity: Severity::fromString($data['severity'] ?? Severity::INFO->value),
             suggestion: $data['suggestion'] ?? null,
             queries: $queries,
             backtrace: $data['backtrace'] ?? null,
