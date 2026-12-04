@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** @var array<string, mixed> $context */
 $table = (string) ($context['table'] ?? 'table');
 $indexName = (string) ($context['index_name'] ?? 'idx');
-$columns = array_values(array_map('strval', (array) ($context['columns'] ?? [])));
+$columns = array_values(array_map(strval(...), (array) ($context['columns'] ?? [])));
 $rows = (int) ($context['rows'] ?? 0);
 $filtered = (string) ($context['filtered'] ?? '');
 $e = fn (?string $s): string => htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
