@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /** @var array<string, mixed> $context */
-$tables = array_map('strval', (array) ($context['tables'] ?? []));
+$tables = array_map(strval(...), (array) ($context['tables'] ?? []));
 $e = fn (?string $s): string => htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
 
 ob_start();
