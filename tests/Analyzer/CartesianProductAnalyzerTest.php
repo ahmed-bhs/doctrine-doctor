@@ -17,8 +17,11 @@ use AhmedBhs\DoctrineDoctor\Analyzer\Performance\CartesianProductAnalyzer;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactory;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory;
 use AhmedBhs\DoctrineDoctor\Template\Renderer\InMemoryTemplateRenderer;
+use AhmedBhs\DoctrineDoctor\Tests\Fixtures\Entity\CartesianFetchJoinTest\Conference;
 use AhmedBhs\DoctrineDoctor\Tests\Integration\PlatformAnalyzerTestHelper;
 use AhmedBhs\DoctrineDoctor\Tests\Support\QueryDataBuilder;
+use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
+use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -26,14 +29,16 @@ final class CartesianProductAnalyzerTest extends TestCase
 {
     private CartesianProductAnalyzer $analyzer;
 
+    private EntityManager $entityManager;
+
     protected function setUp(): void
     {
         $renderer = new InMemoryTemplateRenderer();
         $suggestionFactory = new SuggestionFactory($renderer);
         $issueFactory = new IssueFactory();
         $sqlExtractor = new SqlStructureExtractor();
-        $entityManager = PlatformAnalyzerTestHelper::createTestEntityManager();
-        $collectionJoinDetector = new CollectionJoinDetector($entityManager, $sqlExtractor);
+        $this->entityManager = PlatformAnalyzerTestHelper::createTestEntityManager();
+        $collectionJoinDetector = new CollectionJoinDetector($this->entityManager, $sqlExtractor);
 
         $this->analyzer = new CartesianProductAnalyzer(
             $issueFactory,
@@ -185,12 +190,13 @@ final class CartesianProductAnalyzerTest extends TestCase
     }
 
     #[Test]
-    public function it_ignores_inner_joins(): void
+    public function it_ignores_inner_joins_used_only_to_filter(): void
     {
         $queries = QueryDataBuilder::create()
-            ->addQuery('SELECT u0_.id, o1_.id, bp2_.id FROM users u0_ ' .
+            ->addQuery('SELECT u0_.id, u0_.name FROM users u0_ ' .
                 'INNER JOIN orders o1_ ON u0_.id = o1_.user_id ' .
-                'INNER JOIN blog_posts bp2_ ON u0_.id = bp2_.author_id')
+                'INNER JOIN blog_posts bp2_ ON u0_.id = bp2_.author_id ' .
+                'WHERE o1_.total > 100 AND bp2_.published = 1')
             ->build();
 
         $issues = $this->analyzer->analyze($queries);
@@ -199,6 +205,69 @@ final class CartesianProductAnalyzerTest extends TestCase
         $cartesianIssues = array_filter($issuesArray, static fn ($issue) => str_contains((string) $issue->getTitle(), 'Cartesian Product'));
 
         self::assertCount(0, $cartesianIssues);
+    }
+
+    #[Test]
+    public function it_detects_collections_fetched_with_inner_joins(): void
+    {
+        $queries = QueryDataBuilder::create()
+            ->addQuery('SELECT u0_.id, o1_.id, bp2_.id FROM users u0_ ' .
+                'INNER JOIN orders o1_ ON u0_.id = o1_.user_id ' .
+                'INNER JOIN blog_posts bp2_ ON u0_.id = bp2_.author_id')
+            ->build();
+
+        $issues = $this->analyzer->analyze($queries)->toArray();
+
+        self::assertCount(1, $issues);
+        self::assertSame(IssueType::CARTESIAN_PRODUCT->value, $issues[0]->getType());
+    }
+
+    #[Test]
+    public function it_detects_one_collection_fetched_with_an_inner_join_and_one_with_a_left_join(): void
+    {
+        $queries = QueryDataBuilder::create()
+            ->addQuery('SELECT u0_.id, o1_.id, bp2_.id FROM users u0_ ' .
+                'INNER JOIN orders o1_ ON u0_.id = o1_.user_id ' .
+                'LEFT JOIN blog_posts bp2_ ON u0_.id = bp2_.author_id')
+            ->build();
+
+        self::assertCount(1, $this->analyzer->analyze($queries));
+    }
+
+    #[Test]
+    public function it_detects_many_to_many_collections_fetched_with_inner_joins(): void
+    {
+        $sql = $this->entityManager->createQueryBuilder()
+            ->select('c, speaker, sponsor')
+            ->from(Conference::class, 'c')
+            ->join('c.speakers', 'speaker')
+            ->join('c.sponsors', 'sponsor')
+            ->getQuery()
+            ->getSQL();
+        self::assertIsString($sql);
+
+        $issues = $this->analyzer->analyze(QueryDataBuilder::create()->addQuery($sql)->build())->toArray();
+
+        self::assertCount(1, $issues);
+        self::assertSame(IssueType::CARTESIAN_PRODUCT->value, $issues[0]->getType());
+    }
+
+    #[Test]
+    public function it_accepts_many_to_many_collections_fetched_in_separate_queries(): void
+    {
+        $builder = QueryDataBuilder::create();
+        foreach (['speakers', 'sponsors'] as $collection) {
+            $sql = $this->entityManager->createQueryBuilder()
+                ->select('c, item')
+                ->from(Conference::class, 'c')
+                ->join(sprintf('c.%s', $collection), 'item')
+                ->getQuery()
+                ->getSQL();
+            self::assertIsString($sql);
+            $builder->addQuery($sql);
+        }
+
+        self::assertCount(0, $this->analyzer->analyze($builder->build()));
     }
 
     #[Test]

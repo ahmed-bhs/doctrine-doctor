@@ -23,6 +23,7 @@ ob_start();
 <div class="alert alert-warning">
     <?php echo t('The query fetch-joins %d collections (%s), so their rows multiply:', (int) $joinCount, implode(', ', array_map($e, $tables))); ?>
     <?php echo t('1 user with 3 accounts and 2 sessions returns 6 rows. One query per collection returns 3 + 2 rows instead.'); ?>
+    <?php echo t('An INNER JOIN multiplies the rows the same way as a LEFT JOIN once the collection is selected.'); ?>
 </div>
 
 <div class="query-item"><pre><code class="language-php">// Step 1: the roots with the first collection

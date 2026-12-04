@@ -42,6 +42,11 @@ $qb-&gt;select('u')-&gt;from(User::class, 'u')-&gt;orderBy('u.createdAt', 'DESC'
 $qb-&gt;select('u')-&gt;from(User::class, 'u')-&gt;orderBy('u.createdAt', 'DESC')
    -&gt;setMaxResults(10);</code></pre></div>
 
+<?php if (1 === preg_match('/\bWHERE\b/i', $originalQuery)) { ?>
+<p><?= t('With a WHERE, a LIMIT alone can make the database walk the sort index and read most of the table to find the first matches. Index the filter column, then the sort column:') ?></p>
+<div class="query-item"><pre><code class="language-php">#[ORM\Index(columns: ['author_id', 'created_at'])]</code></pre></div>
+<?php } ?>
+
 <p><?= t('If the order does not matter, remove the ORDER BY.') ?></p>
 <?php } ?>
 

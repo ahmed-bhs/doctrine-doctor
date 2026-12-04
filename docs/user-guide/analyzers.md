@@ -76,6 +76,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 - **Severity**: Warning
 - **Purpose**: Flags queries exceeding execution time threshold
 - **Detection**: Direct execution time measurement
+- **Next step**: its suggestion lists what to look for in `EXPLAIN ANALYZE`: `Rows Removed by Filter`, a sort index read for a LIMIT, a `Join Filter` with OR, a `Nested Loop` with wrong estimates, a sort spilling to disk
 
 #### 3.2.5 HydrationAnalyzer
 
@@ -87,7 +88,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 
 - **Severity**: Critical
 - **Purpose**: Detects cartesian product risks caused by joining multiple collections
-- **Detection**: Correlates multi-collection JOIN patterns with grouped N+1 collection behavior
+- **Detection**: Correlates multi-collection JOIN patterns with grouped N+1 collection behavior. A collection counts when it is LEFT JOINed, or INNER JOINed with its columns selected (a fetch join); an INNER JOIN that only filters is left out
 - **Impact**: Prevents row explosion, duplicate hydration, memory spikes, and severe slowdowns
 - **Example**: Joining multiple to-many associations in one query creates `N x M` result multiplication
 

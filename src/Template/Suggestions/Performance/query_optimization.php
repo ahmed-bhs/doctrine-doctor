@@ -23,6 +23,14 @@ ob_start();
     <?php echo t('Run EXPLAIN on it to find the missing index or the scan.'); ?>
 </div>
 <div class="query-item"><pre><code class="language-<?php echo $isPHP ? 'php' : 'sql'; ?>"><?php echo $e($code); ?></code></pre></div>
+<p><?php echo t('Run it with EXPLAIN ANALYZE and look for:'); ?></p>
+<ul>
+    <li><?php echo t('<code>Rows Removed by Filter</code> much larger than the rows returned: the index does not cover the filter, add a composite index.'); ?></li>
+    <li><?php echo t('An index on the ORDER BY column read for a LIMIT: index the filter column, then the sort column.'); ?></li>
+    <li><?php echo t('A <code>Join Filter</code> with OR on two tables: move each branch into an <code>IN</code> subquery.'); ?></li>
+    <li><?php echo t('A <code>Nested Loop</code> with far more actual rows than estimated: refresh the statistics with ANALYZE.'); ?></li>
+    <li><?php echo t('<code>Sort Method: external merge</code> (PostgreSQL) or <code>Using temporary; Using filesort</code> (MySQL): the sort spills to disk, add an index or a LIMIT.'); ?></li>
+</ul>
 <?php if ('' !== $optimization) { ?>
 <p><?php echo nl2br($e($optimization)); ?></p>
 <?php } ?>
