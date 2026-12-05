@@ -97,6 +97,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `CartesianProduct`: the multi-step hydration code uses the entity the query starts from and its associations
+  (`FROM App\Entity\Product p LEFT JOIN p.variants`). It used a fixed `User` entity and the joined table names as
+  associations (`u.sylius_product_variant`), which is not valid DQL.
 - The index suggested for a filtered and sorted query puts the filtered columns first, then the sort column, and keeps
   the column spelling (`createdAt`, not `createdat`). It led with the sort column, which reads the table in that order.
 - An inefficient index or an OR across joined tables on a slow query is no longer hidden behind the `Slow Query`
