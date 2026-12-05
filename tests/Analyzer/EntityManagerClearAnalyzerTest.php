@@ -202,17 +202,15 @@ final class EntityManagerClearAnalyzerTest extends TestCase
         // 20 close operations (70% of 25 = 17.5, so this should pass)
         for ($i = 1; $i <= 20; $i++) {
             $queries->addQueryWithOrmBacktrace("INSERT INTO products (name) VALUES ('Product {$i}')", 0.002);
-            if ($i <= 20) { // @phpstan-ignore-line Always true but kept for clarity
-                $queries->addQuery("SELECT 1", 0.1);  // Small gap
-            }
+            $queries->addQuery("SELECT 1", 0.1);  // Small gap
         }
 
         // 5 far operations
-        for ($i = 21; $i <= 25; $i++) {
+        for ($far = 21; $far <= 25; $far++) {
             for ($j = 1; $j <= 15; $j++) {
                 $queries->addQuery("SELECT * FROM other_table WHERE id = {$j}", 0.5);
             }
-            $queries->addQueryWithOrmBacktrace("INSERT INTO products (name) VALUES ('Product {$i}')", 0.002);
+            $queries->addQueryWithOrmBacktrace("INSERT INTO products (name) VALUES ('Product {$far}')", 0.002);
         }
 
         // Act
