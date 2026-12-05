@@ -769,6 +769,7 @@ final class IssueDeduplicatorTest extends TestCase
     {
         yield 'index that keeps few of the rows it reads' => [IssueType::INEFFICIENT_INDEX_USE->value, 'Index IDX_ADMIN on audit_log keeps 10% of the rows it reads'];
         yield 'OR across joined tables' => [IssueType::OR_ACROSS_JOINED_TABLES->value, 'OR Across Joined Tables (product, product_variant)'];
+        yield 'cursor on a column that does not identify a row' => [IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value, 'Cursor Pagination on Non-Unique Column audit_log.created_at'];
     }
 
     #[Test]
