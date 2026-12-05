@@ -41,12 +41,23 @@ final readonly class QueryColumnExtractor
         $columns = array_merge($columns, $this->extractWhereColumns($sql));
         $columns = array_merge($columns, $this->extractJoinColumns($sql));
 
-        // ORDER BY columns are added at the beginning (better index candidates)
-        $orderByColumns = $this->extractOrderByColumns($sql);
-        $columns        = array_merge($orderByColumns, $columns);
+        // The filtered columns narrow the rows first, then the ORDER BY columns give them in order:
+        // an index led by the sort column would read the table in that order and filter row by row.
+        $columns = array_merge($columns, $this->extractOrderByColumns($sql));
 
         // Remove duplicates and limit to 3 columns
-        return array_slice($this->removeDuplicateColumns($columns), 0, 3);
+        return array_map(
+            fn (string $column): string => $this->asWrittenIn($sql, $column),
+            array_slice($this->removeDuplicateColumns($columns), 0, 3),
+        );
+    }
+
+    /**
+     * The parser lowercases some names: a camelCase column such as createdAt keeps its SQL spelling.
+     */
+    private function asWrittenIn(string $sql, string $column): string
+    {
+        return 1 === preg_match('/(?<![\w$])(' . preg_quote($column, '/') . ')(?!\w)/i', $sql, $match) ? $match[1] : $column;
     }
 
     /**
@@ -106,7 +117,7 @@ final readonly class QueryColumnExtractor
 
         foreach ($columns as $column) {
             if (!in_array(strtoupper($column), $sqlKeywords, true)) {
-                $filtered[] = strtolower($column);
+                $filtered[] = $column;
             }
         }
 
@@ -123,7 +134,7 @@ final readonly class QueryColumnExtractor
         $unique = [];
 
         foreach ($columns as $column) {
-            if (!in_array($column, $unique, true)) {
+            if (!in_array(strtolower($column), array_map(strtolower(...), $unique), true)) {
                 $unique[] = $column;
             }
         }

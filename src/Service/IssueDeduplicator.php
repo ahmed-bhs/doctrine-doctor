@@ -107,6 +107,9 @@ final readonly class IssueDeduplicator
             IssueType::FILTERED_FETCH_JOIN->value,
             // A leading wildcard is its own cause, distinct from a function wrapping the same column.
             'ineffective_like_pattern',
+            // Causes of a slow query: they say what to change, the slow query finding only that it is slow.
+            IssueType::INEFFICIENT_INDEX_USE->value,
+            IssueType::OR_ACROSS_JOINED_TABLES->value,
         ];
 
         if (in_array($type, $selfContainedTypes, true)) {

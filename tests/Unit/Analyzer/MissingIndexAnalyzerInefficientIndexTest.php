@@ -80,6 +80,17 @@ final class MissingIndexAnalyzerInefficientIndexTest extends TestCase
     }
 
     #[Test]
+    public function its_index_puts_the_filtered_columns_before_the_sort_column(): void
+    {
+        $sql = 'SELECT a0_.id FROM audit_log a0_ WHERE a0_.admin_id = 21 AND a0_.action = \'order.export\' ORDER BY a0_.createdAt DESC LIMIT 50';
+        $issues = $this->analyzeWithExplain(['table' => 'a0_', 'key' => 'idx_admin', 'possible_keys' => 'idx_admin', 'rows' => 99543, 'filtered' => 10.0, 'Extra' => 'Using where; Using filesort'], sql: $sql);
+
+        $suggestion = $issues[0]->getSuggestion();
+        self::assertNotNull($suggestion);
+        self::assertStringContainsString('(admin_id, action, createdAt)', $suggestion->getCode());
+    }
+
+    #[Test]
     public function a_full_scan_is_still_reported_as_a_missing_index(): void
     {
         $issues = $this->analyzeWithExplain(['type' => 'ALL', 'key' => null, 'possible_keys' => null, 'rows' => 48225, 'filtered' => 0.03]);
@@ -101,7 +112,7 @@ final class MissingIndexAnalyzerInefficientIndexTest extends TestCase
      *
      * @return list<\AhmedBhs\DoctrineDoctor\Issue\IssueInterface>
      */
-    private function analyzeWithExplain(array $overrides, MissingIndexAnalyzerConfig $config = new MissingIndexAnalyzerConfig()): array
+    private function analyzeWithExplain(array $overrides, MissingIndexAnalyzerConfig $config = new MissingIndexAnalyzerConfig(), string $sql = self::SQL): array
     {
         $result = $this->createMock(Result::class);
         $result->method('fetchAllAssociative')->willReturn([array_merge([
@@ -129,6 +140,6 @@ final class MissingIndexAnalyzerInefficientIndexTest extends TestCase
             $config,
         );
 
-        return array_values($analyzer->analyze(QueryDataBuilder::create()->addQuery(self::SQL, self::SLOW_QUERY_SECONDS)->build())->toArray());
+        return array_values($analyzer->analyze(QueryDataBuilder::create()->addQuery($sql, self::SLOW_QUERY_SECONDS)->build())->toArray());
     }
 }
