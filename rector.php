@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\Set\ValueObject\LevelSetList;
+use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Symfony\CodeQuality\Rector\Class_\EventSubscriberToAttributeRector;
 
 return RectorConfig::configure()
@@ -17,6 +18,12 @@ return RectorConfig::configure()
         __DIR__ . '/tests/Fixtures',
         // Subscribers are registered with an explicit kernel.event_subscriber tag
         EventSubscriberToAttributeRector::class,
+        // The DBAL 4 rename SqlitePlatform -> SQLitePlatform matches the new name too, class names being case-insensitive
+        RenameClassRector::class => [
+            __DIR__ . '/src/Collector/Helper/DatabaseInfoCollector.php',
+            __DIR__ . '/src/Utils/DatabasePlatformDetector.php',
+            __DIR__ . '/tests/Unit/Analyzer/MissingIndexAnalyzerErrorLoggingTest.php',
+        ],
     ])
     // GitHub runners are slower than the default 120s per parallel job
     ->withParallel(timeoutSeconds: 300)
