@@ -97,6 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An inefficient index or an OR across joined tables on a slow query is no longer hidden behind the `Slow Query`
+  finding on the same SQL: both are kept, the slow query says that it is slow, the other one what to change.
 - French: the `IneffectiveLike` title and description write the duration "12.89 ms" instead of "12.89ms".
 - `MigrationState` names what the diff would delete (`table legacy_newsletter, app_wishlist.added_at`) instead of
   quoting the SQL, so that the CLI report, which shortens messages, shows all of it.

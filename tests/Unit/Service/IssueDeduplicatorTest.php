@@ -761,4 +761,31 @@ final class IssueDeduplicatorTest extends TestCase
 
         self::assertCount(2, $this->deduplicator->deduplicate($issues));
     }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function findingsOnASlowQuery(): iterable
+    {
+        yield 'index that keeps few of the rows it reads' => [IssueType::INEFFICIENT_INDEX_USE->value, 'Index IDX_ADMIN on audit_log keeps 10% of the rows it reads'];
+        yield 'OR across joined tables' => [IssueType::OR_ACROSS_JOINED_TABLES->value, 'OR Across Joined Tables (product, product_variant)'];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('findingsOnASlowQuery')]
+    public function it_never_hides_a_diagnosis_behind_the_slow_query_finding_on_the_same_sql(string $type, string $title): void
+    {
+        $query = new QueryData(
+            sql: 'SELECT a0_.id FROM audit_log a0_ WHERE a0_.admin_id = ? AND a0_.action = ? ORDER BY a0_.created_at DESC LIMIT 50',
+            executionTime: QueryExecutionTime::fromMilliseconds(439.0),
+        );
+        $issues = IssueCollection::fromArray([
+            new PerformanceIssue(['type' => IssueType::SLOW_QUERY->value, 'title' => 'Slow Query: 439.00ms', 'description' => 'Slow.', 'severity' => 'critical', 'queries' => [$query]]),
+            new PerformanceIssue(['type' => $type, 'title' => $title, 'description' => 'The cause.', 'severity' => 'warning', 'queries' => [$query]]),
+        ]);
+
+        $titles = array_map(static fn (IssueInterface $issue): string => $issue->getTitle(), $this->deduplicator->deduplicate($issues)->toArray());
+
+        self::assertContains($title, $titles);
+    }
 }
