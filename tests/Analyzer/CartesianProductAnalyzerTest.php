@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Analyzer\Performance\CartesianProductAnalyzer;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactory;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory;
 use AhmedBhs\DoctrineDoctor\Template\Renderer\InMemoryTemplateRenderer;
+use AhmedBhs\DoctrineDoctor\Template\Renderer\PhpTemplateRenderer;
 use AhmedBhs\DoctrineDoctor\Tests\Fixtures\Entity\CartesianFetchJoinTest\Conference;
 use AhmedBhs\DoctrineDoctor\Tests\Integration\PlatformAnalyzerTestHelper;
 use AhmedBhs\DoctrineDoctor\Tests\Support\QueryDataBuilder;
@@ -24,6 +25,7 @@ use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 final class CartesianProductAnalyzerTest extends TestCase
 {
@@ -250,6 +252,33 @@ final class CartesianProductAnalyzerTest extends TestCase
 
         self::assertCount(1, $issues);
         self::assertSame(IssueType::CARTESIAN_PRODUCT->value, $issues[0]->getType());
+    }
+
+    #[Test]
+    public function its_suggested_code_uses_the_entity_and_the_associations_of_the_application(): void
+    {
+        $sql = $this->entityManager->createQueryBuilder()
+            ->select('c, speaker, sponsor')
+            ->from(Conference::class, 'c')
+            ->leftJoin('c.speakers', 'speaker')
+            ->leftJoin('c.sponsors', 'sponsor')
+            ->getQuery()
+            ->getSQL();
+        self::assertIsString($sql);
+
+        $analyzer = new CartesianProductAnalyzer(
+            new IssueFactory(),
+            new SuggestionFactory(new PhpTemplateRenderer(\dirname(__DIR__, 2) . '/src/Template/Suggestions', new NullLogger())),
+            new SqlStructureExtractor(),
+            new CollectionJoinDetector($this->entityManager, new SqlStructureExtractor()),
+        );
+        $issues = $analyzer->analyze(QueryDataBuilder::create()->addQuery($sql)->build())->toArray();
+        $code = $issues[0]->getSuggestion()?->getCode() ?? '';
+
+        self::assertStringContainsString(sprintf('FROM %s c', Conference::class), $code);
+        self::assertStringContainsString('c.speakers', $code);
+        self::assertStringContainsString('c.sponsors', $code);
+        self::assertStringNotContainsString('c.cfj_', $code, 'A table name is never shown as an association.');
     }
 
     #[Test]
