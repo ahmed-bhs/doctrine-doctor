@@ -373,6 +373,19 @@ GRANT SELECT ON database.* TO 'app_user'@'localhost';
 - `explain_queries: false` - Disable if database user lacks permissions or for performance
 - Higher `min_rows_scanned` reduces false positives on small tables
 
+#### Cursor Pagination Without Tiebreaker Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        cursor_pagination_without_tiebreaker:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
 #### OR Across Joined Tables Analyzer
 
 ```yaml
