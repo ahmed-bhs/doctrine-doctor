@@ -88,11 +88,9 @@ final class MissingIndexAnalyzerRepetitiveQueriesTest extends TestCase
         // Because: $isRepetitive = count >= 3 and 'name' is not indexed
         self::assertGreaterThanOrEqual(1, count($issues), 'Should detect repetitive fast queries on unindexed column (11 queries of 0.27ms each)');
 
-        if (count($issues) > 0) {
-            $issue = $issues[0];
-            self::assertStringContainsString('Index', $issue->getTitle());
-            self::assertNotNull($issue->getSuggestion());
-        }
+        $issue = $issues[0];
+        self::assertStringContainsString('Index', $issue->getTitle());
+        self::assertNotNull($issue->getSuggestion());
     }
 
     #[Test]
