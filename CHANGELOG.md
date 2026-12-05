@@ -63,6 +63,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `CartesianProduct` also counts a collection INNER JOINed with its columns selected (a fetch join): it multiplies the
+  rows like a LEFT JOIN. An INNER JOIN that only filters is still left out.
+- Suggestions: `ORDER BY` + `LIMIT` on a filtered query now comes with an index on the filter column then the sort
+  column, a composite missing index tells the column order, and the slow query suggestion lists what to look for in
+  `EXPLAIN ANALYZE`.
 - The table report shows each finding like PHPStan: the type after 🪪 (the identifier to search for or to disable),
   and the fix after 💡 with the `--show-suggestion` option that prints it in full.
 - **Findings and suggestions are short and plain.** Each suggestion shows an imperative header, one or two sentences built from the measured facts, one Before/After code block, at most one alternative and the documentation link (the templates went from 8,319 to about 5,200 lines). Descriptions are one fact sentence and one consequence. Emoji, BAD/GOOD banners, invented percentages and inflated wording are gone, and examples that used APIs removed from ORM 3 (`PARTIAL`, `useResultCache()`) were rewritten. The rules live in `docs/rules/messages.md`; `MessageStyleTest` rejects emoji and templates over 90 lines. Titles lost their severity words (for example `Dangerous cascade="all" Detected` is now `cascade="all" on Association`), so finding IDs from earlier versions change: regenerate baselines after upgrading.

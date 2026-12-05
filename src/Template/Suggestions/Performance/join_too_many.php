@@ -37,6 +37,7 @@ $em-&gt;createQuery('SELECT o, i, p FROM App\Entity\Order o
    -&gt;getResult();</code></pre></div>
 
 <p><?php echo t('For read-only screens, select only the displayed columns into a DTO with <code>SELECT NEW</code>.'); ?></p>
+<p><?php echo t('A WHERE with OR on two joined tables, such as <code>a.x = :v OR b.y = :v</code>, also prevents any index from narrowing the join: move each branch into a <code>x.id IN (subquery)</code>.'); ?></p>
 
 <?php echo suggestionDocLink('https://www.doctrine-project.org/projects/doctrine-orm/en/latest/reference/query-builder.html', 'Doctrine Query Builder'); ?>
 </div>

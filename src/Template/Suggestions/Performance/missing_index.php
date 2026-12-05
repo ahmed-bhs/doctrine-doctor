@@ -32,6 +32,9 @@ ob_start();
     $this-&gt;addSql('CREATE INDEX <?php echo $e($indexName); ?> ON <?php echo $e($realTableName); ?> (<?php echo $e($columnsList); ?>)');
 }</code></pre></div>
 
+<?php if (str_contains((string) $columnsList, ',')) { ?>
+<p><?php echo t('In a composite index, put the columns compared with <code>=</code> before the ones used in a range.'); ?></p>
+<?php } ?>
 <p><?php echo t('Or declare it on the entity: <code>%s</code>', "#[ORM\\Index(name: '" . $e($indexName) . "', columns: [" . implode(', ', array_map(fn ($c): string => "'" . $e(trim($c)) . "'", explode(',', (string) $columnsList))) . '])]'); ?></p>
 
 <?php echo suggestionDocLink('https://www.doctrine-project.org/projects/doctrine-orm/en/latest/reference/annotations-reference.html#index', 'Doctrine indexing'); ?>

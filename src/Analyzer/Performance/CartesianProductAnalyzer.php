@@ -120,12 +120,16 @@ class CartesianProductAnalyzer implements AnalyzerInterface
      */
     private function findCollectionJoinTables(string $sql, array $joins, array $metadataMap): array
     {
-        $leftJoins = array_filter($joins, fn (array $join) => 'LEFT' === $join['type']);
+        $selectClause = $this->sqlExtractor->extractSelectClause($sql) ?? '';
+        $candidateJoins = array_filter(
+            $joins,
+            fn (array $join): bool => 'LEFT' === $join['type'] || $this->isFetchJoin($join, $selectClause),
+        );
 
-        $this->logger->debug('[CartesianProduct] findCollectionJoinTables: ' . count($leftJoins) . ' LEFT joins out of ' . count($joins) . ' total');
+        $this->logger->debug('[CartesianProduct] findCollectionJoinTables: ' . count($candidateJoins) . ' candidate joins out of ' . count($joins) . ' total');
 
-        if (count($leftJoins) < 2) {
-            $this->logger->debug('[CartesianProduct] SKIP < 2 LEFT joins');
+        if (count($candidateJoins) < 2) {
+            $this->logger->debug('[CartesianProduct] SKIP < 2 candidate joins');
             return [];
         }
 
@@ -140,11 +144,11 @@ class CartesianProductAnalyzer implements AnalyzerInterface
 
         $tables = [];
 
-        foreach ($leftJoins as $join) {
+        foreach ($candidateJoins as $join) {
             Assert::isArray($join, 'Join must be an array');
 
             $isCollection = $this->collectionJoinDetector->isCollectionJoin($join, $metadataMap, $sql, $fromTable);
-            $this->logger->debug('[CartesianProduct] LEFT JOIN ' . ($join['table'] ?? '?') . ' isCollection=' . ($isCollection ? 'true' : 'false'));
+            $this->logger->debug('[CartesianProduct] ' . ($join['type'] ?? '?') . ' JOIN ' . ($join['table'] ?? '?') . ' isCollection=' . ($isCollection ? 'true' : 'false'));
 
             if ($isCollection) {
                 $tables[] = $join['table'];
@@ -152,6 +156,23 @@ class CartesianProductAnalyzer implements AnalyzerInterface
         }
 
         return $tables;
+    }
+
+    /**
+     * An INNER JOIN whose columns are selected is a fetch join: its rows multiply the result like a LEFT JOIN.
+     * One that only filters is left out, its rows are not hydrated.
+     *
+     * @param array<mixed> $join
+     */
+    private function isFetchJoin(array $join, string $selectClause): bool
+    {
+        $alias = $join['alias'] ?? null;
+
+        if (!is_string($alias) || '' === $alias) {
+            return false;
+        }
+
+        return 1 === preg_match('/(?<![\w.])' . preg_quote($alias, '/') . '\./', $selectClause);
     }
 
     /**
@@ -166,7 +187,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
             type: IssueType::CARTESIAN_PRODUCT->value,
             title: sprintf('Cartesian Product: %d collection JOINs in one query', $joinCount),
             description: sprintf(
-                'The query LEFT JOINs %d collections (%s), so the database returns one row for every combination of their rows. '
+                'The query joins %d collections (%s), so the database returns one row for every combination of their rows. '
                 . 'Row count and hydration cost grow with the product of the collection sizes, not their sum.',
                 $joinCount,
                 implode(', ', $tables),
