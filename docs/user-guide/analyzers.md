@@ -92,6 +92,13 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 - **Impact**: Prevents row explosion, duplicate hydration, memory spikes, and severe slowdowns
 - **Example**: Joining multiple to-many associations in one query creates `N x M` result multiplication
 
+#### 3.2.7 OrAcrossJoinedTablesAnalyzer
+
+- **Severity**: Warning, Critical from `critical_execution_time_ms` (100 ms)
+- **Purpose**: Detects a WHERE whose OR branches filter different joined tables, such as `s.user_id = :user OR m.id = :user`
+- **Detection**: SQL text of the outer query. ORs inside a subquery, a join condition or a string are ignored
+- **Impact**: The database can only test the OR on joined rows, so no index narrows the join first. Moving each branch into an `IN` subquery lets each table use its index
+
 > Note: `MissingIndexAnalyzerConfig`, under `src/Analyzer/`, is intentionally absent from this catalog: it is a configuration object, not an analyzer.
 
 ---
@@ -117,6 +124,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | EntityManagerClearAnalyzer | Memory usage | Memory leak prevention | `batch_size_threshold: 50` |
 | JoinOptimizationAnalyzer | JOIN complexity | Query simplification | `max_joins_recommended: 5`, `max_joins_critical: 8` |
 | CartesianProductAnalyzer | Multi-collection JOIN analysis | Prevent row explosion | `n1_collection_threshold: 3` |
+| OrAcrossJoinedTablesAnalyzer | OR on different joined tables in WHERE | Index usable before the join | `min_execution_time_ms: 10`, `critical_execution_time_ms: 100` |
 | SetMaxResultsWithCollectionJoinAnalyzer | LIMIT + JOIN | Incorrect results | — |
 | OrderByWithoutLimitAnalyzer | ORDER BY + full scan | Resource usage | — |
 | FindAllAnalyzer | Unfiltered queries | Memory exhaustion | `threshold: 99` |
