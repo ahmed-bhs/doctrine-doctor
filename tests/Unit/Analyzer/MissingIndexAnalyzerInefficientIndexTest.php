@@ -91,7 +91,7 @@ final class MissingIndexAnalyzerInefficientIndexTest extends TestCase
     #[Test]
     public function the_share_of_rows_kept_is_configurable(): void
     {
-        $config = new MissingIndexAnalyzerConfig(maxFilteredPercentForInefficientIndex: 60.0);
+        $config = new MissingIndexAnalyzerConfig(inefficientIndexMaxFilteredPercent: 60.0);
 
         self::assertCount(1, $this->analyzeWithExplain(['type' => 'ref', 'rows' => 48225, 'filtered' => 50.0], $config));
     }

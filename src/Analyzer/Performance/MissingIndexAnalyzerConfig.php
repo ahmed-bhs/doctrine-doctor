@@ -51,7 +51,7 @@ final class MissingIndexAnalyzerConfig
          * MySQL/MariaDB: a used index is reported when the WHERE keeps this share (%) of its rows or less
          * @readonly
          */
-        public float $maxFilteredPercentForInefficientIndex = 10.0,
+        public float $inefficientIndexMaxFilteredPercent = 10.0,
     ) {
     }
 

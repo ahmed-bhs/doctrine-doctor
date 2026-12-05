@@ -250,7 +250,7 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         }
 
         return (int) ($row['rows'] ?? 0) >= $this->missingIndexAnalyzerConfig->minRowsScanned
-            && (float) $filtered <= $this->missingIndexAnalyzerConfig->maxFilteredPercentForInefficientIndex;
+            && (float) $filtered <= $this->missingIndexAnalyzerConfig->inefficientIndexMaxFilteredPercent;
     }
 
     /**
