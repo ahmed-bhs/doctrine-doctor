@@ -47,6 +47,11 @@ final class MissingIndexAnalyzerConfig
          * @readonly
          */
         public int $maxExplainQueries = 10,
+        /**
+         * MySQL/MariaDB: a used index is reported when the WHERE keeps this share (%) of its rows or less
+         * @readonly
+         */
+        public float $inefficientIndexMaxFilteredPercent = 10.0,
     ) {
     }
 

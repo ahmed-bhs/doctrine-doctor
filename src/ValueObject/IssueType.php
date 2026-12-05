@@ -28,6 +28,7 @@ enum IssueType: string
     case BULK_OPERATION = 'bulk_operation';
     case HYDRATION = 'hydration';
     case MISSING_INDEX = 'missing_index';
+    case INEFFICIENT_INDEX_USE = 'inefficient_index_use';
     case FIND_ALL = 'find_all';
     case GET_REFERENCE = 'get_reference';
     case CARTESIAN_PRODUCT = 'cartesian_product';

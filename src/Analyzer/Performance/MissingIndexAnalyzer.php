@@ -14,12 +14,15 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\QueryColumnExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
+use AhmedBhs\DoctrineDoctor\DTO\IssueData;
 use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Cache\SqlNormalizationCache;
 use AhmedBhs\DoctrineDoctor\Issue\MissingIndexIssue;
+use AhmedBhs\DoctrineDoctor\Issue\PerformanceIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -225,8 +228,76 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                 Assert::integer($suggestions);
                 $debugStats['index_suggestions'] = $suggestions + 1;
                 yield $this->createMissingIndexIssue($row, $queryData);
+            } elseif ($this->isIndexFilteringPoorly($row)) {
+                yield $this->createInefficientIndexIssue($row, $queryData);
             }
         }
+    }
+
+    /**
+     * An index is used but the WHERE throws most of its rows away. MySQL and MariaDB give the
+     * share of rows kept in "filtered"; the other platforms do not, and are left out.
+     *
+     * @param array<mixed> $row
+     */
+    private function isIndexFilteringPoorly(array $row): bool
+    {
+        $type = strtolower((string) ($row['type'] ?? ''));
+        $filtered = $row['filtered'] ?? null;
+
+        if (!in_array($type, ['ref', 'range', 'index_merge'], true) || empty($row['key']) || !is_numeric($filtered)) {
+            return false;
+        }
+
+        return (int) ($row['rows'] ?? 0) >= $this->missingIndexAnalyzerConfig->minRowsScanned
+            && (float) $filtered <= $this->missingIndexAnalyzerConfig->inefficientIndexMaxFilteredPercent;
+    }
+
+    /**
+     * @param array<mixed> $row
+     */
+    private function createInefficientIndexIssue(array $row, QueryData $queryData): PerformanceIssue
+    {
+        $alias = (string) $row['table'];
+        $tableInfo = $this->extractTableNameWithAlias($queryData->sql, $alias);
+        $indexName = (string) $row['key'];
+        $rows = (int) ($row['rows'] ?? 0);
+        $filtered = rtrim(rtrim(number_format((float) $row['filtered'], 2, '.', ''), '0'), '.');
+        $columns = $this->extractColumnsFromQuery($queryData->sql, $alias);
+
+        $issueData = new IssueData(
+            type: IssueType::INEFFICIENT_INDEX_USE->value,
+            title: sprintf('Index %s on %s keeps %s%% of the rows it reads', $indexName, $tableInfo['realName'], $filtered),
+            description: sprintf(
+                'The index %s finds about %d rows in %s, then the WHERE discards all but %s%% of them. '
+                . 'An index that also covers the filtered columns would read only the matching rows.',
+                $indexName,
+                $rows,
+                $tableInfo['realName'],
+                $filtered,
+            ),
+            severity: Severity::warning(),
+            suggestion: $this->suggestionFactory->createFromTemplate(
+                'Performance/inefficient_index_use',
+                [
+                    'table'      => $tableInfo['realName'],
+                    'index_name' => $indexName,
+                    'columns'    => $columns,
+                    'rows'       => $rows,
+                    'filtered'   => $filtered,
+                ],
+                new SuggestionMetadata(
+                    type: SuggestionType::performance(),
+                    severity: Severity::warning(),
+                    title: sprintf('Cover the filtered columns of %s in one index', $tableInfo['realName']),
+                    tags: ['performance', 'index', 'database'],
+                ),
+            ),
+            queries: [$queryData],
+            backtrace: $queryData->backtrace,
+        );
+
+        return new PerformanceIssue($issueData->toArray());
     }
 
     private function createMissingIndexIssue(array $row, QueryData $queryData): MissingIndexIssue
