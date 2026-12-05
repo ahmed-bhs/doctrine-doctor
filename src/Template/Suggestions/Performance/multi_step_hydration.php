@@ -16,8 +16,10 @@ $tables = $context['tables'] ?? [];
 $sql = $context['sql'] ?? '';
 
 $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
-$entity = is_string($context['entity'] ?? null) && '' !== $context['entity'] ? $context['entity'] : 'App\\Entity\\YourEntity';
-$relations = is_array($context['relations'] ?? null) ? $context['relations'] : [];
+$entity = $context['entity'] ?? null;
+$entity = is_string($entity) && '' !== $entity ? $entity : 'App\\Entity\\YourEntity';
+$relations = $context['relations'] ?? [];
+$relations = is_array($relations) ? $relations : [];
 $shortName = substr($entity, (int) strrpos('\\' . $entity, '\\'));
 $alias = strtolower($shortName[0] ?? 'e');
 $roots = '$' . lcfirst($shortName) . 's';
