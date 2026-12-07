@@ -95,7 +95,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
                     }
 
                     $seenKeys[$key] = true;
-                    yield $this->createIssue($queryData, $collectionTables);
+                    yield $this->createIssue($queryData, $collectionTables, $metadataMap);
                 }
 
                 yield from $this->detectCollectionN1Risk($queryDataCollection);
@@ -177,8 +177,9 @@ class CartesianProductAnalyzer implements AnalyzerInterface
 
     /**
      * @param array<string> $tables
+     * @param array<string, ClassMetadata<object>> $metadataMap
      */
-    private function createIssue(QueryData $queryData, array $tables): IssueInterface
+    private function createIssue(QueryData $queryData, array $tables, array $metadataMap = []): IssueInterface
     {
         $joinCount = count($tables);
         $sql = $this->truncateQuery($queryData->sql);
@@ -193,7 +194,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
                 implode(', ', $tables),
             ),
             severity: Severity::critical(),
-            suggestion: $this->createSuggestion($joinCount, $tables, $sql),
+            suggestion: $this->createSuggestion($joinCount, $tables, $sql, $this->rootRelations($queryData->sql, $tables, $metadataMap)),
             queries: [$queryData],
             backtrace: $queryData->backtrace,
         );
@@ -202,9 +203,53 @@ class CartesianProductAnalyzer implements AnalyzerInterface
     }
 
     /**
+     * The entity the query starts from, and the association of that entity behind each joined table,
+     * so the suggested code uses names that exist in the application.
+     *
      * @param array<string> $tables
+     * @param array<string, ClassMetadata<object>> $metadataMap
+     * @return array{entity: ?string, relations: list<?string>}
      */
-    private function createSuggestion(int $joinCount, array $tables, string $sql): SuggestionInterface
+    private function rootRelations(string $sql, array $tables, array $metadataMap): array
+    {
+        $fromTable = [] === $metadataMap ? null : $this->collectionJoinDetector->extractFromTable($sql, $metadataMap);
+        $root = null === $fromTable ? null : $metadataMap[$fromTable];
+
+        $relations = [];
+        foreach ($tables as $table) {
+            $relations[] = null === $root ? null : $this->collectionFieldTo($root, $table, $metadataMap);
+        }
+
+        return ['entity' => $root?->getName(), 'relations' => $relations];
+    }
+
+    /**
+     * @param ClassMetadata<object> $root
+     * @param array<string, ClassMetadata<object>> $metadataMap
+     */
+    private function collectionFieldTo(ClassMetadata $root, string $table, array $metadataMap): ?string
+    {
+        foreach ($root->getAssociationNames() as $field) {
+            if (!$root->isCollectionValuedAssociation($field)) {
+                continue;
+            }
+
+            $target = $root->getAssociationTargetClass($field);
+            foreach ($metadataMap as $tableName => $metadata) {
+                if ($metadata->getName() === $target && 0 === strcasecmp($tableName, $table)) {
+                    return $field;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string> $tables
+     * @param array{entity: ?string, relations: list<?string>} $root
+     */
+    private function createSuggestion(int $joinCount, array $tables, string $sql, array $root = ['entity' => null, 'relations' => []]): SuggestionInterface
     {
         return $this->suggestionFactory->createFromTemplate(
             templateName: 'Performance/multi_step_hydration',
@@ -212,6 +257,8 @@ class CartesianProductAnalyzer implements AnalyzerInterface
                 'join_count' => $joinCount,
                 'tables'     => $tables,
                 'sql'        => $sql,
+                'entity'     => $root['entity'],
+                'relations'  => $root['relations'],
             ],
             suggestionMetadata: new SuggestionMetadata(
                 type: SuggestionType::performance(),
