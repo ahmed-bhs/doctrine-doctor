@@ -59,6 +59,7 @@
     "webmozart/assert": "^1.12 || ^2.0"
   },
   "require-dev": {
+    "symfony/yaml": "^6.0|^7.0|^8.0",
     "deptrac/deptrac": "^4.2",
     "doctrine/migrations": "^3.8",
     "doctrine/orm": "^3.0",
@@ -93,6 +94,8 @@
   },
   "scripts": {
     "test": "phpunit",
+    "docs:config": "php bin/dump-config-reference.php",
+    "docs:config:check": "php bin/dump-config-reference.php --check",
     "test:coverage": "phpunit --coverage-html=coverage/",
     "test:unit": "phpunit --testsuite unit",
     "test:integration": "phpunit --testsuite integration",

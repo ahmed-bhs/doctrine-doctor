@@ -42,6 +42,9 @@ jobs:
       - name: Run ECS
         run: composer ecs
 
+      - name: Configuration reference is up to date
+        run: composer docs:config:check
+
   phpmd:
     name: PHPMD Mess Detector
     runs-on: ubuntu-latest

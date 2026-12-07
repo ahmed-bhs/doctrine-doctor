@@ -32,20 +32,19 @@ composer require --dev ahmed-bhs/doctrine-doctor
 
 ## Symfony Flex Auto-Configuration
 
-If you're using Symfony Flex, the bundle is automatically configured. The recipe creates:
+With Symfony Flex, the recipe registers the bundle in `config/bundles.php` for the `dev` and `test`
+environments. That is all it does: **no configuration file is needed**, every option has a default value.
 
-```text
-config/
-└── packages/
-    └── dev/
-        └── doctrine_doctor.yaml
-```
+{: .note }
+> Doctrine Doctor's recipe lives in `symfony/recipes-contrib`. Flex asks before running a contrib recipe:
+> answer **yes** (or set `"allow-contrib": true` under `extra.symfony` in `composer.json`).
+> With `--no-interaction` and contrib recipes disabled, the recipe is skipped: register the bundle by hand (below).
 
-with default configuration:
+To change an option, create `config/packages/doctrine_doctor.yaml` and keep it under `when@dev` / `when@test`.
+Every option and its default is listed in the [configuration reference](../configuration-reference.md), or in your project with:
 
-```yaml
-doctrine_doctor:
-    enabled: true
+```bash
+php bin/console config:dump-reference doctrine_doctor
 ```
 
 ---
@@ -60,17 +59,11 @@ If you're not using Symfony Flex, register the bundle manually:
 
 return [
     // ...
-    AhmedBhs\DoctrineDoctor\DoctrineDoctorBundle::class => ['dev' => true],
+    AhmedBhs\DoctrineDoctor\DoctrineDoctorBundle::class => ['dev' => true, 'test' => true],
 ];
 ```
 
-Then create the configuration file:
-
-```yaml
-# config/packages/dev/doctrine_doctor.yaml
-doctrine_doctor:
-    enabled: true
-```
+No configuration file is required: the bundle works with its defaults.
 
 ---
 
