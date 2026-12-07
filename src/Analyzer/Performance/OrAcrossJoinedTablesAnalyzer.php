@@ -26,7 +26,7 @@ use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
 
 /**
- * Flags a WHERE whose OR branches filter different joined tables, such as
+ * Flags the "ugly OR": a WHERE whose OR branches filter different joined tables, such as
  * `s.user_id = ? OR u.id = ?`: the database can only test it on joined rows, so no index
  * on either table narrows the join first. Each branch belongs in its own IN subquery.
  */
@@ -83,7 +83,7 @@ class OrAcrossJoinedTablesAnalyzer implements AnalyzerInterface
 
     public function getName(): string
     {
-        return 'OR Across Joined Tables Analyzer';
+        return 'Ugly OR Across Joined Tables Analyzer';
     }
 
     public function getDescription(): string
@@ -265,7 +265,7 @@ class OrAcrossJoinedTablesAnalyzer implements AnalyzerInterface
 
         $issueData = new IssueData(
             type: IssueType::OR_ACROSS_JOINED_TABLES->value,
-            title: sprintf('OR Across Joined Tables (%s)', $tableList),
+            title: sprintf('Ugly OR Across Joined Tables (%s)', $tableList),
             description: sprintf(
                 'The WHERE combines with OR conditions on different joined tables (%s). '
                 . 'The database can only test it once the rows are joined, so no index on these tables narrows the join first.',
