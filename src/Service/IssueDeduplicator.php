@@ -107,6 +107,8 @@ final readonly class IssueDeduplicator
             IssueType::FILTERED_FETCH_JOIN->value,
             // A cursor that skips or repeats rows at page boundaries returns wrong pages, whatever the speed.
             IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value,
+            // Loaded entities left stale by a bulk write hold wrong values, however the write performs.
+            IssueType::BULK_WRITE_ON_LOADED_ENTITIES->value,
             // A leading wildcard is its own cause, distinct from a function wrapping the same column.
             'ineffective_like_pattern',
             // Causes of a slow query: they say what to change, the slow query finding only that it is slow.

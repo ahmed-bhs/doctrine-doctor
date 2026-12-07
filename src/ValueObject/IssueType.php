@@ -71,6 +71,10 @@ enum IssueType: string
     case LEFT_JOIN_WITH_NOT_NULL = 'left_join_with_not_null';
     case ORDER_BY_NULLABLE_LEADING_COLUMN = 'order_by_nullable_leading_column';
     case CURSOR_PAGINATION_WITHOUT_TIEBREAKER = 'cursor_pagination_without_tiebreaker';
+    case BULK_WRITE_ON_LOADED_ENTITIES = 'bulk_write_on_loaded_entities';
+    case EMBEDDABLE_CONSTRUCTOR_VALIDATION = 'embeddable_constructor_validation';
+    case NULLABLE_BOOLEAN = 'nullable_boolean';
+    case WRITABLE_ENTITY_ON_VIEW = 'writable_entity_on_view';
     case CASCADE_REMOVE_SET_NULL = 'cascade_remove_set_null';
     case ONDELETE_CASCADE_NO_ORM = 'ondelete_cascade_no_orm';
     case ORPHAN_REMOVAL_NO_PERSIST = 'orphan_removal_no_persist';

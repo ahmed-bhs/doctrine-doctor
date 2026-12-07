@@ -93,7 +93,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 - **Impact**: Prevents row explosion, duplicate hydration, memory spikes, and severe slowdowns
 - **Example**: Joining multiple to-many associations in one query creates `N x M` result multiplication
 
-#### 3.2.7 OrAcrossJoinedTablesAnalyzer
+#### 3.2.7 OrAcrossJoinedTablesAnalyzer ("ugly OR")
 
 - **Severity**: Warning, Critical from `critical_execution_time_ms` (100 ms)
 - **Purpose**: Detects a WHERE whose OR branches filter different joined tables, such as `s.user_id = :user OR m.id = :user`
@@ -304,6 +304,52 @@ from the Doctrine mapping).
 
 ---
 
+#### 5.2.5 BulkWriteOnLoadedEntitiesAnalyzer
+
+**Description**: Detects a bulk UPDATE or DELETE (DQL bulk query or native SQL) on a table whose entities the same
+request already loaded. Runs in the profiler.
+
+**Violation**:
+
+```php
+$products = $repository->findBy(['archived' => true]);
+$em->createQuery('UPDATE Product p SET p.stock = 0 WHERE p.archived = true')->execute();
+```
+
+**Issue**: the query bypasses the unit of work, so the loaded `Product` objects keep their old stock for the rest of
+the request, and a later flush can write it back. The fix calls `$em->clear()` or `$em->refresh()` after the bulk
+write, or runs it before loading the entities.
+
+**Detection**: a SELECT returning the columns of a mapped table, followed by an UPDATE or DELETE on that table whose
+WHERE is not only the identifier (and version) columns, the shape of a unit of work write. Bulk shifts issued by Gedmo
+Tree are skipped: Gedmo updates the loaded nodes itself.
+
+#### 5.2.6 EmbeddableConstructorValidationAnalyzer
+
+**Description**: Detects an embeddable whose constructor rejects invalid values (`throw`, `Assert::`, `assert()`).
+Runs in CI.
+
+**Issue**: Doctrine creates embeddables without calling their constructor when it loads them, so a row written by a
+migration or native SQL comes back as a value object the constructor would have refused. The fix is a custom DBAL type
+for a one-column value, or a `postLoad` check on the entity for a multi-column one.
+
+#### 5.2.7 NullableBooleanAnalyzer
+
+**Description**: Detects a boolean column mapped as nullable. Runs in CI.
+
+**Issue**: true, false and NULL make three states, and nothing says what NULL means. The fix is a backed enum that
+names each state, or a required boolean with a default.
+
+#### 5.2.8 WritableEntityOnViewAnalyzer
+
+**Description**: Detects an entity mapped on a database view without `readOnly: true`. Database audit: runs in CI with
+`--with-database`.
+
+**Issue**: the unit of work still tracks changes on the entity and sends an UPDATE at the next flush, which the
+database rejects or, for a simple updatable view, writes into the tables behind it.
+
+---
+
 ### 5.3 Integrity Analyzer Summary
 
 | Analyzer | Focus Area | Violation Type | Impact |
@@ -311,6 +357,10 @@ from the Doctrine mapping).
 | BidirectionalConsistencyAnalyzer | Relationship symmetry | Mapping error | ORM malfunction |
 | CascadeConfigurationAnalyzer | Aggregate consistency | ORM/DB mismatch | Data corruption |
 | CursorPaginationWithoutTiebreakerAnalyzer | Cursor pagination | Non-unique sort key | Rows skipped or repeated between pages |
+| BulkWriteOnLoadedEntitiesAnalyzer | Identity map | Bulk write behind the unit of work | Stale entities, old values written back |
+| EmbeddableConstructorValidationAnalyzer | Value objects | Validation skipped on load | Invalid value objects from the database |
+| NullableBooleanAnalyzer | Mapping | Three-state boolean | NULL read as false |
+| WritableEntityOnViewAnalyzer | Mapping | View not read-only | Flush fails or writes through the view |
 | CascadeAllAnalyzer | Explicit design | Over-automation | Unintended side effects |
 | CascadePersistOnIndependentEntityAnalyzer | Aggregate boundaries | Wrong cascade scope | Data integrity |
 | CascadeRemoveOnIndependentEntityAnalyzer | Entity independence | Improper deletion | Data loss |

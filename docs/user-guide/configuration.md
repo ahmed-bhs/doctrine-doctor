@@ -386,7 +386,59 @@ doctrine_doctor:
 |-----------|------|---------|-------------|
 | `enabled` | boolean | `true` | Enable/disable analyzer |
 
-#### OR Across Joined Tables Analyzer
+#### Bulk Write On Loaded Entities Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        bulk_write_on_loaded_entities:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+#### Embeddable Constructor Validation Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        embeddable_constructor_validation:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+#### Nullable Boolean Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        nullable_boolean:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+#### Writable Entity On View Analyzer (needs `--with-database`)
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        writable_entity_on_view:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+#### Ugly OR Across Joined Tables Analyzer
 
 ```yaml
 doctrine_doctor:

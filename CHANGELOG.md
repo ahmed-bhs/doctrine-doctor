@@ -9,11 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BulkWriteOnLoadedEntities` (profiler): a DQL bulk or native UPDATE/DELETE on a table whose entities the request
+  already loaded. The identity map keeps the old values, and a later flush can write them back. Writes by identifier,
+  as the unit of work does them, and Gedmo Tree shifts are left alone.
+- `EmbeddableConstructorValidation` (CI): an embeddable that validates in its constructor, which Doctrine skips when it
+  loads it. The suggestion moves a one-column value to a custom DBAL type.
+- `NullableBoolean` (CI): a boolean column mapped as nullable, a third state nothing names. The suggestion uses a backed
+  enum, or a required boolean with a default.
+- `WritableEntityOnView` (CI, `--with-database`): an entity mapped on a database view without `readOnly: true`.
 - `CursorPaginationWithoutTiebreaker`: cursor pagination sorted on a column that does not identify a row
   (`WHERE created_at < ? ORDER BY created_at DESC LIMIT 50`). Rows sharing the same value at a page boundary are
   skipped by the next page, or shown twice. The suggestion adds the id last in the ORDER BY and in the cursor, and
   notes that ORM 3.7 `CursorPaginator` does not add it by itself. Uniqueness is read from the Doctrine mapping.
-- `OrAcrossJoinedTables`: a WHERE whose OR branches filter different joined tables (`s.user_id = :user OR m.id = :user`).
+- `OrAcrossJoinedTables` ("ugly OR"): a WHERE whose OR branches filter different joined tables (`s.user_id = :user OR m.id = :user`).
   The database can only test it on joined rows, so no index narrows the join first. The suggestion moves each branch
   into an `IN` subquery. Queries under `min_execution_time_ms` (10) are skipped, and the issue is critical from
   `critical_execution_time_ms` (100).
