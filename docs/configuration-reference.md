@@ -529,6 +529,14 @@ doctrine_doctor:
             enabled:              true
         cursor_pagination_without_tiebreaker:
             enabled:              true
+        bulk_write_on_loaded_entities:
+            enabled:              true
+        embeddable_constructor_validation:
+            enabled:              true
+        nullable_boolean:
+            enabled:              true
+        writable_entity_on_view:
+            enabled:              true
         or_across_joined_tables:
             enabled:              true
 

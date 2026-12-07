@@ -11,20 +11,21 @@ This reference lists each built-in analyzer and the place where it runs. It is m
 
 | Execution path | Count | Contract |
 |---------------|------:|----------|
-| Runtime profiler | 41 | `AnalyzerInterface` without a static marker |
-| Code and mapping checks | 60 | `StaticAnalyzerInterface` (including `MetadataAnalyzerInterface`) |
-| Optional database audits | 9 | `DatabaseAuditAnalyzerInterface` |
+| Runtime profiler | 42 | `AnalyzerInterface` without a static marker |
+| Code and mapping checks | 62 | `StaticAnalyzerInterface` (including `MetadataAnalyzerInterface`) |
+| Optional database audits | 10 | `DatabaseAuditAnalyzerInterface` |
 
 The bundle keeps `doctrine_doctor.analyzer` as the service registration tag. During container compilation, services marked static are sent to the CI command; other analyzer services are sent to the profiler. Database audits also implement the static contract, and the command skips them unless `--with-database` is set.
 
 The lists below reflect the interfaces implemented by the current built-in analyzer classes. Parser helpers and configuration objects are excluded.
 
-## Runtime profiler (41)
+## Runtime profiler (42)
 
 These checks need SQL or other context captured while a request runs.
 
 - `BulkInsertAnalyzer`
 - `BulkOperationAnalyzer`
+- `BulkWriteOnLoadedEntitiesAnalyzer`
 - `CartesianProductAnalyzer`
 - `DeepOffsetPaginationAnalyzer`
 - `CursorPaginationWithoutTiebreakerAnalyzer`
@@ -67,7 +68,7 @@ These checks need SQL or other context captured while a request runs.
 - `UnusedEagerLoadAnalyzer`
 - `YearFunctionOptimizationAnalyzer`
 
-## Code and mapping checks (60)
+## Code and mapping checks (62)
 
 These checks can run without SQL from the current web request.
 
@@ -90,6 +91,7 @@ These checks can run without SQL from the current web request.
 - `DoctrineCacheAnalyzer`
 - `DuplicatePrivateFieldInHierarchyAnalyzer`
 - `EagerLoadingMappingAnalyzer`
+- `EmbeddableConstructorValidationAnalyzer`
 - `EmbeddableMutabilityAnalyzer`
 - `EmbeddableWithoutValueObjectAnalyzer`
 - `EntityManagerInEntityAnalyzer`
@@ -113,6 +115,7 @@ These checks can run without SQL from the current web request.
 - `MissingOrphanRemovalOnCompositionAnalyzer`
 - `MissingSoftDeleteFilterAnalyzer`
 - `NamingConventionAnalyzer`
+- `NullableBooleanAnalyzer`
 - `NullablePrimaryKeyAnalyzer`
 - `OnDeleteCascadeMismatchAnalyzer`
 - `OneToOneInverseSideAnalyzer`
@@ -132,7 +135,7 @@ These checks can run without SQL from the current web request.
 - `UniqueEntityWithoutDatabaseIndexAnalyzer`
 - `UnusedInverseSideAnalyzer`
 
-## Optional database audits (9)
+## Optional database audits (10)
 
 The command includes these only when run with `--with-database`.
 
@@ -142,6 +145,7 @@ The command includes these only when run with `--with-database`.
 - `ConnectionPoolingAnalyzer`
 - `InnoDBEngineAnalyzer`
 - `ManyToManyWithExtraColumnsAnalyzer`
+- `WritableEntityOnViewAnalyzer`
 - `MigrationStateAnalyzer`
 - `StrictModeAnalyzer`
 - `TimeZoneAnalyzer`
