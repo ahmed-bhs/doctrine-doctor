@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\Set\ValueObject\LevelSetList;
+use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Symfony\CodeQuality\Rector\Class_\EventSubscriberToAttributeRector;
 
@@ -19,6 +20,10 @@ return RectorConfig::configure()
         // Subscribers are registered with an explicit kernel.event_subscriber tag
         EventSubscriberToAttributeRector::class,
         // The DBAL 4 rename SqlitePlatform -> SQLitePlatform matches the new name too, class names being case-insensitive
+        // listViews() is the fallback for DBAL versions without introspectViews()
+        RenameMethodRector::class => [
+            __DIR__ . '/src/Analyzer/Integrity/WritableEntityOnViewAnalyzer.php',
+        ],
         RenameClassRector::class => [
             __DIR__ . '/src/Collector/Helper/DatabaseInfoCollector.php',
             __DIR__ . '/src/Utils/DatabasePlatformDetector.php',

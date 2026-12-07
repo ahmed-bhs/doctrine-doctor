@@ -46,7 +46,10 @@ class WritableEntityOnViewAnalyzer implements DatabaseAuditAnalyzerInterface
         return IssueCollection::fromGenerator(function () {
             try {
                 $views = [];
-                foreach ($this->entityManager->getConnection()->createSchemaManager()->introspectViews() as $view) {
+                $schemaManager = $this->entityManager->getConnection()->createSchemaManager();
+                // introspectViews() replaces listViews() in recent DBAL 4 releases; DBAL 3.8 and early 4.x only have listViews().
+                $listedViews = method_exists($schemaManager, 'introspectViews') ? $schemaManager->introspectViews() : $schemaManager->listViews();
+                foreach ($listedViews as $view) {
                     $views[strtolower($this->viewName($view))] = true;
                 }
                 $allMetadata = [] === $views ? [] : $this->entityManager->getMetadataFactory()->getAllMetadata();
