@@ -527,6 +527,8 @@ doctrine_doctor:
             min_execution_time_ms: 10.0
         not_in_subquery:
             enabled:              true
+        cursor_pagination_without_tiebreaker:
+            enabled:              true
         or_across_joined_tables:
             enabled:              true
 
