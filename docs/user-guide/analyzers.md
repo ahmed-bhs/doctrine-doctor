@@ -281,12 +281,36 @@ class Customer {
 
 ---
 
+#### 5.2.4 CursorPaginationWithoutTiebreakerAnalyzer
+
+**Description**: Detects cursor (keyset) pagination sorted on a column that does not identify a row.
+
+**Violation**:
+
+```php
+$qb->andWhere('l.createdAt < :lastCreatedAt')
+   ->orderBy('l.createdAt', 'DESC')
+   ->setMaxResults(50);
+```
+
+**Issue**: two entries created at the same second sit on both sides of a page boundary. With `<` the next page
+skips the second one, with `<=` it shows the first one again. The fix adds a unique column, such as the id, last in
+the ORDER BY and in the cursor: `l.createdAt < :lastCreatedAt OR (l.createdAt = :lastCreatedAt AND l.id < :lastId)`.
+Doctrine ORM 3.7 `CursorPaginator` writes this condition from the ORDER BY, but does not add the tiebreaker itself.
+
+**Detection**: a query with a LIMIT and no OFFSET, a `<`, `>`, `<=` or `>=` comparison on its first sort column, and
+sort columns of the main table that cover neither the identifier, nor a unique column, nor a unique constraint (read
+from the Doctrine mapping).
+
+---
+
 ### 5.3 Integrity Analyzer Summary
 
 | Analyzer | Focus Area | Violation Type | Impact |
 |----------|------------|----------------|--------|
 | BidirectionalConsistencyAnalyzer | Relationship symmetry | Mapping error | ORM malfunction |
 | CascadeConfigurationAnalyzer | Aggregate consistency | ORM/DB mismatch | Data corruption |
+| CursorPaginationWithoutTiebreakerAnalyzer | Cursor pagination | Non-unique sort key | Rows skipped or repeated between pages |
 | CascadeAllAnalyzer | Explicit design | Over-automation | Unintended side effects |
 | CascadePersistOnIndependentEntityAnalyzer | Aggregate boundaries | Wrong cascade scope | Data integrity |
 | CascadeRemoveOnIndependentEntityAnalyzer | Entity independence | Improper deletion | Data loss |

@@ -27,6 +27,7 @@ These checks need SQL or other context captured while a request runs.
 - `BulkOperationAnalyzer`
 - `CartesianProductAnalyzer`
 - `DeepOffsetPaginationAnalyzer`
+- `CursorPaginationWithoutTiebreakerAnalyzer`
 - `DivisionByZeroAnalyzer`
 - `DQLInjectionAnalyzer`
 - `DTOHydrationAnalyzer`

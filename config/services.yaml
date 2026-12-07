@@ -353,6 +353,14 @@ services:
         tags:
             - { name: doctrine_doctor.analyzer }
 
+    AhmedBhs\DoctrineDoctor\Analyzer\Integrity\CursorPaginationWithoutTiebreakerAnalyzer:
+        arguments:
+            # Unfiltered: the paginated table may be mapped by a vendor bundle
+            $entityManager: '@doctrine.orm.entity_manager'
+            $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'
+        tags:
+            - { name: doctrine_doctor.analyzer }
+
     AhmedBhs\DoctrineDoctor\Analyzer\Performance\OrAcrossJoinedTablesAnalyzer:
         arguments:
             $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'

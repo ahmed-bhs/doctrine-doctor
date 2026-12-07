@@ -46,6 +46,7 @@ class IntegrityIssue extends AbstractIssue
             IssueType::ORPHAN_REMOVAL_NULLABLE_FK->value,
             IssueType::INTEGRITY_INCORRECT_NULL_COMPARISON->value,
             IssueType::LEFT_JOIN_WITH_NOT_NULL->value,
+            IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value,
             IssueType::MISSING_EMBEDDABLE_OPPORTUNITY->value,
             IssueType::EMBEDDABLE_MUTABILITY->value,
             IssueType::EMBEDDABLE_WITHOUT_VALUE_OBJECT_METHODS->value,

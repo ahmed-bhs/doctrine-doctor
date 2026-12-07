@@ -105,6 +105,8 @@ final readonly class IssueDeduplicator
             // performance finding on the same query.
             IssueType::SET_MAX_RESULTS_WITH_COLLECTION_JOIN->value,
             IssueType::FILTERED_FETCH_JOIN->value,
+            // A cursor that skips or repeats rows at page boundaries returns wrong pages, whatever the speed.
+            IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value,
             // A leading wildcard is its own cause, distinct from a function wrapping the same column.
             'ineffective_like_pattern',
             // Causes of a slow query: they say what to change, the slow query finding only that it is slow.
