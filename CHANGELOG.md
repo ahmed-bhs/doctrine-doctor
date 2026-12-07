@@ -109,6 +109,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `WritableEntityOnView` lists views with `listViews()` on DBAL versions that lack `introspectViews()` (DBAL 3.8
+  and early 4.x), instead of silently finding no view.
 - `CartesianProduct`: the multi-step hydration code uses the entity the query starts from and its associations
   (`FROM App\Entity\Product p LEFT JOIN p.variants`). It used a fixed `User` entity and the joined table names as
   associations (`u.sylius_product_variant`), which is not valid DQL.
