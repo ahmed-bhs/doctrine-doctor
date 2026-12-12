@@ -540,6 +540,16 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        large_in_list:
+
+            # Enable detection of IN lists with thousands of bound values
+            enabled:              true
+
+            # Number of values in one IN list from which it is reported
+            threshold:            1000
+
+            # Number of values from which the issue is critical
+            critical_threshold:   10000
         write_without_where:
 
             # Enable detection of UPDATE and DELETE statements without a WHERE clause

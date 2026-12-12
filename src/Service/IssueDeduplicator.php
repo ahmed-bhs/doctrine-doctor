@@ -118,6 +118,8 @@ final readonly class IssueDeduplicator
             IssueType::COLLECTION_DELETE_REINSERT->value,
             // A write on every row of a table is never hidden behind another finding on the same SQL.
             IssueType::WRITE_WITHOUT_WHERE->value,
+            // A list that can make the statement fail is its own cause, distinct from a slow query on the same SQL.
+            IssueType::LARGE_IN_LIST->value,
         ];
 
         if (in_array($type, $selfContainedTypes, true)) {

@@ -80,6 +80,12 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # IN list with thousands of bound values
+        large_in_list:
+            enabled: true
+            threshold: 1000           # Values in one IN list from which it is reported
+            critical_threshold: 10000 # Values from which the issue is critical
+
         # UPDATE or DELETE without WHERE, applied to every row of a table
         write_without_where:
             enabled: true

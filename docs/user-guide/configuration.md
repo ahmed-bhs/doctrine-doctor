@@ -457,6 +457,25 @@ doctrine_doctor:
 
 ---
 
+#### Large IN List Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        large_in_list:
+            enabled: true
+            threshold: 1000
+            critical_threshold: 10000
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+| `threshold` | integer | `1000` | Values in one IN list from which it is reported |
+| `critical_threshold` | integer | `10000` | Values from which the issue is critical |
+
+---
+
 #### Write Without Where Analyzer
 
 ```yaml

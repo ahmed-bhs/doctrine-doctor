@@ -119,6 +119,13 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 - **Detection**: Reads the schema SchemaTool builds from the mapping, so duplicates DBAL already merges are not reported. Partial, prefix-length, full-text and spatial indexes are never compared. The indexes Doctrine adds for foreign keys are left alone
 - **Impact**: The database writes both indexes on every INSERT, UPDATE and DELETE, and keeps both in memory, while one serves every lookup
 
+#### 3.2.10 LargeInListAnalyzer
+
+- **Severity**: Warning from `threshold` (1000) values, Critical from `critical_threshold` (10000)
+- **Purpose**: Detects an IN list with thousands of values, what Doctrine writes for an array parameter bound to `IN (:ids)`: one placeholder per value
+- **Detection**: SQL of the request. A subquery or a function call in the parentheses is not counted, nor are commas inside string literals. The same lookup with lists of other sizes is one issue
+- **Impact**: The statement grows with the list and is planned again for each size. A prepared statement holds at most 65,535 parameters on PostgreSQL and on MySQL or MariaDB native prepares: past that the query fails. The suggestion selects the ids in a subquery, or sends them in chunks
+
 ### 3.3 Analyzer Summary Table
 
 | Analyzer ID | Detection Method | Typical Impact | Configuration |
@@ -142,6 +149,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | CartesianProductAnalyzer | Multi-collection JOIN analysis | Prevent row explosion | `n1_collection_threshold: 3` |
 | OrAcrossJoinedTablesAnalyzer | OR on different joined tables in WHERE | Index usable before the join | `min_execution_time_ms: 10`, `critical_execution_time_ms: 100` |
 | CollectionDeleteReinsertAnalyzer | DELETE of all join rows of an owner, then single-row INSERTs back | Only the changed rows written at flush | `min_reinserted_rows: 5` |
+| LargeInListAnalyzer | IN list of thousands of bound values | Smaller statement; no failure past 65,535 parameters | `threshold: 1000`, `critical_threshold: 10000` |
 | RedundantIndexAnalyzer | Declared index that another index of the table starts with (CI, from the mapping) | One index less to write on every change | — |
 | SetMaxResultsWithCollectionJoinAnalyzer | LIMIT + JOIN | Incorrect results | — |
 | OrderByWithoutLimitAnalyzer | ORDER BY + full scan | Resource usage | — |

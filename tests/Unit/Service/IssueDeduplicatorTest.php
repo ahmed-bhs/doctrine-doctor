@@ -770,6 +770,7 @@ final class IssueDeduplicatorTest extends TestCase
         yield 'index that keeps few of the rows it reads' => [IssueType::INEFFICIENT_INDEX_USE->value, 'Index IDX_ADMIN on audit_log keeps 10% of the rows it reads'];
         yield 'OR across joined tables' => [IssueType::OR_ACROSS_JOINED_TABLES->value, 'Ugly OR Across Joined Tables (product, product_variant)'];
         yield 'collection deleted and inserted again' => [IssueType::COLLECTION_DELETE_REINSERT->value, 'Collection Deleted and Reinserted: article_label (5 rows)'];
+        yield 'large IN list' => [IssueType::LARGE_IN_LIST->value, 'Large IN List: 12000 Values on a0_.admin_id'];
         yield 'write without WHERE' => [IssueType::WRITE_WITHOUT_WHERE->value, 'DELETE Without WHERE: cart_item'];
         yield 'cursor on a column that does not identify a row' => [IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value, 'Cursor Pagination on Non-Unique Column audit_log.created_at'];
     }

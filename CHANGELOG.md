@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LargeInList` (profiler): an IN list with thousands of values, what Doctrine writes for an array parameter bound to
+  `IN (:ids)`. A warning from `threshold` (1000) values, critical from `critical_threshold` (10000). A prepared
+  statement holds at most 65,535 parameters on PostgreSQL and on MySQL or MariaDB native prepares. The suggestion
+  selects the ids in a subquery, or sends them in chunks.
 - `WriteWithoutWhere` (profiler): an UPDATE or DELETE without WHERE, which applies to every row of the table, usually
   from a QueryBuilder that adds its WHERE only when a filter is set. Critical for a DELETE, a warning for an UPDATE. A
   write filtered by its JOIN, a DELETE with a LIMIT and Doctrine's class table inheritance temporary tables are left
