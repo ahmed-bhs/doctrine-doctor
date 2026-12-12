@@ -80,6 +80,11 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # ManyToMany collection deleted and inserted again in full at flush
+        collection_delete_reinsert:
+            enabled: true
+            min_reinserted_rows: 5  # Minimum number of rows inserted back for one owner
+
         # Bulk Operation Detection
         bulk_operation:
             enabled: true

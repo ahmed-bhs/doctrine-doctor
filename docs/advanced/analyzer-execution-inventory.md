@@ -11,7 +11,7 @@ This reference lists each built-in analyzer and the place where it runs. It is m
 
 | Execution path | Count | Contract |
 |---------------|------:|----------|
-| Runtime profiler | 42 | `AnalyzerInterface` without a static marker |
+| Runtime profiler | 43 | `AnalyzerInterface` without a static marker |
 | Code and mapping checks | 62 | `StaticAnalyzerInterface` (including `MetadataAnalyzerInterface`) |
 | Optional database audits | 10 | `DatabaseAuditAnalyzerInterface` |
 
@@ -19,7 +19,7 @@ The bundle keeps `doctrine_doctor.analyzer` as the service registration tag. Dur
 
 The lists below reflect the interfaces implemented by the current built-in analyzer classes. Parser helpers and configuration objects are excluded.
 
-## Runtime profiler (42)
+## Runtime profiler (43)
 
 These checks need SQL or other context captured while a request runs.
 
@@ -27,6 +27,7 @@ These checks need SQL or other context captured while a request runs.
 - `BulkOperationAnalyzer`
 - `BulkWriteOnLoadedEntitiesAnalyzer`
 - `CartesianProductAnalyzer`
+- `CollectionDeleteReinsertAnalyzer`
 - `DeepOffsetPaginationAnalyzer`
 - `CursorPaginationWithoutTiebreakerAnalyzer`
 - `DivisionByZeroAnalyzer`

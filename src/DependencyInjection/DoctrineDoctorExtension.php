@@ -119,6 +119,7 @@ class DoctrineDoctorExtension extends Extension implements PrependExtensionInter
         $containerBuilder->setParameter('doctrine_doctor.analyzers.eager_loading.critical_join_threshold', $analyzers['eager_loading']['critical_join_threshold']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.lazy_loading.threshold', $analyzers['lazy_loading']['threshold']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.bulk_insert.threshold', $analyzers['bulk_insert']['threshold']);
+        $containerBuilder->setParameter('doctrine_doctor.analyzers.collection_delete_reinsert.min_reinserted_rows', $analyzers['collection_delete_reinsert']['min_reinserted_rows']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.bulk_operation.threshold', $analyzers['bulk_operation']['threshold']);
         $containerBuilder->setParameter('doctrine_doctor.analyzers.partial_object.threshold', $analyzers['partial_object']['threshold']);
 

@@ -104,6 +104,13 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 
 ---
 
+#### 3.2.8 CollectionDeleteReinsertAnalyzer
+
+- **Severity**: Warning
+- **Purpose**: Detects a ManyToMany collection that Doctrine deletes and inserts again in full at flush, because it was replaced (`$this->tags = new ArrayCollection($tags)`) or cleared then filled again
+- **Detection**: SQL of the request: `DELETE FROM join_table WHERE owner_id = ?`, then at least `min_reinserted_rows` single-row INSERTs into the same table for the same owner. The association is named from the mapping. A DELETE of one row, which an in-place change writes, is not reported
+- **Impact**: Changing the loaded collection in place writes one DELETE per removed element and one INSERT per added one, instead of every row
+
 ### 3.3 Analyzer Summary Table
 
 | Analyzer ID | Detection Method | Typical Impact | Configuration |
@@ -126,6 +133,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | JoinOptimizationAnalyzer | JOIN complexity | Query simplification | `max_joins_recommended: 5`, `max_joins_critical: 8` |
 | CartesianProductAnalyzer | Multi-collection JOIN analysis | Prevent row explosion | `n1_collection_threshold: 3` |
 | OrAcrossJoinedTablesAnalyzer | OR on different joined tables in WHERE | Index usable before the join | `min_execution_time_ms: 10`, `critical_execution_time_ms: 100` |
+| CollectionDeleteReinsertAnalyzer | DELETE of all join rows of an owner, then single-row INSERTs back | Only the changed rows written at flush | `min_reinserted_rows: 5` |
 | SetMaxResultsWithCollectionJoinAnalyzer | LIMIT + JOIN | Incorrect results | — |
 | OrderByWithoutLimitAnalyzer | ORDER BY + full scan | Resource usage | — |
 | FindAllAnalyzer | Unfiltered queries | Memory exhaustion | `threshold: 99` |
