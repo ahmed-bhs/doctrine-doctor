@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `WriteWithoutWhere` (profiler): an UPDATE or DELETE without WHERE, which applies to every row of the table, usually
+  from a QueryBuilder that adds its WHERE only when a filter is set. Critical for a DELETE, a warning for an UPDATE. A
+  write filtered by its JOIN, a DELETE with a LIMIT and Doctrine's class table inheritance temporary tables are left
+  alone. The suggestion returns early on an empty filter.
 - `RedundantIndex` (CI): an `#[ORM\Index]` whose columns another index of the same table already starts with, such as
   `idx_customer (customer_id)` next to `idx_customer_status (customer_id, status)`, or an index on the primary key or a
   unique column. Read from the schema SchemaTool builds, so duplicates DBAL merges are not reported; partial,

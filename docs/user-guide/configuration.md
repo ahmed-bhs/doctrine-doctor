@@ -457,6 +457,21 @@ doctrine_doctor:
 
 ---
 
+#### Write Without Where Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        write_without_where:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Redundant Index Analyzer
 
 ```yaml

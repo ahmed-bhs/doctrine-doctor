@@ -80,6 +80,10 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # UPDATE or DELETE without WHERE, applied to every row of a table
+        write_without_where:
+            enabled: true
+
         # Declared index that another index of the same table already provides
         redundant_index:
             enabled: true

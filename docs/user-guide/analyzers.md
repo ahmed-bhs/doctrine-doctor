@@ -367,6 +367,14 @@ database rejects or, for a simple updatable view, writes into the tables behind 
 
 ---
 
+#### 5.2.9 WriteWithoutWhereAnalyzer
+
+- **Severity**: Critical for a DELETE, Warning for an UPDATE
+- **Runs in**: the Symfony Web Profiler
+- **Purpose**: Detects an UPDATE or DELETE without a WHERE clause, which applies to every row of the table. It usually comes from a QueryBuilder that adds its WHERE only when a filter is set
+- **Not reported**: a multi-table write filtered by its JOIN, a DELETE with a LIMIT (a purge in batches), and the temporary tables Doctrine writes for a bulk query on class table inheritance
+- **Suggestion**: return early on an empty filter instead of writing every row
+
 ### 5.3 Integrity Analyzer Summary
 
 | Analyzer | Focus Area | Violation Type | Impact |
@@ -407,6 +415,7 @@ database rejects or, for a simple updatable view, writes into the tables behind 
 | UnusedInverseSideAnalyzer | Association mapping | Inverse side of a to-many association that the application never reads | Sync code for nothing |
 | TypeHintMismatchAnalyzer | Type safety | Type inconsistency | Runtime errors |
 | NamingConventionAnalyzer | Code standards | Naming violations | Readability issues |
+| WriteWithoutWhereAnalyzer | Bulk write (profiler) | UPDATE or DELETE without WHERE | Every row of the table changed or removed |
 | NullComparisonAnalyzer | SQL semantics | `= NULL` instead of `IS NULL` | Silently empty results |
 | MissingSoftDeleteFilterAnalyzer | Soft delete | `deletedAt` without an enabled SQL filter | Deleted rows shown again |
 | EntityManagerUsedAfterFailureAnalyzer | Exceptions | EntityManager reused after a failed flush | "The EntityManager is closed" |

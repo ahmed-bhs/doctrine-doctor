@@ -116,6 +116,8 @@ final readonly class IssueDeduplicator
             IssueType::OR_ACROSS_JOINED_TABLES->value,
             // A collection rewritten at flush: its INSERTs must not be folded into a bulk insert finding.
             IssueType::COLLECTION_DELETE_REINSERT->value,
+            // A write on every row of a table is never hidden behind another finding on the same SQL.
+            IssueType::WRITE_WITHOUT_WHERE->value,
         ];
 
         if (in_array($type, $selfContainedTypes, true)) {

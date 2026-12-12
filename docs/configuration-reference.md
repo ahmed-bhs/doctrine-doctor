@@ -540,6 +540,10 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        write_without_where:
+
+            # Enable detection of UPDATE and DELETE statements without a WHERE clause
+            enabled:              true
         redundant_index:
 
             # Enable detection of declared indexes that another index of the same table already provides
