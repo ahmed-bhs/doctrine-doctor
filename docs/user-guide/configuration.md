@@ -457,6 +457,21 @@ doctrine_doctor:
 
 ---
 
+#### Redundant Index Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        redundant_index:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Collection Delete Reinsert Analyzer
 
 ```yaml

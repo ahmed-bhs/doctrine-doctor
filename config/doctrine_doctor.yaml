@@ -80,6 +80,10 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # Declared index that another index of the same table already provides
+        redundant_index:
+            enabled: true
+
         # ManyToMany collection deleted and inserted again in full at flush
         collection_delete_reinsert:
             enabled: true

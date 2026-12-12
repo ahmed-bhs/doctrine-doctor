@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `RedundantIndex` (CI): an `#[ORM\Index]` whose columns another index of the same table already starts with, such as
+  `idx_customer (customer_id)` next to `idx_customer_status (customer_id, status)`, or an index on the primary key or a
+  unique column. Read from the schema SchemaTool builds, so duplicates DBAL merges are not reported; partial,
+  prefix-length, full-text and spatial indexes, and the indexes added for foreign keys, are left alone.
 - `CollectionDeleteReinsert` (profiler): a ManyToMany collection replaced (`$this->tags = new ArrayCollection($tags)`)
   or cleared then filled again before a flush. Doctrine deletes every join row of the owner and inserts each element
   back, one INSERT per row, even when one element changed. Reported from `min_reinserted_rows` (5) rows inserted back

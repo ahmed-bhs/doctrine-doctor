@@ -540,6 +540,10 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        redundant_index:
+
+            # Enable detection of declared indexes that another index of the same table already provides
+            enabled:              true
         nullable_boolean:
             enabled:              true
         writable_entity_on_view:

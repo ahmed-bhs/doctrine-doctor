@@ -111,6 +111,14 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 - **Detection**: SQL of the request: `DELETE FROM join_table WHERE owner_id = ?`, then at least `min_reinserted_rows` single-row INSERTs into the same table for the same owner. The association is named from the mapping. A DELETE of one row, which an in-place change writes, is not reported
 - **Impact**: Changing the loaded collection in place writes one DELETE per removed element and one INSERT per added one, instead of every row
 
+#### 3.2.9 RedundantIndexAnalyzer
+
+- **Severity**: Info
+- **Runs in**: `doctrine:doctor:analyze` (CI), from the mapping
+- **Purpose**: Detects an `#[ORM\Index]` whose columns another index of the same table already starts with, in the same order: a longer index, the primary key, or a unique index or column (`idx_customer (customer_id)` next to `idx_customer_status (customer_id, status)`)
+- **Detection**: Reads the schema SchemaTool builds from the mapping, so duplicates DBAL already merges are not reported. Partial, prefix-length, full-text and spatial indexes are never compared. The indexes Doctrine adds for foreign keys are left alone
+- **Impact**: The database writes both indexes on every INSERT, UPDATE and DELETE, and keeps both in memory, while one serves every lookup
+
 ### 3.3 Analyzer Summary Table
 
 | Analyzer ID | Detection Method | Typical Impact | Configuration |
@@ -134,6 +142,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | CartesianProductAnalyzer | Multi-collection JOIN analysis | Prevent row explosion | `n1_collection_threshold: 3` |
 | OrAcrossJoinedTablesAnalyzer | OR on different joined tables in WHERE | Index usable before the join | `min_execution_time_ms: 10`, `critical_execution_time_ms: 100` |
 | CollectionDeleteReinsertAnalyzer | DELETE of all join rows of an owner, then single-row INSERTs back | Only the changed rows written at flush | `min_reinserted_rows: 5` |
+| RedundantIndexAnalyzer | Declared index that another index of the table starts with (CI, from the mapping) | One index less to write on every change | — |
 | SetMaxResultsWithCollectionJoinAnalyzer | LIMIT + JOIN | Incorrect results | — |
 | OrderByWithoutLimitAnalyzer | ORDER BY + full scan | Resource usage | — |
 | FindAllAnalyzer | Unfiltered queries | Memory exhaustion | `threshold: 99` |
