@@ -159,6 +159,13 @@ doctrine_doctor:
 
             # Minimum number of single-row INSERTs into one table to suggest DBAL batching
             threshold:            100
+        collection_delete_reinsert:
+
+            # Enable detection of ManyToMany collections that Doctrine deletes and inserts again in full at flush
+            enabled:              true
+
+            # Minimum number of rows inserted back for one owner to report the rewrite
+            min_reinserted_rows:  5
         bulk_operation:
 
             # Enable bulk operation optimization detection

@@ -457,6 +457,23 @@ doctrine_doctor:
 
 ---
 
+#### Collection Delete Reinsert Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        collection_delete_reinsert:
+            enabled: true
+            min_reinserted_rows: 5
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+| `min_reinserted_rows` | integer | `5` | Rows inserted back for one owner from which the rewrite is reported |
+
+---
+
 #### Hydration Analyzer
 
 ```yaml

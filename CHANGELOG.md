@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CollectionDeleteReinsert` (profiler): a ManyToMany collection replaced (`$this->tags = new ArrayCollection($tags)`)
+  or cleared then filled again before a flush. Doctrine deletes every join row of the owner and inserts each element
+  back, one INSERT per row, even when one element changed. Reported from `min_reinserted_rows` (5) rows inserted back
+  for one owner; the association is named from the mapping. The suggestion changes the loaded collection in place.
 - `BulkWriteOnLoadedEntities` (profiler): a DQL bulk or native UPDATE/DELETE on a table whose entities the request
   already loaded. The identity map keeps the old values, and a later flush can write them back. Writes by identifier,
   as the unit of work does them, and Gedmo Tree shifts are left alone.

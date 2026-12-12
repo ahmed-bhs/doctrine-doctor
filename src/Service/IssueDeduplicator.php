@@ -114,6 +114,8 @@ final readonly class IssueDeduplicator
             // Causes of a slow query: they say what to change, the slow query finding only that it is slow.
             IssueType::INEFFICIENT_INDEX_USE->value,
             IssueType::OR_ACROSS_JOINED_TABLES->value,
+            // A collection rewritten at flush: its INSERTs must not be folded into a bulk insert finding.
+            IssueType::COLLECTION_DELETE_REINSERT->value,
         ];
 
         if (in_array($type, $selfContainedTypes, true)) {
