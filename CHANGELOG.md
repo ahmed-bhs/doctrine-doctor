@@ -7,26 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.21.0] - 2026-12-13
+
+Five new checks, picked by comparing Doctrine Doctor with the open-source SQL linters (SOAR, pt-query-advisor,
+sqlcheck, QueryAudit, pglinter, Squawk, splinter). We kept the ones that make sense for a Doctrine project, and skipped
+the ones Doctrine Doctor already had.
+
 ### Added
 
-- `OrderByRandom` (profiler): `ORDER BY RAND()` or `ORDER BY RANDOM()`, which sorts every matching row to keep a few.
-  The suggestion reads from a random position with the index.
-- `LargeInList` (profiler): an IN list with thousands of values, what Doctrine writes for an array parameter bound to
-  `IN (:ids)`. A warning from `threshold` (1000) values, critical from `critical_threshold` (10000). A prepared
-  statement holds at most 65,535 parameters on PostgreSQL and on MySQL or MariaDB native prepares. The suggestion
-  selects the ids in a subquery, or sends them in chunks.
-- `WriteWithoutWhere` (profiler): an UPDATE or DELETE without WHERE, which applies to every row of the table, usually
-  from a QueryBuilder that adds its WHERE only when a filter is set. Critical for a DELETE, a warning for an UPDATE. A
-  write filtered by its JOIN, a DELETE with a LIMIT and Doctrine's class table inheritance temporary tables are left
-  alone. The suggestion returns early on an empty filter.
-- `RedundantIndex` (CI): an `#[ORM\Index]` whose columns another index of the same table already starts with, such as
-  `idx_customer (customer_id)` next to `idx_customer_status (customer_id, status)`, or an index on the primary key or a
-  unique column. Read from the schema SchemaTool builds, so duplicates DBAL merges are not reported; partial,
-  prefix-length, full-text and spatial indexes, and the indexes added for foreign keys, are left alone.
-- `CollectionDeleteReinsert` (profiler): a ManyToMany collection replaced (`$this->tags = new ArrayCollection($tags)`)
-  or cleared then filled again before a flush. Doctrine deletes every join row of the owner and inserts each element
-  back, one INSERT per row, even when one element changed. Reported from `min_reinserted_rows` (5) rows inserted back
-  for one owner; the association is named from the mapping. The suggestion changes the loaded collection in place.
+- **A ManyToMany collection rewritten at every save** (`CollectionDeleteReinsert`, profiler). Writing
+  `$this->tags = new ArrayCollection($tags)` in a setter, or calling `clear()` and then adding the tags back, makes
+  Doctrine forget which rows already exist. On flush it deletes every row of the join table for that owner and
+  inserts them all again, one INSERT per row, even when a single tag changed. The suggestion shows the same setter
+  written to change the loaded collection in place, so only the rows that differ are written.
+- **An index you declared twice without knowing it** (`RedundantIndex`, CI). `#[ORM\Index(columns: ['customer_id'])]`
+  next to an index on `(customer_id, status)`, or an index on the primary key or a unique column: the database can
+  already use the other one, but it still updates both on every write. The check reads the schema Doctrine
+  actually generates, so it does not report the duplicates DBAL already merges.
+- **An UPDATE or DELETE that hits the whole table** (`WriteWithoutWhere`, profiler). Most often a QueryBuilder that
+  adds its WHERE only when a filter is given: an empty filter then deletes or updates every row. Critical for a
+  DELETE. The suggestion stops early on an empty filter.
+- **An IN list with thousands of values** (`LargeInList`, profiler). `IN (:ids)` with a large array gives one
+  placeholder per value. Past 65,535 parameters, PostgreSQL and MySQL or MariaDB native prepares refuse the query.
+  The suggestion fetches the ids in a subquery, or sends them in batches.
+- **`ORDER BY RAND()`** (`OrderByRandom`, profiler). The database sorts every matching row to keep a few, however
+  small the LIMIT. The suggestion reads from a random position with the index.
+
+All five are on by default and can be turned off in the configuration, like every other analyzer.
+
+## [2.11.0 to 2.20.1] - 2026-09-26 to 2026-12-07
+
+Changes released across versions 2.11.0 to 2.20.1, not yet split by version.
+
+### Added
+
 - `BulkWriteOnLoadedEntities` (profiler): a DQL bulk or native UPDATE/DELETE on a table whose entities the request
   already loaded. The identity map keeps the old values, and a later flush can write them back. Writes by identifier,
   as the unit of work does them, and Gedmo Tree shifts are left alone.
