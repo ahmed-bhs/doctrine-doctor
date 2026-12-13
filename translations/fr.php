@@ -2141,6 +2141,15 @@ return [
     'risk level: high' => 'élevé',
     'risk level: medium' => 'moyen',
     'risk level: low' => 'faible',
+    // OrderByRandomAnalyzer
+    'ORDER BY %s(): %s' => 'ORDER BY %s() : %s',
+    'ORDER BY %s() on %s gives every matching row a random value and sorts them all before keeping the first few. The cost grows with the table, whatever the LIMIT.' => 'ORDER BY %s() sur %s donne une valeur aléatoire à chaque ligne trouvée et les trie toutes avant de garder les premières. Le coût grandit avec la table, quel que soit le LIMIT.',
+    'Pick random rows without sorting the whole table' => 'Choisir des lignes au hasard sans trier toute la table',
+    '<code>ORDER BY %s()</code> sorts every matching row of <code>%s</code> to keep a few.' => '<code>ORDER BY %s()</code> trie toutes les lignes trouvées de <code>%s</code> pour en garder quelques-unes.',
+    'Pick a random position instead, and read from there with the index.' => 'Tirez plutôt une position au hasard, et lisez à partir de là avec l\'index.',
+    'The rows come out consecutive. When they must be independent, draw a few random ids between the smallest and largest id and load them with <code>findBy([\'id\' =&gt; $ids])</code>, drawing again for the gaps.' => 'Les lignes sortent consécutives. Quand elles doivent être indépendantes, tirez quelques ids au hasard entre le plus petit et le plus grand id et chargez-les avec <code>findBy([\'id\' =&gt; $ids])</code>, en retirant pour les trous.',
+    'For a small, rarely changing list (a few hundred rows), load it once, cache it, and shuffle it in PHP.' => 'Pour une petite liste qui change rarement (quelques centaines de lignes), chargez-la une fois, mettez-la en cache et mélangez-la en PHP.',
+    'Choose random rows from a random position instead of sorting the whole table' => 'Choisir des lignes au hasard à partir d\'une position aléatoire au lieu de trier toute la table',
     // LargeInListAnalyzer
     'Large IN List: %d Values on %s' => 'Liste IN énorme : %d valeurs sur %s',
     'An IN list on %s held %d values, one placeholder each. The statement grows with the list and is planned again for each size.' => 'Une liste IN sur %s contenait %d valeurs, un paramètre chacune. La requête grossit avec la liste et elle est replanifiée pour chaque taille.',

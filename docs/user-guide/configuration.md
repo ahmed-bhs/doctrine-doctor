@@ -457,6 +457,21 @@ doctrine_doctor:
 
 ---
 
+#### Order By Random Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        order_by_random:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Large IN List Analyzer
 
 ```yaml

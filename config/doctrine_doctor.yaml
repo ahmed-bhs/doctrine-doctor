@@ -80,6 +80,10 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # ORDER BY RAND() / RANDOM(): every matching row sorted to keep a few
+        order_by_random:
+            enabled: true
+
         # IN list with thousands of bound values
         large_in_list:
             enabled: true

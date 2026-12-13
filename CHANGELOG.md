@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `OrderByRandom` (profiler): `ORDER BY RAND()` or `ORDER BY RANDOM()`, which sorts every matching row to keep a few.
+  The suggestion reads from a random position with the index.
 - `LargeInList` (profiler): an IN list with thousands of values, what Doctrine writes for an array parameter bound to
   `IN (:ids)`. A warning from `threshold` (1000) values, critical from `critical_threshold` (10000). A prepared
   statement holds at most 65,535 parameters on PostgreSQL and on MySQL or MariaDB native prepares. The suggestion

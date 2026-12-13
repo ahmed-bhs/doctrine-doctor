@@ -540,6 +540,10 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        order_by_random:
+
+            # Enable detection of ORDER BY RAND() and ORDER BY RANDOM()
+            enabled:              true
         large_in_list:
 
             # Enable detection of IN lists with thousands of bound values

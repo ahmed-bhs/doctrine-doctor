@@ -152,6 +152,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | LargeInListAnalyzer | IN list of thousands of bound values | Smaller statement; no failure past 65,535 parameters | `threshold: 1000`, `critical_threshold: 10000` |
 | RedundantIndexAnalyzer | Declared index that another index of the table starts with (CI, from the mapping) | One index less to write on every change | — |
 | SetMaxResultsWithCollectionJoinAnalyzer | LIMIT + JOIN | Incorrect results | — |
+| OrderByRandomAnalyzer | `ORDER BY RAND()` / `RANDOM()` | Whole table sorted to keep a few rows | — |
 | OrderByWithoutLimitAnalyzer | ORDER BY + full scan | Resource usage | — |
 | FindAllAnalyzer | Unfiltered queries | Memory exhaustion | `threshold: 99` |
 | YearFunctionOptimizationAnalyzer | Function in WHERE | Index usage | — |
