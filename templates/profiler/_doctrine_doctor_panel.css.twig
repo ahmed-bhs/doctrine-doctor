@@ -5441,3 +5441,25 @@
         #collector-content .issue-card .dd-collapsible.dd-arrow-target:not(.suggestion-container)::before {
             content: none;
         }
+
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .query-item .dd-code-notes > pre:has(+ .dd-code-note-end),
+        #collector-content .suggestion-container .suggestion-content .query-item .dd-code-notes > pre.line-numbers:has(+ .dd-code-note-end) {
+            border-radius: 4px 4px 0 0 !important;
+        }
+
+        #collector-content .dd-code-notes > pre + .dd-code-note-end {
+            margin: 0 !important;
+            padding: 7px 14px 8px 3.6em !important;
+            background: #f6f7f9 !important;
+            border-top: 1px solid #e5e7eb !important;
+            border-radius: 0 0 4px 4px !important;
+            font-style: normal !important;
+            font-size: 12.5px !important;
+            color: #6b7280 !important;
+        }
+
+        .theme-dark #collector-content .dd-code-notes > pre + .dd-code-note-end {
+            background: rgba(255, 255, 255, 0.04) !important;
+            border-top-color: rgba(255, 255, 255, 0.08) !important;
+            color: #9ca3af !important;
+        }
