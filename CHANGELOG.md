@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Profiler panel finish.** Calmer summary bar (plain numbers, no colored blocks), rounded filters, light
   severity badges without emoji, sentence-case action buttons, and numbers in descriptions shown in bold instead of
-  code boxes. The queries button gets a database icon.
+  code boxes. The queries button gets a database icon. Suggestions read as a plain paragraph above neutral code
+  boxes, Before and After marked by a thin colored line; one corner radius throughout, and dark mode checked.
 - **Explanations in code examples read as captions.** A prose comment that starts a line of a suggested example
   becomes a caption above the code, or a note under it, translated like the rest of the panel.
 - **Eager loading suggestion rewritten.** Five generic options, one of them calling a method Doctrine does not have,

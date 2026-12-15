@@ -4247,7 +4247,7 @@
         }
 
         #collector-content .dd-code-notes .dd-code-note-end {
-            padding: 0;
+            padding: 0 14px 8px;
         }
 
         #collector-content .dd-code-notes .dd-code-note:first-child {
@@ -4286,3 +4286,277 @@
             overflow: hidden;
             border-color: #e3e6ea !important;
         }
+
+        #collector-content .suggestion-container {
+            background: #fff !important;
+            border: 1px solid #e3e6ea !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        #collector-content .suggestion-container .suggestion-header {
+            background: #f7f8fa !important;
+            border: 0 !important;
+            border-bottom: 1px solid #eef0f2 !important;
+            padding: 9px 14px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            font-size: 13.5px !important;
+            color: #1f2937 !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-content {
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
+        #collector-content .dd-suggestion-actionability {
+            background: #e7f6ec !important;
+            color: #166534 !important;
+            border: 0 !important;
+            border-radius: 4px !important;
+            padding: 2px 8px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+        }
+
+        #collector-content .suggestion-content .alert {
+            font-size: 12.5px !important;
+            line-height: 1.55 !important;
+        }
+
+        #collector-content .suggestion-content > p,
+        #collector-content .suggestion-content li {
+            font-size: 12.5px !important;
+            line-height: 1.55 !important;
+        }
+
+        #collector-content .code-comparison .code-label {
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+
+        #collector-content .code-comparison .comparison-note {
+            font-size: 12px !important;
+            font-weight: 500 !important;
+        }
+
+        .theme-dark #collector-content .suggestion-container { background: transparent !important; border-color: #3a3f45 !important; }
+        .theme-dark #collector-content .suggestion-container .suggestion-header { background: rgba(255, 255, 255, 0.04) !important; border-bottom-color: #3a3f45 !important; }
+        .theme-dark #collector-content .suggestion-container .suggestion-header h4 { color: #e5e7eb !important; }
+        .theme-dark #collector-content .dd-suggestion-actionability { background: rgba(34, 197, 94, 0.15) !important; color: #86efac !important; }
+
+        #collector-content .metrics .metric-group,
+        #collector-content .tab-navigation,
+        #collector-content .issue-card,
+        #collector-content .suggestion-container,
+        #collector-content .code-comparison,
+        #collector-content .suggestion-content .query-item,
+        #collector-content .queries-list .query-item,
+        #collector-content .dd-issue-controls .dd-chip,
+        #collector-content .dd-issue-controls .dd-issue-sort,
+        #collector-content .dd-issue-controls .dd-btn-secondary,
+        #collector-content .dd-issue-controls .dd-issue-search,
+        #collector-content .issue-actions .dd-btn,
+        #collector-content .dd-copy-btn {
+            border-radius: 4px !important;
+        }
+
+        #collector-content .issue-badge,
+        #collector-content .dd-suggestion-actionability,
+        #collector-content .issue-actions .dd-btn-badge,
+        #collector-content .issue-description code,
+        #collector-content .suggestion-content code:not([class*="language-"]) {
+            border-radius: 2px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-content,
+        #collector-content .code-comparison .comparison-side,
+        #collector-content .code-comparison .code-label,
+        #collector-content .suggestion-content pre {
+            border-radius: 0 !important;
+        }
+
+        #collector-content .suggestion-content {
+            padding: 14px 16px 12px !important;
+        }
+
+        #collector-content .suggestion-content > .alert {
+            background: none !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 0 14px !important;
+            color: #374151 !important;
+            font-size: 13px !important;
+            line-height: 1.6 !important;
+        }
+
+        #collector-content .suggestion-content > .alert::before {
+            content: none !important;
+        }
+
+        #collector-content .suggestion-content code:not([class*="language-"]) {
+            background: #f3f4f6 !important;
+            border: 0 !important;
+            padding: 1px 4px !important;
+            color: #1f2937 !important;
+            font-size: 0.92em !important;
+        }
+
+        #collector-content .suggestion-content .query-item {
+            background: #fafbfc !important;
+            border: 1px solid #e3e6ea !important;
+            box-shadow: none !important;
+            margin: 0 0 12px !important;
+        }
+
+        #collector-content .suggestion-content .query-item pre,
+        #collector-content .code-comparison pre {
+            background: transparent !important;
+            font-size: 12.5px !important;
+        }
+
+        #collector-content .code-comparison {
+            background: #fff !important;
+            border: 1px solid #e3e6ea !important;
+            box-shadow: none !important;
+            gap: 0 !important;
+        }
+
+        #collector-content .code-comparison .comparison-side {
+            background: #fff !important;
+            border: 0 !important;
+            border-top: 2px solid transparent !important;
+        }
+
+        #collector-content .code-comparison .comparison-bad {
+            border-top-color: #dc2626 !important;
+            border-right: 1px solid #e3e6ea !important;
+        }
+
+        #collector-content .code-comparison .comparison-good {
+            border-top-color: #16a34a !important;
+        }
+
+        #collector-content .code-comparison .code-label {
+            display: block !important;
+            background: none !important;
+            border: 0 !important;
+            padding: 8px 14px 0 !important;
+            text-align: left !important;
+        }
+
+        #collector-content .code-comparison .label-bad { color: #b91c1c !important; }
+        #collector-content .code-comparison .label-good { color: #15803d !important; }
+
+        #collector-content .code-comparison .comparison-note {
+            color: #6b7280 !important;
+            padding: 2px 14px 0 !important;
+        }
+
+        #collector-content .suggestion-content .dd-suggestion-meta-intro,
+        #collector-content .suggestion-content > p {
+            color: #4b5563 !important;
+        }
+
+        #collector-content .suggestion-content .doc-link::before {
+            content: none !important;
+            display: none !important;
+        }
+
+        #collector-content .suggestion-content .doc-link {
+            color: #2563eb !important;
+            font-size: 12.5px !important;
+            text-decoration: none !important;
+        }
+
+        #collector-content .suggestion-content .doc-link:hover {
+            text-decoration: underline !important;
+        }
+
+        #collector-content .dd-copy-btn {
+            background: #fff !important;
+            border: 1px solid #d9dde2 !important;
+            border-radius: 3px !important;
+            color: #4b5563 !important;
+            font-size: 11.5px !important;
+            box-shadow: none !important;
+        }
+
+        .theme-dark #collector-content .suggestion-content > .alert { color: #d1d5db !important; }
+        .theme-dark #collector-content .suggestion-content code:not([class*="language-"]) { background: rgba(255, 255, 255, 0.08) !important; color: #e5e7eb !important; }
+        .theme-dark #collector-content .suggestion-content .query-item,
+        .theme-dark #collector-content .code-comparison,
+        .theme-dark #collector-content .code-comparison .comparison-side { background: transparent !important; border-color: #3a3f45 !important; }
+        .theme-dark #collector-content .code-comparison .comparison-bad { border-top-color: #ef4444 !important; }
+        .theme-dark #collector-content .code-comparison .comparison-good { border-top-color: #22c55e !important; }
+        .theme-dark #collector-content .suggestion-content .dd-suggestion-meta-intro,
+        .theme-dark #collector-content .suggestion-content > p { color: #9ca3af !important; }
+        .theme-dark #collector-content .dd-copy-btn { background: transparent !important; border-color: #4b5058 !important; color: #d1d5db !important; }
+
+        #collector-content .suggestion-content .query-item:has(> .code-comparison) {
+            background: none !important;
+            border: 0 !important;
+            padding: 0 !important;
+        }
+
+        #collector-content .code-comparison pre {
+            white-space: pre !important;
+            overflow-x: auto !important;
+        }
+
+        #collector-content .suggestion-content pre code[class*="language-"] {
+            background: transparent !important;
+        }
+
+        #collector-content .code-comparison pre code {
+            white-space: pre !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+        }
+
+        #collector-content .issue-card {
+            background: #fff !important;
+            border-color: #e3e6ea !important;
+        }
+
+        #collector-content .queries-list {
+            background: none !important;
+            border: 0 !important;
+            padding: 0 !important;
+        }
+
+        #collector-content .queries-list .query-item {
+            background: #fafbfc !important;
+            border: 1px solid #e3e6ea !important;
+            box-shadow: none !important;
+            padding: 10px 14px !important;
+            margin: 0 0 8px !important;
+        }
+
+        #collector-content .queries-list .query-item pre,
+        #collector-content .queries-list .query-item code {
+            background: transparent !important;
+            font-size: 12.5px !important;
+        }
+
+        .theme-dark #collector-content .issue-card { background: transparent !important; border-color: #3a3f45 !important; }
+        .theme-dark #collector-content .queries-list .query-item { background: rgba(255, 255, 255, 0.03) !important; border-color: #3a3f45 !important; }
+
+        .theme-dark #collector-content .issue-badge.badge-critical { background: rgba(239, 68, 68, 0.16) !important; color: #fca5a5 !important; }
+        .theme-dark #collector-content .issue-badge.badge-warning { background: rgba(245, 158, 11, 0.16) !important; color: #fcd34d !important; }
+        .theme-dark #collector-content .issue-badge.badge-info { background: rgba(59, 130, 246, 0.16) !important; color: #93c5fd !important; }
+        .theme-dark #collector-content .metrics .metric .value.status-error { color: #f87171 !important; }
+        .theme-dark #collector-content .metrics .metric .value.status-warning { color: #fbbf24 !important; }
+        .theme-dark #collector-content .metrics .metric .value.status-info { color: #60a5fa !important; }
+        .theme-dark #collector-content .metrics .metric .value.dd-overhead-value { color: #9ca3af !important; }
+        .theme-dark #collector-content .suggestion-content .doc-link { color: #60a5fa !important; }
+        .theme-dark #collector-content .code-comparison .label-bad { color: #f87171 !important; }
+        .theme-dark #collector-content .code-comparison .label-good { color: #4ade80 !important; }

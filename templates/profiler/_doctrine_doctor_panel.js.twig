@@ -237,7 +237,7 @@
 
             var NOTE_LINE = /^(?:\/\/|#(?!\[)|--(?=\s))\s*(.+?)\s*$/;
             var OR_LINE = /^\s*(?:\/\/|#|--)\s*Or\b\s*[:,]?\s*(.*)$/i;
-            var isProse = function(text) { return /^[A-Za-z]/.test(text) && !/[;${}=]|->|::/.test(text); };
+            var isProse = function(text) { return /^[A-Za-z0-9]/.test(text) && /[A-Za-z]{2}/.test(text) && !/[;${}=]|->|::/.test(text); };
 
             function segmentByNotes(lines) {
                 var segments = [{ note: '', or: false, lines: [] }];
