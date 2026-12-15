@@ -380,26 +380,27 @@
     <div class="sf-tabs dd-panel-typography" data-processed="true">
         <div class="tab-navigation" role="tablist">
             <button class="tab-control{{ collector.getIssueCountByCategory('performance') == 0 ? ' disabled' }} active" data-tab-id="dd-tab-0" role="tab" aria-controls="dd-tab-0" aria-selected="true">
-                <span class="dd-tab-icon" aria-hidden="true">⚡</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
                 <span class="dd-tab-label">{{ 'Performance'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('performance') }}</span>
             </button>
             <button class="tab-control{{ collector.getIssueCountByCategory('security') == 0 ? ' disabled' }}" data-tab-id="dd-tab-1" role="tab" aria-controls="dd-tab-1" tabindex="-1">
-                <span class="dd-tab-icon" aria-hidden="true">🛡️</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
                 <span class="dd-tab-label">{{ 'Security'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('security') }}</span>
             </button>
             <button class="tab-control{{ collector.getIssueCountByCategory('integrity') == 0 ? ' disabled' }}" data-tab-id="dd-tab-2" role="tab" aria-controls="dd-tab-2" tabindex="-1">
-                <span class="dd-tab-icon" aria-hidden="true">🧩</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
                 <span class="dd-tab-label">{{ 'Integrity'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('integrity') }}</span>
             </button>
             <button class="tab-control{{ collector.getIssueCountByCategory('configuration') == 0 ? ' disabled' }}" data-tab-id="dd-tab-3" role="tab" aria-controls="dd-tab-3" tabindex="-1">
-                <span class="dd-tab-icon" aria-hidden="true">🔧</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span>
                 <span class="dd-tab-label">{{ 'Configuration'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('configuration') }}</span>
             </button>
             <button class="tab-control{{ collector.timelineQueries is empty ? ' disabled' }}" data-tab-id="dd-tab-4" role="tab" aria-controls="dd-tab-4" tabindex="-1">
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
                 <span class="dd-tab-label">{{ 'Slowest Queries'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.groupedQueriesByTime|length }}</span>
             </button>
@@ -411,7 +412,7 @@
         </div>
         <div class="tab {{ collector.getIssueCountByCategory('performance') == 0 ? 'disabled' }} block" id="dd-tab-0" role="tabpanel" aria-labelledby="dd-tab-0">
             <h3 class="tab-title hidden">
-                <span class="dd-tab-icon" aria-hidden="true">⚡</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
                 <span class="dd-tab-label">{{ 'Performance'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('performance') }}</span>
             </h3>
@@ -454,7 +455,7 @@
 
         <div class="tab {{ collector.getIssueCountByCategory('security') == 0 ? 'disabled' }} hidden" id="dd-tab-1" role="tabpanel" aria-labelledby="dd-tab-1">
             <h3 class="tab-title hidden">
-                <span class="dd-tab-icon" aria-hidden="true">🛡️</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
                 <span class="dd-tab-label">{{ 'Security'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('security') }}</span>
             </h3>
@@ -497,7 +498,7 @@
 
         <div class="tab {{ collector.getIssueCountByCategory('integrity') == 0 ? 'disabled' }} hidden" id="dd-tab-2" role="tabpanel" aria-labelledby="dd-tab-2">
             <h3 class="tab-title hidden">
-                <span class="dd-tab-icon" aria-hidden="true">🧩</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
                 <span class="dd-tab-label">{{ 'Integrity'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('integrity') }}</span>
             </h3>
@@ -540,7 +541,7 @@
 
         <div class="tab {{ collector.getIssueCountByCategory('configuration') == 0 ? 'disabled' }} hidden" id="dd-tab-3" role="tabpanel" aria-labelledby="dd-tab-3">
             <h3 class="tab-title hidden">
-                <span class="dd-tab-icon" aria-hidden="true">🔧</span>
+                <span class="dd-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span>
                 <span class="dd-tab-label">{{ 'Configuration'|dd_trans }}</span>
                 <span class="dd-tab-count">{{ collector.getIssueCountByCategory('configuration') }}</span>
             </h3>

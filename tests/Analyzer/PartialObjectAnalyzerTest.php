@@ -300,8 +300,7 @@ final class PartialObjectAnalyzerTest extends TestCase
 
         self::assertNotNull($suggestion);
         /** @var \AhmedBhs\DoctrineDoctor\Suggestion\StructuredSuggestion $suggestion */
-        self::assertStringContainsString('Partial Objects', $suggestion->getTitle());
-        self::assertStringContainsString('Array Hydration', $suggestion->getTitle());
+        self::assertSame('Read only the columns the page uses', $suggestion->getTitle());
     }
 
     #[Test]

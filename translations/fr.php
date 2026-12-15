@@ -2253,4 +2253,11 @@ return [
     'note: a list of %s with their counts, in one query' => 'une liste de %s avec leur nombre, en une requête',
     'Join less in one query' => 'Joindre moins dans une seule requête',
     'note: Step 2: same roots, next collection; the identity map fills the loaded objects' => 'Étape 2 : mêmes racines, collection suivante ; l\'identity map complète les objets déjà chargés',
+    'Read only the columns the page uses' => 'Lire seulement les colonnes que la page utilise',
+    'note: every column of every row, for one field' => 'toutes les colonnes de chaque ligne, pour un seul champ',
+    'note: only the columns the page shows, in a read-only object' => 'seulement les colonnes que la page affiche, dans un objet en lecture',
+    'Other ways to read less:' => 'Autres façons de lire moins :',
+    'A list or an export: `getArrayResult()` returns plain arrays.' => 'Une liste ou un export : `getArrayResult()` renvoie de simples tableaux.',
+    'A single column: `getSingleColumnResult()` returns its values.' => 'Une seule colonne : `getSingleColumnResult()` renvoie ses valeurs.',
+    'Entity methods on a few fields: `SELECT PARTIAL e.{id, name}`. With native lazy objects (ORM 3.4+ on PHP 8.4), reading another field then costs one extra query per entity.' => 'Des méthodes de l\'entité sur quelques champs : `SELECT PARTIAL e.{id, name}`. Avec les native lazy objects (ORM 3.4+ sur PHP 8.4), lire un autre champ coûte alors une requête de plus par entité.',
 ];

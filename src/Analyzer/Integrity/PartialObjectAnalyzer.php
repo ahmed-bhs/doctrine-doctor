@@ -268,111 +268,52 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
      */
     private function buildSuggestion(string $entityName): StructuredSuggestion
     {
+        $class = $this->entityClass($entityName);
+        $short = substr((string) strrchr('\\' . $class, '\\'), 1);
+
         $blocks = [
-            SuggestionContentBlock::text('When you only read a few fields, prefer DTO, array or scalar hydration, then partial objects:'),
-
-            // Bad example
-            SuggestionContentBlock::heading('Current approach (loads all fields)', 4),
             SuggestionContentBlock::code(
-                "// Loads every field of the entity
-" .
-                "\$query = \$em->createQuery('SELECT e FROM {$entityName} e');
-" .
-                "\$entities = \$query->getResult();
-" .
-                "foreach (\$entities as \$entity) {
-" .
-                "    echo \$entity->getName(); // Using only 1 field out of many
-" .
-                '}',
+                "// Before: every column of every row, for one field\n" .
+                "\$entities = \$em->createQuery('SELECT e FROM {$class} e')->getResult();\n" .
+                "foreach (\$entities as \$entity) {\n" .
+                "    echo \$entity->getName();\n" .
+                "}\n\n" .
+                "// After: only the columns the page shows, in a read-only object\n" .
+                "\$rows = \$em->createQuery(\n" .
+                "    'SELECT NEW App\\Dto\\{$short}Row(e.id, e.name) FROM {$class} e'\n" .
+                ')->getResult();',
                 'php',
-                'Bad',
             ),
-
-            // Option 1: DTO hydration
-            SuggestionContentBlock::heading('Option 1: DTO Hydration (best for read models)', 4),
-            SuggestionContentBlock::code(
-                "\$query = \$em->createQuery(
-" .
-                "    'SELECT NEW App\\\\DTO\\\\{$entityName}View(e.id, e.name, e.email) FROM {$entityName} e'
-" .
-                ");
-" .
-                "\$views = \$query->getResult();",
-                'php',
-                'Good',
-            ),
-
-            // Option 2: Array Hydration
-            SuggestionContentBlock::heading('Option 2: Array Hydration (best for lists/reports)', 4),
-            SuggestionContentBlock::code(
-                "\$query = \$em->createQuery(
-" .
-                "    'SELECT e.id, e.name, e.email FROM {$entityName} e'
-" .
-                ");
-" .
-                "\$data = \$query->getArrayResult();
-" .
-                "// Returns: [['id' => 1, 'name' => 'John', 'email' => '...'], ...]",
-                'php',
-                'Good',
-            ),
-
-            // Option 3: Scalar Hydration
-            SuggestionContentBlock::heading('Option 3: Scalar Hydration (for single column)', 4),
-            SuggestionContentBlock::code(
-                "\$query = \$em->createQuery('SELECT e.name FROM {$entityName} e');
-" .
-                '$names = $query->getScalarResult();',
-                'php',
-                'Good',
-            ),
-
-            // Option 4: Partial Objects
-            SuggestionContentBlock::heading('Option 4: Partial Objects (only when you need entity methods)', 4),
-            SuggestionContentBlock::code(
-                "\$query = \$em->createQuery(
-" .
-                "    'SELECT PARTIAL e.{id, name} FROM {$entityName} e'
-" .
-                ");
-" .
-                "\$entities = \$query->getResult();
-" .
-                "// Only read id and name: any other field costs one extra query per entity",
-                'php',
-                'Good',
-            ),
-
-            // When to use each
-            SuggestionContentBlock::heading('When to use each:', 4),
+            SuggestionContentBlock::text('Other ways to read less:'),
             SuggestionContentBlock::unorderedList([
-                'DTO hydration: for read models, API responses and views',
-                'Array hydration: for lists, reports, exports',
-                'Scalar hydration: for single column results or aggregations',
-                'Partial objects: when you need entity methods on a few fields only',
-            ]),
-
-            // Important notes
-            SuggestionContentBlock::heading('Important:', 4),
-            SuggestionContentBlock::unorderedList([
-                'With native lazy objects (ORM 3.4+ on PHP 8.4), reading a field left out of the PARTIAL list loads it on access: one extra query per entity, i.e. an N+1',
-                'Without native lazy objects, fields left out stay uninitialized',
-                'Load the full entity when you need to modify it',
+                'A list or an export: `getArrayResult()` returns plain arrays.',
+                'A single column: `getSingleColumnResult()` returns its values.',
+                'Entity methods on a few fields: `SELECT PARTIAL e.{id, name}`. With native lazy objects (ORM 3.4+ on PHP 8.4), reading another field then costs one extra query per entity.',
             ]),
         ];
 
         return new StructuredSuggestion(
-            title: 'Use Partial Objects or Array Hydration',
+            title: 'Read only the columns the page uses',
             suggestionContent: new SuggestionContent($blocks),
             suggestionMetadata: new SuggestionMetadata(
                 type: SuggestionType::PERFORMANCE,
                 severity: Severity::WARNING,
-                title: 'Use Partial Objects or Array Hydration',
+                title: 'Read only the columns the page uses',
                 tags: ['performance', 'memory', 'hydration'],
             ),
             summary: 'Loading full entities when you only need a few fields fetches and hydrates columns nobody reads. Use DTO, array or scalar hydration instead, or partial objects when entity methods are needed.',
         );
+    }
+
+    /**
+     * A query of the profiler names a table: show it as the entity class a DQL query expects.
+     */
+    private function entityClass(string $name): string
+    {
+        if (str_contains($name, '\\') || 1 === preg_match('/^[A-Z][A-Za-z0-9]*$/', $name)) {
+            return str_contains($name, '\\') ? $name : 'App\\Entity\\' . $name;
+        }
+
+        return 'App\\Entity\\' . str_replace('_', '', ucwords(strtolower($name), '_'));
     }
 }

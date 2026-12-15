@@ -660,39 +660,6 @@
                 });
             }
 
-            function normalizeTitle(value) {
-                return (value || '')
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, ' ')
-                    .trim();
-            }
-
-            function initSuggestionHeaderCompaction() {
-                document.querySelectorAll('.suggestion-container').forEach(function(container) {
-                    var header = container.querySelector('.suggestion-header');
-                    if (!header) return;
-
-                    var h4 = header.querySelector('h4');
-                    if (!h4) return;
-
-                    var suggestionTitle = normalizeTitle(h4.textContent);
-                    if (!suggestionTitle) return;
-
-                    var issueCard = container.closest('[data-issue-card="true"]');
-                    var issueTitle = normalizeTitle(issueCard ? issueCard.getAttribute('data-title') : '');
-
-                    var isRedundant =
-                        issueTitle &&
-                        (suggestionTitle === issueTitle ||
-                         suggestionTitle.indexOf(issueTitle) !== -1 ||
-                         issueTitle.indexOf(suggestionTitle) !== -1);
-
-                    if (isRedundant) {
-                        header.classList.add('is-redundant-title');
-                    }
-                });
-            }
-
             function wrapSuggestionSteps() {
                 document.querySelectorAll('.suggestion-content').forEach(function(content) {
                     if (content.hasAttribute('data-stepified')) return;
@@ -732,7 +699,6 @@
                 initIssueFilters();
                 initSuggestionMetaClasses();
                 initSuggestionActionabilityChips();
-                initSuggestionHeaderCompaction();
                 wrapSuggestionSteps();
 
                 document.querySelectorAll('.dd-toggle, button.sf-toggle').forEach(function(button) {
