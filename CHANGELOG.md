@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.22.0] - 2026-12-16
+
 ### Added
 
 - **A count used to ask "is there one?"** (`CountInsteadOfExists`, CI). `$repository->count(['email' => $email]) > 0`,
@@ -22,12 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   severity badges without emoji, sentence-case action buttons, and numbers in descriptions shown in bold instead of
   code boxes. The queries button gets a database icon. Suggestions read as a plain paragraph above neutral code
   surfaces with no frame around them: only the issue card keeps a border. Before and After are a colored word and a
-  caption above each code block; long lines wrap instead of scrolling. Dark mode checked.
+  caption above each code block, side by side when they fit, with line numbers. Category tabs are underlined
+  instead of boxed, with stroke icons like the card buttons. Dark mode checked.
 - **Explanations in code examples read as captions.** A prose comment that starts a line of a suggested example
   becomes a caption above the code, or a note under it, translated like the rest of the panel.
 - **Eager loading suggestion rewritten.** Five generic options, one of them calling a method Doctrine does not have,
   become one short example: join only what the page shows, or read a DTO. The suggestion states the join count
   instead of a query time of 0 ms.
+- **Full entity load suggestion shortened.** Four option blocks and two lists become one Before/After with a DTO
+  and three one-line alternatives: arrays, a single column, or partial objects with their lazy-load caveat.
 
 ## [2.21.0] - 2026-12-13
 
