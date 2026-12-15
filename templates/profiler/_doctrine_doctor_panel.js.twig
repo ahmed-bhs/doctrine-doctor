@@ -237,7 +237,7 @@
 
             var NOTE_LINE = /^(?:\/\/|#(?!\[)|--(?=\s))\s*(.+?)\s*$/;
             var OR_LINE = /^\s*(?:\/\/|#|--)\s*Or\b\s*[:,]?\s*(.*)$/i;
-            var isProse = function(text) { return /^[A-Za-z0-9]/.test(text) && /[A-Za-z]{2}/.test(text) && !/[;${}=]|->|::/.test(text); };
+            var isProse = function(text) { return /^[A-Za-z0-9]/.test(text) && /[A-Za-z]{2}/.test(text) && !/[${}=]|->|::|;\s*$/.test(text); };
 
             function segmentByNotes(lines) {
                 var segments = [{ note: '', or: false, lines: [] }];
@@ -378,14 +378,23 @@
             }
 
             function stackWideComparisons(root) {
-                requestAnimationFrame(function() {
-                    root.querySelectorAll('.code-comparison:not(.dd-stacked)').forEach(function(comparison) {
-                        if (!comparison.offsetWidth) return;
-                        var wide = Array.prototype.some.call(comparison.querySelectorAll('pre'), function(pre) {
-                            return pre.scrollWidth > pre.clientWidth + 1;
+                if (typeof ResizeObserver === 'undefined') return;
+                root.querySelectorAll('.code-comparison:not([data-dd-fit])').forEach(function(comparison) {
+                    comparison.setAttribute('data-dd-fit', '1');
+                    var longest = 0;
+                    comparison.querySelectorAll('pre code').forEach(function(code) {
+                        (code.textContent || '').split('\n').forEach(function(line) {
+                            longest = Math.max(longest, line.replace(/\t/g, '    ').length);
                         });
-                        if (wide) comparison.classList.add('dd-stacked');
                     });
+                    var code = comparison.querySelector('pre code');
+                    new ResizeObserver(function() {
+                        var width = comparison.clientWidth;
+                        if (!width || !code) return;
+                        var size = parseFloat(window.getComputedStyle(code).fontSize) || 12.5;
+                        var column = (width - 33) / 2 - 3.6 * size - 14;
+                        comparison.classList.toggle('dd-stacked', longest * size * 0.6 > column);
+                    }).observe(comparison);
                 });
             }
 

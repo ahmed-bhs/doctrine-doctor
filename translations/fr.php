@@ -2252,4 +2252,5 @@ return [
     'note: Loads every field of the entity' => 'Charge tous les champs de l\'entité',
     'note: a list of %s with their counts, in one query' => 'une liste de %s avec leur nombre, en une requête',
     'Join less in one query' => 'Joindre moins dans une seule requête',
+    'note: Step 2: same roots, next collection; the identity map fills the loaded objects' => 'Étape 2 : mêmes racines, collection suivante ; l\'identity map complète les objets déjà chargés',
 ];

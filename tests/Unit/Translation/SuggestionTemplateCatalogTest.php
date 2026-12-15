@@ -122,7 +122,7 @@ final class SuggestionTemplateCatalogTest extends TestCase
                     continue;
                 }
                 $caption = $match[1];
-                if (1 !== preg_match('/^[A-Za-z0-9]/', $caption) || 1 !== preg_match('/[A-Za-z]{2}/', $caption) || 1 === preg_match('/[;${}=]|->|::/', $caption)
+                if (1 !== preg_match('/^[A-Za-z0-9]/', $caption) || 1 !== preg_match('/[A-Za-z]{2}/', $caption) || 1 === preg_match('/[${}=]|->|::|;\s*$/', $caption)
                     || 1 === preg_match('/^(Before|After|Or)\b/i', $caption) || 1 === preg_match('/^[\w.\/-]+\.\w+(?::|$)/', $caption)) {
                     continue;
                 }

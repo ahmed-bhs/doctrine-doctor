@@ -4873,3 +4873,111 @@
             content: none !important;
             margin: 0 !important;
         }
+
+        #collector-content .code-comparison .comparison-side {
+            grid-template-rows: auto 1fr;
+        }
+
+        #collector-content .code-comparison .comparison-side > pre:last-child {
+            align-self: stretch !important;
+        }
+
+        #collector-content .issue-actions {
+            gap: 6px !important;
+        }
+
+        #collector-content .issue-actions .dd-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            height: 28px !important;
+            padding: 0 10px !important;
+        }
+
+        #collector-content .issue-actions .dd-btn .dd-btn-icon {
+            flex: none;
+            width: 14px !important;
+            height: 14px !important;
+            margin: 0 !important;
+            opacity: 0.85;
+        }
+
+        #collector-content .issue-actions .dd-btn .dd-btn-chevron {
+            display: inline-block !important;
+            flex: none;
+            width: 12px !important;
+            height: 12px !important;
+            margin: 0 0 0 -2px !important;
+            opacity: 0.5;
+            transition: transform 0.15s ease;
+        }
+
+        #collector-content .issue-actions .dd-btn[aria-expanded="true"] {
+            background: #f3f4f6 !important;
+        }
+
+        #collector-content .issue-actions .dd-btn[aria-expanded="true"] .dd-btn-chevron {
+            transform: rotate(180deg);
+        }
+
+        #collector-content .issue-actions .dd-btn-badge {
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px !important;
+            text-align: center;
+            font-size: 11px !important;
+        }
+
+        .theme-dark #collector-content .issue-actions .dd-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.08) !important; }
+        .theme-dark #collector-content .issue-actions .dd-btn-primary[aria-expanded="true"] { background: #d1d5db !important; }
+
+        #collector-content .suggestion-content .query-item:has(> .dd-code-notes) {
+            background: none !important;
+            border: 0 !important;
+            padding: 0 !important;
+            position: relative;
+        }
+
+        #collector-content .dd-code-notes > pre {
+            background: #f6f7f9 !important;
+            border-radius: 4px !important;
+            margin: 0 !important;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note {
+            margin: 14px 0 6px !important;
+            padding: 0 !important;
+            font-size: 12.5px !important;
+            line-height: 20px !important;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note:first-child {
+            margin-top: 0 !important;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note-end {
+            margin: 6px 0 0 !important;
+            padding: 0 !important;
+        }
+
+        #collector-content .query-item:has(> .dd-code-notes) > .dd-copy-btn {
+            top: 6px !important;
+        }
+
+        #collector-content .query-item:has(> .dd-code-notes > .dd-code-note:first-child) > .dd-copy-btn {
+            top: 32px !important;
+        }
+
+        .theme-dark #collector-content .dd-code-notes > pre { background: rgba(255, 255, 255, 0.04) !important; }
+
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .query-item .dd-code-notes > pre,
+        #collector-content .suggestion-container .suggestion-content .query-item .dd-code-notes > pre.line-numbers {
+            background: #f6f7f9 !important;
+            border-radius: 4px !important;
+            margin: 0 !important;
+        }
+
+        .theme-dark #collector-content .dd-panel-typography .suggestion-container .suggestion-content .query-item .dd-code-notes > pre,
+        .theme-dark #collector-content .suggestion-container .suggestion-content .query-item .dd-code-notes > pre.line-numbers {
+            background: rgba(255, 255, 255, 0.04) !important;
+        }

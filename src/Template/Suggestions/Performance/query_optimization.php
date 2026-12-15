@@ -14,9 +14,10 @@ $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-
 
 // PHP code is shown as PHP, anything else as SQL
 $isPHP = str_contains($code, '$') || str_contains($code, '->') || str_contains($code, '::');
+$joins = $executionTime <= 0.0 && '' !== $optimization;
 ob_start();
 ?>
-<?php if ($executionTime <= 0.0 && '' !== $optimization) { ?>
+<?php if ($joins) { ?>
 <?php echo suggestionHeader('Join less in one query'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning"><?php echo $e($optimization); ?></div>
@@ -29,6 +30,7 @@ ob_start();
 </div>
 <?php } ?>
 <div class="query-item"><pre><code class="language-<?php echo $isPHP ? 'php' : 'sql'; ?>"><?php echo $e($code); ?></code></pre></div>
+<?php if (!$joins) { ?>
 <p><?php echo t('Run it with EXPLAIN ANALYZE and look for:'); ?></p>
 <ul>
     <li><?php echo t('<code>Rows Removed by Filter</code> much larger than the rows returned: the index does not cover the filter, add a composite index.'); ?></li>
@@ -40,10 +42,11 @@ ob_start();
 <?php if ('' !== $optimization) { ?>
 <p><?php echo nl2br($e($optimization)); ?></p>
 <?php } ?>
+<?php } ?>
 
 <?php echo suggestionDocLink('https://www.doctrine-project.org/projects/doctrine-orm/en/stable/reference/improving-performance.html', 'Doctrine ORM Improving Performance'); ?>
 </div>
 <?php
 $code = ob_get_clean();
 
-return ['code' => $code, 'description' => t('Optimize slow query (%.2fms)', $executionTime)];
+return ['code' => $code, 'description' => $joins ? t('Join less in one query') : t('Optimize slow query (%.2fms)', $executionTime)];
