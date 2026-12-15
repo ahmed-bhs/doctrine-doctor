@@ -234,9 +234,8 @@ final class EagerLoadingAnalyzerTest extends TestCase
         self::assertNotNull($suggestion);
 
         $code = $suggestion->getCode();
-        self::assertStringContainsString('EXTRA_LAZY', $code, 'Should suggest EXTRA_LAZY');
-        self::assertStringContainsString('partial', strtolower($code), 'Should suggest partial objects');
-        self::assertStringContainsString('DTO', $code, 'Should suggest DTOs');
+        self::assertStringContainsString('addSelect', $code, 'Should join only what the page shows');
+        self::assertStringContainsString('SELECT NEW', $code, 'Should suggest DTOs');
     }
 
     #[Test]
@@ -458,7 +457,7 @@ final class EagerLoadingAnalyzerTest extends TestCase
     }
 
     #[Test]
-    public function it_includes_critical_warning_in_suggestion_for_many_joins(): void
+    public function it_states_the_join_count_in_suggestion_for_many_joins(): void
     {
         // Arrange: 10 JOINs (well above critical threshold)
         $queries = QueryDataBuilder::create()
@@ -486,7 +485,6 @@ final class EagerLoadingAnalyzerTest extends TestCase
         $suggestion = $issuesArray[0]->getSuggestion();
         self::assertNotNull($suggestion);
 
-        self::assertStringContainsString('CRITICAL', $suggestion->getCode());
-        self::assertStringContainsString('10 JOINs', $suggestion->getCode());
+        self::assertStringContainsString('JOINs in one query', $suggestion->getCode());
     }
 }

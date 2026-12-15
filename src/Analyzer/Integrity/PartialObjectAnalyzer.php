@@ -274,7 +274,7 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             // Bad example
             SuggestionContentBlock::heading('Current approach (loads all fields)', 4),
             SuggestionContentBlock::code(
-                "// Loads ALL entity fields (wasteful if you only need 2-3)
+                "// Loads every field of the entity
 " .
                 "\$query = \$em->createQuery('SELECT e FROM {$entityName} e');
 " .
@@ -292,8 +292,6 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             // Option 1: DTO hydration
             SuggestionContentBlock::heading('Option 1: DTO Hydration (best for read models)', 4),
             SuggestionContentBlock::code(
-                "// Loads only the selected columns into a plain object
-" .
                 "\$query = \$em->createQuery(
 " .
                 "    'SELECT NEW App\\\\DTO\\\\{$entityName}View(e.id, e.name, e.email) FROM {$entityName} e'
@@ -308,8 +306,6 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             // Option 2: Array Hydration
             SuggestionContentBlock::heading('Option 2: Array Hydration (best for lists/reports)', 4),
             SuggestionContentBlock::code(
-                "// Fastest option - returns arrays instead of objects
-" .
                 "\$query = \$em->createQuery(
 " .
                 "    'SELECT e.id, e.name, e.email FROM {$entityName} e'
@@ -326,8 +322,6 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             // Option 3: Scalar Hydration
             SuggestionContentBlock::heading('Option 3: Scalar Hydration (for single column)', 4),
             SuggestionContentBlock::code(
-                "// For single column results
-" .
                 "\$query = \$em->createQuery('SELECT e.name FROM {$entityName} e');
 " .
                 '$names = $query->getScalarResult();',
@@ -338,8 +332,6 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             // Option 4: Partial Objects
             SuggestionContentBlock::heading('Option 4: Partial Objects (only when you need entity methods)', 4),
             SuggestionContentBlock::code(
-                "// Load only specific fields (e.g., id, name)
-" .
                 "\$query = \$em->createQuery(
 " .
                 "    'SELECT PARTIAL e.{id, name} FROM {$entityName} e'

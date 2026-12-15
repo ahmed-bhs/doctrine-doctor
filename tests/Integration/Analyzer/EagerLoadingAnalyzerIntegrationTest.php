@@ -221,7 +221,7 @@ final class EagerLoadingAnalyzerIntegrationTest extends DatabaseTestCase
         $code = $suggestion->getCode();
 
         // Should suggest alternatives in the code
-        self::assertStringContainsString('EXTRA_LAZY', (string) $code, 'Should suggest EXTRA_LAZY collections');
+        self::assertStringContainsString('addSelect', (string) $code, 'Should suggest joining only what the page shows');
     }
 
     #[Test]

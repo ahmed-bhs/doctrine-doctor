@@ -235,6 +235,53 @@
                 });
             }
 
+            var NOTE_LINE = /^(?:\/\/|#(?!\[)|--(?=\s))\s*(.+?)\s*$/;
+            var OR_LINE = /^\s*(?:\/\/|#|--)\s*Or\b\s*[:,]?\s*(.*)$/i;
+            var isProse = function(text) { return /^[A-Za-z]/.test(text) && !/[;${}=]|->|::/.test(text); };
+
+            function segmentByNotes(lines) {
+                var segments = [{ note: '', or: false, lines: [] }];
+                lines.forEach(function(l) {
+                    var or = l.match(OR_LINE);
+                    var note = or ? null : l.match(NOTE_LINE);
+                    if (or) segments.push({ note: {{ 'Or'|dd_trans|json_encode|raw }} + (or[1] ? ', ' + ddNote(or[1]) : ''), or: true, lines: [] });
+                    else if (note && isProse(note[1])) segments.push({ note: ddNote(note[1]), or: false, lines: [] });
+                    else segments[segments.length - 1].lines.push(l);
+                });
+                segments.forEach(function(seg) {
+                    while (seg.lines.length && seg.lines[0].trim() === '') seg.lines.shift();
+                    while (seg.lines.length && seg.lines[seg.lines.length - 1].trim() === '') seg.lines.pop();
+                });
+                return segments;
+            }
+
+            function splitNotes(root) {
+                root.querySelectorAll('.suggestion-content pre > code, .suggestion-container pre > code').forEach(function(code) {
+                    var pre = code.parentElement;
+                    if (pre.closest('.code-comparison') || pre.closest('.dd-code-notes') || code.classList.contains('prism-highlighted')) return;
+                    var segments = segmentByNotes((code.textContent || '').replace(/\r\n?/g, '\n').split('\n'));
+                    if (segments.length < 2) return;
+                    var wrap = document.createElement('div');
+                    wrap.className = 'dd-code-notes';
+                    segments.forEach(function(seg) {
+                        if (seg.note) {
+                            var caption = document.createElement('div');
+                            caption.className = 'dd-code-note' + (seg.lines.length ? '' : ' dd-code-note-end');
+                            caption.textContent = seg.note.replace(/:\s*$/, '');
+                            wrap.appendChild(caption);
+                        }
+                        if (!seg.lines.length) return;
+                        var newPre = document.createElement('pre');
+                        var newCode = document.createElement('code');
+                        newCode.className = code.className;
+                        newCode.textContent = seg.lines.join('\n');
+                        newPre.appendChild(newCode);
+                        wrap.appendChild(newPre);
+                    });
+                    pre.replaceWith(wrap);
+                });
+            }
+
             function splitBeforeAfter(root) {
                 var BEFORE = /^\s*(?:\/\/|#|--)\s*Before\b\s*(?:[:,]\s*(.*))?$/i;
                 var AFTER = /^\s*(?:\/\/|#|--)\s*After\b(?=\s*(?:$|:|,|\())\s*[:,]?\s*(.*)$/i;
@@ -258,19 +305,19 @@
                         p.textContent = /^[a-z]+(?:\s|,|$)/.test(note) ? note.charAt(0).toUpperCase() + note.slice(1) : note;
                         div.appendChild(p);
                     }
-                    var OR = /^\s*(?:\/\/|#|--)\s*Or\b\s*[:,]?\s*(.*)$/i;
-                    var segments = [{ note: '', lines: [] }];
-                    body.forEach(function(l) {
-                        var m = l.match(OR);
-                        if (m) segments.push({ note: {{ 'Or'|dd_trans|json_encode|raw }} + (m[1] ? ', ' + ddNote(m[1]) : ''), lines: [] });
-                        else segments[segments.length - 1].lines.push(l);
-                    });
-                    segments.forEach(function(seg, i) {
-                        trim(seg.lines);
-                        if (!seg.lines.length) return;
+                    segmentByNotes(body).forEach(function(seg, i) {
+                        if (!seg.lines.length) {
+                            if (i > 0 && seg.note && !seg.or) {
+                                var end = document.createElement('div');
+                                end.className = 'dd-code-note dd-code-note-end';
+                                end.textContent = seg.note;
+                                div.appendChild(end);
+                            }
+                            return;
+                        }
                         if (i > 0) {
                             var sep = document.createElement('div');
-                            sep.className = 'comparison-note comparison-note-or';
+                            sep.className = 'comparison-note' + (seg.or ? ' comparison-note-or' : '');
                             sep.textContent = seg.note.replace(/:\s*$/, '');
                             div.appendChild(sep);
                         }
@@ -332,7 +379,11 @@
 
             function highlightAndAddCopyButtons(container) {
                 var root = container || document;
+                root.querySelectorAll('.issue-description code').forEach(function(code) {
+                    if (/^[\d\s.,]+$/.test(code.textContent)) code.classList.add('dd-num');
+                });
                 splitBeforeAfter(root);
+                splitNotes(root);
                 root.querySelectorAll('pre[class*="language-"], .query-item pre').forEach(function(pre) {
                     if (pre.closest('.code-comparison')) return;
                     pre.classList.add('line-numbers');

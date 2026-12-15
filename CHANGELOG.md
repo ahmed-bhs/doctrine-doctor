@@ -16,6 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `having('p.category = :category')` reads and groups every row before dropping groups; in WHERE the condition
   filters the rows first, with an index. Only conditions on grouped columns, in a HAVING without OR, are reported.
 
+### Changed
+
+- **Profiler panel finish.** Calmer summary bar (plain numbers, no colored blocks), rounded filters, light
+  severity badges without emoji, sentence-case action buttons, and numbers in descriptions shown in bold instead of
+  code boxes. The queries button gets a database icon.
+- **Explanations in code examples read as captions.** A prose comment that starts a line of a suggested example
+  becomes a caption above the code, or a note under it, translated like the rest of the panel.
+- **Eager loading suggestion rewritten.** Five generic options, one of them calling a method Doctrine does not have,
+  become one short example: join only what the page shows, or read a DTO. The suggestion states the join count
+  instead of a query time of 0 ms.
+
 ## [2.21.0] - 2026-12-13
 
 Five new checks, picked by comparing Doctrine Doctor with the open-source SQL linters (SOAR, pt-query-advisor,

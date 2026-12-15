@@ -50,6 +50,17 @@ final class SuggestionTemplateCatalogTest extends TestCase
             }
         }
 
+        foreach ($files as $file) {
+            if ('php' !== $file->getExtension()) {
+                continue;
+            }
+
+            $relative = substr($file->getPathname(), strlen($base) + 1);
+            foreach (array_unique(self::codeNotes((string) file_get_contents($file->getPathname()))) as $caption) {
+                yield $relative . ': note: ' . $caption => [$relative, 'note: ' . $caption];
+            }
+        }
+
         foreach (glob(dirname(__DIR__, 3) . '/templates/profiler/*.twig') ?: [] as $file) {
             foreach (array_unique(self::twigLiterals((string) file_get_contents($file))) as $text) {
                 yield basename($file) . ': ' . $text => [basename($file), $text];
@@ -87,6 +98,35 @@ final class SuggestionTemplateCatalogTest extends TestCase
                     continue;
                 }
                 $captions[] = (string) preg_replace('/<\?php.*?\?>/', '%s', $caption);
+            }
+        }
+
+        return $captions;
+    }
+
+    /**
+     * The captions the profiler panel makes of the prose comments that start a line of an example, like its
+     * NOTE_LINE pattern. A file name stays as written.
+     *
+     * @return list<string>
+     */
+    private static function codeNotes(string $source): array
+    {
+        preg_match_all('/<pre[^>]*>(.*?)<\/pre>/s', $source, $blocks);
+        $captions = [];
+
+        foreach ($blocks[1] as $block) {
+            $text = html_entity_decode(strip_tags((string) preg_replace('/<\?(?:php|=).*?\?>/s', '%s', $block)));
+            foreach (explode("\n", $text) as $line) {
+                if (1 !== preg_match('/^(?:\/\/|#(?!\[)|--(?=\s))\s*(.+?)\s*$/', $line, $match)) {
+                    continue;
+                }
+                $caption = $match[1];
+                if (1 !== preg_match('/^[A-Za-z]/', $caption) || 1 === preg_match('/[;${}=]|->|::/', $caption)
+                    || 1 === preg_match('/^(Before|After|Or)\b/i', $caption) || 1 === preg_match('/^[\w.\/-]+\.\w+(?::|$)/', $caption)) {
+                    continue;
+                }
+                $captions[] = $caption;
             }
         }
 

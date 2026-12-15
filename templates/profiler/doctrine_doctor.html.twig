@@ -1,7 +1,5 @@
 {% extends request.isXmlHttpRequest ? '@WebProfiler/Profiler/ajax_layout.html.twig' : '@WebProfiler/Profiler/layout.html.twig' %}
 
-{# Highlighting is now handled in PHP via DescriptionHighlighter utility class #}
-
 {% macro render_issue(issue, loop_index, prefix) %}
     {% set severityKey = issue.getSeverity().isCritical() ? 'critical' : (issue.getSeverity().isWarning() ? 'warning' : 'info') %}
     <div
@@ -14,7 +12,7 @@
         <div class="issue-header">
             <div class="issue-header-content">
                 <span class="issue-badge {% if issue.getSeverity().isCritical() %}badge-critical{% elseif issue.getSeverity().isWarning() %}badge-warning{% else %}badge-info{% endif %}">
-                    {{ issue.getSeverity().getEmoji() }} {{ issue.getType() }}
+                    {{ issue.getType() }}
                 </span>
                 <h3 class="issue-title">
                     {{ issue.getTitle()|dd_trans }}
@@ -47,7 +45,6 @@
         <div class="issue-body">
             <p class="issue-description">{{ issue.getDescription()|dd_trans_html|raw|nl2br }}</p>
 
-            {# Action buttons container #}
             <div class="issue-actions">
                 {% if issue.getSuggestion() %}
                     <button
@@ -78,10 +75,7 @@
                         aria-controls="{{ prefix }}-queries-{{ loop_index }}"
                         aria-expanded="false"
                     >
-                        <svg class="dd-btn-icon" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-                            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
-                        </svg>
+                        <svg class="dd-btn-icon" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1C4.7 1 2 2.1 2 3.5v9C2 13.9 4.7 15 8 15s6-1.1 6-2.5v-9C14 2.1 11.3 1 8 1zm0 1c2.9 0 5 .9 5 1.5S10.9 5 8 5 3 4.1 3 3.5 5.1 2 8 2zM3 5.1C4.2 5.7 6 6 8 6s3.8-.3 5-.9V8c0 .6-2.1 1.5-5 1.5S3 8.6 3 8V5.1zm0 4.5c1.2.6 3 .9 5 .9s3.8-.3 5-.9v2.9c0 .6-2.1 1.5-5 1.5s-5-.9-5-1.5V9.6z"/></svg>
                         <span class="dd-btn-text">{{ 'Queries'|dd_trans }}</span>
                         <span class="dd-btn-badge">{{ issue.getQueries()|length }}</span>
                         <svg class="dd-btn-chevron" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
@@ -156,7 +150,6 @@
                 </div>
             {% endif %}
 
-            {# Collapsible content sections #}
             {% if issue.getQueries() %}
                 <div id="{{ prefix }}-queries-{{ loop_index }}" class="dd-collapsible hidden">
                     <div class="queries-list">
@@ -331,7 +324,6 @@
 
     {% set dbInfo = collector.getDatabaseInfo %}
 
-    {# Database + Analysis Metrics (single row) #}
     <div class="metrics">
         <div class="metric-group">
             <div class="metric">
@@ -371,14 +363,14 @@
             </div>
 
             <div class="metric">
-                <span class="value status-info">{{ collector.timelineQueries|length }}</span>
+                <span class="value">{{ collector.timelineQueries|length }}</span>
                 <span class="label">{{ 'Queries Analyzed'|dd_trans }}</span>
             </div>
 
             {% set overhead = collector.getProfilerOverhead %}
             {% if overhead.total_time_ms > 0 %}
                 <div class="metric">
-                    <span class="value dd-overhead-value" title="{{ 'Time spent by Doctrine Doctor analysis (excluded from app performance)'|dd_trans }}">{{ overhead.total_time_ms|number_format(2) }} ms</span>
+                    <span class="value dd-overhead-value" title="{{ 'Time spent by Doctrine Doctor analysis (excluded from app performance)'|dd_trans }}">{{ overhead.total_time_ms|number_format(0, ',', ' ') }} ms</span>
                     <span class="label">{{ 'Profiler Overhead'|dd_trans }}</span>
                 </div>
             {% endif %}

@@ -134,34 +134,15 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
 
     private function generateSuggestion(int $joinCount): SuggestionInterface
     {
-        $suggestions = [];
-
-        if ($joinCount > $this->criticalJoinThreshold) {
-            $suggestions[] = sprintf('// CRITICAL: %d JOINs is excessive!', $joinCount);
-        }
-
-        $suggestions[] = sprintf('// Review if all %d JOINs are necessary', $joinCount);
-        $suggestions[] = '';
-        $suggestions[] = '// Option 1: Use fetch="EXTRA_LAZY" for collections';
-        $suggestions[] = '#[ORM\OneToMany(targetEntity: Item::class, mappedBy: \'parent\', fetch: \'EXTRA_LAZY\')]';
-        $suggestions[] = 'private Collection $items;';
-        $suggestions[] = '';
-        $suggestions[] = '// Option 2: Split into multiple queries if not all data needed immediately';
-        $suggestions[] = '// First query: Get main entities';
-        $suggestions[] = '$entities = $repository->findAll();';
-        $suggestions[] = '// Second query: Load specific relation only when needed';
-        $suggestions[] = '$repository->loadRelation($entities, \'specificRelation\');';
-        $suggestions[] = '';
-        $suggestions[] = '// Option 3: Use partial objects to load only required fields';
-        $suggestions[] = 'SELECT PARTIAL e.{id, name}, PARTIAL r.{id, title}';
-        $suggestions[] = 'FROM Entity e JOIN e.relation r';
-        $suggestions[] = '';
-        $suggestions[] = '// Option 4: Consider if you really need eager loading';
-        $suggestions[] = '// Maybe lazy loading with careful N+1 prevention is better';
-        $suggestions[] = '';
-        $suggestions[] = '// Option 5: Use DTOs for read-only views';
-        $suggestions[] = "SELECT NEW App\DTO\EntityDTO(e.id, e.name, r.title)";
-        $suggestions[] = 'FROM Entity e JOIN e.relation r';
+        $suggestions = [
+            '// Join only what the page shows',
+            '$orders = $repository->createQueryBuilder(\'o\')',
+            '    ->leftJoin(\'o.customer\', \'c\')->addSelect(\'c\')',
+            '    ->getQuery()->getResult();',
+            '',
+            '// Or read only the columns it needs',
+            'SELECT NEW App\\Dto\\OrderRow(o.id, o.number, c.email) FROM App\\Entity\\Order o JOIN o.customer c',
+        ];
 
         return $this->suggestionFactory->createFromTemplate(
             templateName: 'Performance/query_optimization',

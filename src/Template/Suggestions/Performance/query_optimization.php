@@ -16,12 +16,18 @@ $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-
 $isPHP = str_contains($code, '$') || str_contains($code, '->') || str_contains($code, '::');
 ob_start();
 ?>
+<?php if ($executionTime <= 0.0 && '' !== $optimization) { ?>
+<?php echo suggestionHeader('Join less in one query'); ?>
+<div class="suggestion-content">
+<div class="alert alert-warning"><?php echo $e($optimization); ?></div>
+<?php } else { ?>
 <?php echo suggestionHeader('Speed up this slow query'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning">
     <?php echo t('The query took %sms, above the %sms threshold.', number_format($executionTime, 2), (string) $threshold); ?>
     <?php echo t('Run EXPLAIN on it to find the missing index or the scan.'); ?>
 </div>
+<?php } ?>
 <div class="query-item"><pre><code class="language-<?php echo $isPHP ? 'php' : 'sql'; ?>"><?php echo $e($code); ?></code></pre></div>
 <p><?php echo t('Run it with EXPLAIN ANALYZE and look for:'); ?></p>
 <ul>

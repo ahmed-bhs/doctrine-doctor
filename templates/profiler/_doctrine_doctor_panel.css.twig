@@ -4100,3 +4100,189 @@
         .dd-panel-typography .suggestion-container .suggestion-content .query-item .code-comparison pre {
             padding: 8px 14px 10px !important;
         }
+
+        #collector-content .metrics .metric-group {
+            gap: 0;
+            border: 1px solid #e3e6ea;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        #collector-content .metrics .metric {
+            display: flex !important;
+            flex-direction: column-reverse;
+            justify-content: flex-end;
+            gap: 4px;
+            padding: 10px 12px !important;
+            border: 0 !important;
+            border-right: 1px solid #eef0f2 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            text-align: left;
+        }
+
+        #collector-content .metrics .metric:last-child {
+            border-right: 0 !important;
+        }
+
+        #collector-content .metrics .metric .label {
+            color: #6b7280 !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+        }
+
+        #collector-content .metrics .metric .value {
+            color: #1f2937;
+            font-size: 17px !important;
+            font-weight: 600 !important;
+            line-height: 1.15 !important;
+            background: none !important;
+            padding: 0 !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #collector-content .metrics .metric .value.status-error { color: #c0262d !important; }
+        #collector-content .metrics .metric .value.status-warning { color: #b45309 !important; }
+        #collector-content .metrics .metric .value.status-info { color: #2563eb !important; }
+        #collector-content .metrics .metric .value.dd-overhead-value { color: #6b7280 !important; opacity: 1 !important; font-weight: 500 !important; }
+
+        #collector-content .dd-issue-controls .dd-chip,
+        #collector-content .dd-issue-controls .dd-issue-sort,
+        #collector-content .dd-issue-controls .dd-btn-secondary,
+        #collector-content .dd-issue-controls .dd-issue-search {
+            height: 28px !important;
+            padding: 0 10px !important;
+            border: 1px solid #d9dde2 !important;
+            border-radius: 6px !important;
+            background: #fff !important;
+            color: #374151 !important;
+            font-size: 12px !important;
+            line-height: 26px !important;
+            box-shadow: none !important;
+        }
+
+        #collector-content .dd-issue-controls .dd-chip.is-active {
+            background: #1f2937 !important;
+            border-color: #1f2937 !important;
+            color: #fff !important;
+        }
+
+        #collector-content .dd-issue-controls .dd-issue-search {
+            min-width: 220px;
+        }
+
+        #collector-content .issue-badge {
+            padding: 2px 8px !important;
+            border-radius: 4px !important;
+            font-size: 10.5px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.02em !important;
+            border: 0 !important;
+        }
+
+        #collector-content .issue-badge.badge-critical { background: #fdecec !important; color: #b42318 !important; }
+        #collector-content .issue-badge.badge-warning { background: #fef3e2 !important; color: #a15c07 !important; }
+        #collector-content .issue-badge.badge-info { background: #e8f0fe !important; color: #1d4ed8 !important; }
+
+        #collector-content .issue-actions .dd-btn {
+            height: 26px !important;
+            padding: 0 10px !important;
+            border-radius: 6px !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            border: 1px solid #d9dde2 !important;
+            color: #374151 !important;
+        }
+
+        #collector-content .issue-actions .dd-btn:hover {
+            background: #f3f4f6 !important;
+        }
+
+        #collector-content .issue-actions .dd-btn-primary {
+            border-color: #1f2937 !important;
+            color: #1f2937 !important;
+            font-weight: 600 !important;
+        }
+
+        #collector-content .issue-actions .dd-btn-badge {
+            background: #eef0f2 !important;
+            color: #374151 !important;
+            border-radius: 9px !important;
+            padding: 0 6px !important;
+            font-weight: 600 !important;
+        }
+
+        #collector-content .issue-description code.dd-num {
+            background: none !important;
+            border: 0 !important;
+            padding: 0 !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+            font-weight: 600 !important;
+            color: inherit !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note {
+            margin: 10px 0 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        #collector-content .dd-code-note-end {
+            margin: 6px 0 0 !important;
+            padding: 0 14px 8px;
+            font-weight: 400 !important;
+            font-style: italic;
+            color: #6b7280 !important;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note-end {
+            padding: 0;
+        }
+
+        #collector-content .dd-code-notes .dd-code-note:first-child {
+            margin-top: 0;
+        }
+
+        .theme-dark #collector-content .metrics .metric-group { background: transparent; border-color: #3a3f45; }
+        .theme-dark #collector-content .metrics .metric { border-right-color: #3a3f45 !important; }
+        .theme-dark #collector-content .metrics .metric .value { color: #e5e7eb; }
+        .theme-dark #collector-content .metrics .metric .label,
+        .theme-dark #collector-content .dd-code-notes .dd-code-note,
+        .theme-dark #collector-content .dd-code-note-end { color: #9ca3af !important; }
+        .theme-dark #collector-content .dd-issue-controls .dd-chip,
+        .theme-dark #collector-content .dd-issue-controls .dd-issue-sort,
+        .theme-dark #collector-content .dd-issue-controls .dd-btn-secondary,
+        .theme-dark #collector-content .dd-issue-controls .dd-issue-search,
+        .theme-dark #collector-content .issue-actions .dd-btn { background: transparent !important; border-color: #4b5058 !important; color: #d1d5db !important; }
+        .theme-dark #collector-content .dd-issue-controls .dd-chip.is-active,
+        .theme-dark #collector-content .issue-actions .dd-btn-primary { background: #e5e7eb !important; border-color: #e5e7eb !important; color: #111827 !important; }
+        .theme-dark #collector-content .issue-actions .dd-btn-badge { background: #374151 !important; color: #e5e7eb !important; }
+
+        #collector-content .metrics .metric {
+            justify-content: space-between !important;
+        }
+
+        #collector-content .metrics .metric .label {
+            white-space: normal !important;
+        }
+
+        #collector-content .metrics .metric .value {
+            white-space: nowrap !important;
+        }
+
+        #collector-content .tab-navigation {
+            border-radius: 8px !important;
+            overflow: hidden;
+            border-color: #e3e6ea !important;
+        }
