@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.22.2] - 2026-12-16
+
+### Changed
+
+- **Suggestions read as one piece.** A thin dotted rail runs from the fix header down the explanation, the
+  Before/After code and the closing note, with an even 12px rhythm between them. The explanation matches the issue
+  text above it. Before and After sit side by side again, with a discreet scrollbar shown on hover for long lines.
+  Tab icons, labels and counts are centred on one line, and tab labels are no longer cut.
+
 ## [2.22.1] - 2026-12-16
 
 ### Changed
