@@ -788,7 +788,7 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
             'collection' => $detectedType['hasLimit']
                 ? 'Partial access to a lazy collection (LIMIT in the query)'
                 : 'Lazy loading of a OneToMany/ManyToMany collection',
-            'lookup' => 'Repeated lookup by a non-key column',
+            'lookup' => 'Repeated lookup by {column}, a column that is neither the id nor a foreign key',
             default => 'A loop',
         };
 
@@ -800,6 +800,10 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         ];
         if (null !== $table) {
             $values['table'] = $table;
+        }
+
+        if ('lookup' === $detectedType['type']) {
+            $values['column'] = $this->sqlExtractor->detectRepeatedLookupPattern($sql)['column'] ?? 'a column';
         }
 
         // Each piece is translated on its own: the pieces are put together after translation.

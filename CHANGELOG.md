@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Before/After code and the closing note, with an even 12px rhythm between them. The explanation matches the issue
   text above it. Before and After sit side by side again, with a discreet scrollbar shown on hover for long lines.
   Tab icons, labels and counts are centred on one line, and tab labels are no longer cut.
+- **Clearer repeated lookup text.** It names the column and says it is neither the id nor a foreign key.
 
 ## [2.22.1] - 2026-12-16
 

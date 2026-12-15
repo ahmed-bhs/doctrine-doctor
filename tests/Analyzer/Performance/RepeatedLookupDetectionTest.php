@@ -111,7 +111,7 @@ final class RepeatedLookupDetectionTest extends TestCase
         $issues = $this->analyzer->analyze($builder->build());
         $issuesArray = $issues->toArray();
 
-        self::assertStringContainsString('Repeated lookup by a non-key column', $issuesArray[0]->getDescription());
+        self::assertStringContainsString('a column that is neither the id nor a foreign key', $issuesArray[0]->getDescription());
         self::assertStringContainsString('configuration_item', $issuesArray[0]->getDescription());
     }
 
