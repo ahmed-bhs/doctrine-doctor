@@ -411,7 +411,7 @@
                         if (!width || !code) return;
                         var size = parseFloat(window.getComputedStyle(code).fontSize) || 12.5;
                         var column = (width - 33) / 2 - 3.6 * size - 14;
-                        comparison.classList.toggle('dd-stacked', longest * size * 0.6 > column);
+                        comparison.classList.toggle('dd-stacked', column < 240);
                     }).observe(comparison);
                 });
             }

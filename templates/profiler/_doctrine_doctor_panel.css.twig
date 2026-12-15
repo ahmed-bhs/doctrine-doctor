@@ -4622,7 +4622,7 @@
             border-top: 1px dashed #e3e6ea !important;
         }
 
-        @media (max-width: 1100px) {
+        @media (max-width: 760px) {
             #collector-content .code-comparison {
                 grid-template-columns: minmax(0, 1fr) !important;
             }
@@ -5473,3 +5473,141 @@
             width: 30px;
             height: 30px;
         }
+
+        #collector-content .issue-card .suggestion-container > :not(.suggestion-header) {
+            padding-left: var(--dd-fix-inset, 0px) !important;
+            padding-right: var(--dd-fix-inset, 0px) !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            box-sizing: border-box;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-content > * {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            box-sizing: border-box;
+        }
+
+        #collector-content .issue-card .suggestion-container ul:not(.dd-x),
+        #collector-content .issue-card .suggestion-container ol:not(.dd-x) {
+            padding-left: 18px !important;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation li,
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control {
+            flex: 1 1 auto !important;
+            width: auto !important;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control {
+            gap: 7px !important;
+            line-height: 1 !important;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .dd-tab-icon {
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            flex: none;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .dd-tab-icon svg {
+            display: block;
+            stroke-width: 1.75;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control .dd-tab-label {
+            line-height: 1 !important;
+            overflow: visible;
+            text-box: trim-both cap alphabetic;
+        }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control .dd-tab-count {
+            flex: none;
+            display: inline-block !important;
+            height: auto !important;
+            min-width: 20px !important;
+            padding: 4.5px 6px !important;
+            line-height: 1 !important;
+            text-align: center;
+            text-box: trim-both cap alphabetic;
+            font-size: 10.5px !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #collector-content .issue-card .suggestion-content > .alert {
+            font-size: 14px !important;
+            line-height: 21px !important;
+            color: #334155 !important;
+        }
+
+        .theme-dark #collector-content .issue-card .suggestion-content > .alert { color: #d5dee8 !important; }
+
+        #collector-content .suggestion-container pre {
+            scrollbar-width: thin;
+            scrollbar-color: transparent transparent;
+            transition: scrollbar-color 0.2s ease;
+        }
+
+        #collector-content .suggestion-container pre:hover {
+            scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+        }
+
+        .theme-dark #collector-content .suggestion-container pre:hover {
+            scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-header {
+            margin-bottom: 0 !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-content {
+            display: flex !important;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 12px !important;
+            padding-bottom: 0 !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-content > * {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+
+        #collector-content .issue-card .suggestion-container {
+            --dd-fix-inset: 14px;
+            background: repeating-linear-gradient(to bottom, #c4cad3 0 2px, transparent 2px 5px) no-repeat 0 0 / 1px 100% !important;
+            padding-bottom: 2px !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-content {
+            padding-top: 0 !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > :not(.suggestion-header) {
+            padding-right: 0 !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-header + * {
+            margin-top: 12px !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > :not(.suggestion-header) + :not(.suggestion-header) {
+            margin-top: 12px !important;
+        }
+
+        .theme-dark #collector-content .issue-card .suggestion-container { background-image: repeating-linear-gradient(to bottom, #4b5563 0 2px, transparent 2px 5px) !important; }
+
+        #collector-content .issue-card .suggestion-container > ul:not(.dd-x),
+        #collector-content .issue-card .suggestion-container > ol:not(.dd-x) {
+            padding-left: calc(var(--dd-fix-inset) + 18px) !important;
+        }
+
+        #collector-content .issue-card .suggestion-container > .suggestion-header {
+            border: 1px dashed #c4cad3 !important;
+        }
+
+        .theme-dark #collector-content .issue-card .suggestion-container > .suggestion-header { border-color: #4b5563 !important; }
