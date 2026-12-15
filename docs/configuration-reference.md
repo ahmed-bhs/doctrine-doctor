@@ -540,6 +540,10 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        count_instead_of_exists:
+
+            # Enable detection of counts compared with zero to know whether a row exists
+            enabled:              true
         having_without_aggregate:
 
             # Enable detection of HAVING conditions on grouped columns that belong in WHERE

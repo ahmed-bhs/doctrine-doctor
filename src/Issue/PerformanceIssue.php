@@ -46,6 +46,12 @@ class PerformanceIssue extends AbstractIssue
             IssueType::COLLECTION_COUNTED_IN_PHP->value,
             IssueType::IDENTICAL_QUERY_REPEATED->value,
             IssueType::AGGREGATE_IN_PHP->value,
+            IssueType::COLLECTION_DELETE_REINSERT->value,
+            IssueType::REDUNDANT_INDEX->value,
+            IssueType::LARGE_IN_LIST->value,
+            IssueType::ORDER_BY_RANDOM->value,
+            IssueType::HAVING_WITHOUT_AGGREGATE->value,
+            IssueType::COUNT_INSTEAD_OF_EXISTS->value,
         ];
     }
 

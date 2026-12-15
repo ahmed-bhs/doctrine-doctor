@@ -80,6 +80,10 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # Count compared with zero where one row would answer (source scan)
+        count_instead_of_exists:
+            enabled: true
+
         # HAVING on a grouped column, which belongs in WHERE
         having_without_aggregate:
             enabled: true

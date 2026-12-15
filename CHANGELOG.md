@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A count used to ask "is there one?"** (`CountInsteadOfExists`, CI). `$repository->count(['email' => $email]) > 0`,
+  or a `COUNT()` query compared with 0: the database counts every matching row when the first one answers. The
+  suggestion reads one row with a LIMIT 1. Counts compared with another number are left alone.
 - **A HAVING condition that belongs in WHERE** (`HavingWithoutAggregate`, profiler). `groupBy('p.category')` with
   `having('p.category = :category')` reads and groups every row before dropping groups; in WHERE the condition
   filters the rows first, with an index. Only conditions on grouped columns, in a HAVING without OR, are reported.

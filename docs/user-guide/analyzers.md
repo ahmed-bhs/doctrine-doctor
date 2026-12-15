@@ -140,6 +140,7 @@ Performance analyzers detect patterns that degrade application responsiveness, i
 | DTOHydrationAnalyzer | Hydration mode | Memory + performance | — |
 | CollectionCountedInPhpAnalyzer | Source scan of `analysis.source_dirs` | Collection loaded to be counted | `EXTRA_LAZY` or `COUNT()` |
 | AggregateInPhpAnalyzer | Source scan of `analysis.source_dirs` | Sum computed in PHP over loaded entities | `SUM()` in DQL |
+| CountInsteadOfExistsAnalyzer | Source scan of `analysis.source_dirs` | Count compared with zero to test existence | LIMIT 1 query |
 | CollectionFilteredInPhpAnalyzer | Source scan of `analysis.source_dirs` | Whole collection loaded to keep some elements; `matching()` filters in SQL | `methods: [filter]` |
 | BulkOperationAnalyzer | Entity count | 100-1000x | `threshold: 20` |
 | BulkInsertAnalyzer | Single-row INSERTs into one table | Multi-row INSERT through DBAL; names the callbacks, listeners and generated ids it bypasses | `threshold: 100` |

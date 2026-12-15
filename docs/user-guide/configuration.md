@@ -457,6 +457,21 @@ doctrine_doctor:
 
 ---
 
+#### Count Instead Of Exists Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        count_instead_of_exists:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Having Without Aggregate Analyzer
 
 ```yaml

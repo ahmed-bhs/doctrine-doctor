@@ -48,6 +48,7 @@ class IntegrityIssue extends AbstractIssue
             IssueType::LEFT_JOIN_WITH_NOT_NULL->value,
             IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value,
             IssueType::BULK_WRITE_ON_LOADED_ENTITIES->value,
+            IssueType::WRITE_WITHOUT_WHERE->value,
             IssueType::EMBEDDABLE_CONSTRUCTOR_VALIDATION->value,
             IssueType::NULLABLE_BOOLEAN->value,
             IssueType::WRITABLE_ENTITY_ON_VIEW->value,

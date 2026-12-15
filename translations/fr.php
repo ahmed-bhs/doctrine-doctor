@@ -2141,6 +2141,14 @@ return [
     'risk level: high' => 'élevé',
     'risk level: medium' => 'moyen',
     'risk level: low' => 'faible',
+    // CountInsteadOfExistsAnalyzer
+    'Count Instead of Exists: %s::%s()' => 'Count au lieu d\'un test d\'existence : %s::%s()',
+    '{method}() compares a count with zero to know whether a row exists.' => '{method}() compare un comptage à zéro pour savoir si une ligne existe.',
+    'The database counts every matching row, when the first one found answers the question.' => 'La base compte toutes les lignes trouvées, alors que la première suffit à répondre.',
+    'Stop at the first matching row' => 'S\'arrêter à la première ligne trouvée',
+    'A count answers "how many". To know whether at least one row exists, read one row with a LIMIT 1: the database stops at the first match.' => 'Un comptage répond à « combien ». Pour savoir s\'il existe au moins une ligne, lisez-en une avec un LIMIT 1 : la base s\'arrête à la première trouvée.',
+    'The gain grows with the number of matching rows. When the condition is on a unique column, the count already stops at one row: you can leave it.' => 'Le gain grandit avec le nombre de lignes trouvées. Quand la condition porte sur une colonne unique, le comptage s\'arrête déjà à une ligne : vous pouvez le laisser.',
+    'Read one row with LIMIT 1 instead of counting every row to know whether one exists' => 'Lire une ligne avec LIMIT 1 au lieu de tout compter pour savoir si une ligne existe',
     // HavingWithoutAggregateAnalyzer
     'HAVING Without Aggregate: %s' => 'HAVING sans agrégat : %s',
     'HAVING %s tests no aggregate. HAVING runs after grouping, so every row is read and grouped before the condition drops groups; in WHERE it drops the rows first, with an index.' => 'HAVING %s ne teste aucun agrégat. HAVING s\'applique après le regroupement : toutes les lignes sont lues et regroupées avant que la condition n\'écarte des groupes ; dans WHERE, elle écarte les lignes d\'abord, avec un index.',
