@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.22.1] - 2026-12-16
+
+### Changed
+
+- **Profiler panel polish.** Lower tabs, filters and card buttons with no shadows. The fix button comes last, and a
+  small hand-drawn arrow leads from it to the open suggestion, whose badge and title share one frame. Before/After
+  labels and the note under a code example sit inside the code surface, with a thin separator. Softer dark
+  accents, readable titles in dark mode, and the README screenshot refreshed.
+
 ## [2.22.0] - 2026-12-16
 
 ### Added
