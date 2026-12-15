@@ -5168,3 +5168,59 @@
         #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control:hover {
             color: #374151 !important;
         }
+
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control,
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control.active,
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control[aria-selected="true"] {
+            min-height: 28px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header {
+            display: flex !important;
+            align-items: stretch !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            margin: 0 0 10px !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 4px !important;
+            background: #fafbfc !important;
+            overflow: hidden;
+        }
+
+        #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            display: flex !important;
+            align-items: center;
+            align-self: stretch !important;
+            padding: 0 10px !important;
+            border-radius: 0 !important;
+            border-right: 1px solid #d1fae5 !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            margin: 0 !important;
+            padding: 6px 12px !important;
+            line-height: 20px !important;
+        }
+
+        .theme-dark #collector-content .suggestion-container .suggestion-header { border-color: #3a3f45 !important; background: rgba(255, 255, 255, 0.03) !important; }
+        .theme-dark #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability { border-right-color: rgba(134, 239, 172, 0.2) !important; }
+
+        .theme-dark #collector-content .issue-title,
+        .theme-dark #collector-content .suggestion-container .suggestion-header h4,
+        .theme-dark #collector-content .metrics .metric .value:not([class*="status-"]),
+        .theme-dark #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control.active,
+        .theme-dark #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control:hover {
+            color: #e5e7eb !important;
+        }
+
+        #collector-content .issue-actions .dd-btn {
+            height: 24px !important;
+            min-height: 24px !important;
+            padding: 0 8px !important;
+            font-size: 12px !important;
+        }
+
+        #collector-content .issue-actions .dd-btn-badge {
+            height: 16px !important;
+            line-height: 16px !important;
+        }
