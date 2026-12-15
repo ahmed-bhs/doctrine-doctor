@@ -38,6 +38,7 @@ enum IssueType: string
     case REDUNDANT_INDEX = 'redundant_index';
     case LARGE_IN_LIST = 'large_in_list';
     case ORDER_BY_RANDOM = 'order_by_random';
+    case HAVING_WITHOUT_AGGREGATE = 'having_without_aggregate';
     case WRITE_WITHOUT_WHERE = 'write_without_where';
     case UNUSED_EAGER_LOAD = 'unused_eager_load';
     case EAGER_LOADING_MAPPING = 'eager_loading_mapping';

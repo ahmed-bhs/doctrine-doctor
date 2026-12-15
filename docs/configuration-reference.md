@@ -540,6 +540,10 @@ doctrine_doctor:
             enabled:              true
         embeddable_constructor_validation:
             enabled:              true
+        having_without_aggregate:
+
+            # Enable detection of HAVING conditions on grouped columns that belong in WHERE
+            enabled:              true
         order_by_random:
 
             # Enable detection of ORDER BY RAND() and ORDER BY RANDOM()

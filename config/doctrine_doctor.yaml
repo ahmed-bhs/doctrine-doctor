@@ -80,6 +80,10 @@ doctrine_doctor:
             enabled: true
             threshold: 100  # Minimum number of single-row INSERTs into one table
 
+        # HAVING on a grouped column, which belongs in WHERE
+        having_without_aggregate:
+            enabled: true
+
         # ORDER BY RAND() / RANDOM(): every matching row sorted to keep a few
         order_by_random:
             enabled: true

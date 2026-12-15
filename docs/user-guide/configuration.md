@@ -457,6 +457,21 @@ doctrine_doctor:
 
 ---
 
+#### Having Without Aggregate Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        having_without_aggregate:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Order By Random Analyzer
 
 ```yaml

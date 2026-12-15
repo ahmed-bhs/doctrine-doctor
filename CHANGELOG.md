@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A HAVING condition that belongs in WHERE** (`HavingWithoutAggregate`, profiler). `groupBy('p.category')` with
+  `having('p.category = :category')` reads and groups every row before dropping groups; in WHERE the condition
+  filters the rows first, with an index. Only conditions on grouped columns, in a HAVING without OR, are reported.
+
 ## [2.21.0] - 2026-12-13
 
 Five new checks, picked by comparing Doctrine Doctor with the open-source SQL linters (SOAR, pt-query-advisor,

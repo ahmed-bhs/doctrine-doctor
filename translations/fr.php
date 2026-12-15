@@ -2141,6 +2141,13 @@ return [
     'risk level: high' => 'élevé',
     'risk level: medium' => 'moyen',
     'risk level: low' => 'faible',
+    // HavingWithoutAggregateAnalyzer
+    'HAVING Without Aggregate: %s' => 'HAVING sans agrégat : %s',
+    'HAVING %s tests no aggregate. HAVING runs after grouping, so every row is read and grouped before the condition drops groups; in WHERE it drops the rows first, with an index.' => 'HAVING %s ne teste aucun agrégat. HAVING s\'applique après le regroupement : toutes les lignes sont lues et regroupées avant que la condition n\'écarte des groupes ; dans WHERE, elle écarte les lignes d\'abord, avec un index.',
+    'Move the condition from HAVING to WHERE' => 'Déplacer la condition de HAVING vers WHERE',
+    '<code>%s</code> tests a grouped column, not an aggregate: WHERE gives the same result and filters before grouping.' => '<code>%s</code> teste une colonne regroupée, pas un agrégat : WHERE donne le même résultat et filtre avant le regroupement.',
+    'Keep in HAVING only what needs the groups: <code>COUNT()</code>, <code>SUM()</code> and the other aggregates, or their aliases.' => 'Ne gardez dans HAVING que ce qui a besoin des groupes : <code>COUNT()</code>, <code>SUM()</code> et les autres agrégats, ou leurs alias.',
+    'Filter grouped columns in WHERE, before grouping, instead of in HAVING' => 'Filtrer les colonnes regroupées dans WHERE, avant le regroupement, plutôt que dans HAVING',
     // OrderByRandomAnalyzer
     'ORDER BY %s(): %s' => 'ORDER BY %s() : %s',
     'ORDER BY %s() on %s gives every matching row a random value and sorts them all before keeping the first few. The cost grows with the table, whatever the LIMIT.' => 'ORDER BY %s() sur %s donne une valeur aléatoire à chaque ligne trouvée et les trie toutes avant de garder les premières. Le coût grandit avec la table, quel que soit le LIMIT.',
