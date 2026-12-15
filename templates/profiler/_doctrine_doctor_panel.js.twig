@@ -58,6 +58,23 @@
                     targetElement.style.willChange = '';
                 }
 
+            function pointArrow(actions) {
+                if (!actions) return;
+                actions.parentNode.querySelectorAll('.dd-arrow-target').forEach(function(el) { el.classList.remove('dd-arrow-target'); });
+                var open = null, panel = null;
+                actions.querySelectorAll('.dd-toggle[aria-expanded="true"]').forEach(function(button) {
+                    var target = document.getElementById(button.getAttribute('aria-controls'));
+                    if (target && (!panel || (target.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING))) {
+                        open = button;
+                        panel = target;
+                    }
+                });
+                if (!panel) return;
+                panel.classList.add('dd-arrow-target');
+                var x = open.getBoundingClientRect().left + open.offsetWidth / 2 - panel.getBoundingClientRect().left;
+                panel.style.setProperty('--dd-arrow-x', Math.round(x - 6) + 'px');
+            }
+
                 function setExpanded(targetElement, expanded) {
                     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                     if (reduceMotion || !canAnimate(targetElement)) {
@@ -162,6 +179,7 @@
                             this.setAttribute('aria-expanded', 'false');
                             myTextElement.textContent = myOriginalText;
                         }
+                        pointArrow(this.closest('.issue-actions'));
                     }, false);
                 });
             }
