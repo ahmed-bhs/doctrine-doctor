@@ -377,6 +377,18 @@
                 });
             }
 
+            function stackWideComparisons(root) {
+                requestAnimationFrame(function() {
+                    root.querySelectorAll('.code-comparison:not(.dd-stacked)').forEach(function(comparison) {
+                        if (!comparison.offsetWidth) return;
+                        var wide = Array.prototype.some.call(comparison.querySelectorAll('pre'), function(pre) {
+                            return pre.scrollWidth > pre.clientWidth + 1;
+                        });
+                        if (wide) comparison.classList.add('dd-stacked');
+                    });
+                });
+            }
+
             function highlightAndAddCopyButtons(container) {
                 var root = container || document;
                 root.querySelectorAll('.issue-description code').forEach(function(code) {
@@ -385,7 +397,6 @@
                 splitBeforeAfter(root);
                 splitNotes(root);
                 root.querySelectorAll('pre[class*="language-"], .query-item pre').forEach(function(pre) {
-                    if (pre.closest('.code-comparison')) return;
                     pre.classList.add('line-numbers');
                 });
 
@@ -405,6 +416,7 @@
                 }
 
                 ensureLineNumberText(root);
+                stackWideComparisons(root);
 
                 root.querySelectorAll('.query-item').forEach(function(item) {
                     if (item.querySelector('.dd-copy-btn')) return;

@@ -4741,3 +4741,135 @@
         .theme-dark #collector-content .suggestion-container .suggestion-content .query-item .code-comparison pre {
             background: rgba(255, 255, 255, 0.04) !important;
         }
+
+        #collector-content .suggestion-container .suggestion-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            padding: 12px 0 2px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            margin: 0 !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            line-height: 20px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            margin: 0 !important;
+            line-height: 18px !important;
+        }
+
+        #collector-content .code-comparison {
+            gap: 0 !important;
+        }
+
+        #collector-content .code-comparison .comparison-side {
+            align-items: baseline !important;
+        }
+
+        #collector-content .code-comparison .comparison-bad {
+            padding-right: 16px !important;
+        }
+
+        #collector-content .code-comparison .comparison-good {
+            padding-left: 16px !important;
+            border-left: 1px solid #e5e7eb !important;
+        }
+
+        #collector-content .code-comparison .code-label,
+        #collector-content .code-comparison .code-label + .comparison-note {
+            line-height: 20px !important;
+            padding-top: 0 !important;
+            padding-bottom: 8px !important;
+        }
+
+        @media (max-width: 1100px) {
+            #collector-content .code-comparison .comparison-bad {
+                padding: 0 0 14px !important;
+                border-bottom: 0 !important;
+            }
+
+            #collector-content .code-comparison .comparison-good {
+                padding: 14px 0 0 !important;
+                border-left: 0 !important;
+                border-top: 1px solid #e5e7eb !important;
+            }
+        }
+
+        .theme-dark #collector-content .code-comparison .comparison-good { border-left-color: #3a3f45 !important; border-top-color: #3a3f45 !important; }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            flex: 0 1 auto !important;
+            width: auto !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            margin-left: 0 !important;
+        }
+
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison pre.line-numbers,
+        #collector-content .suggestion-container .suggestion-content .query-item .code-comparison pre.line-numbers {
+            padding: 10px 14px 10px 3.6em !important;
+            overflow-x: auto !important;
+        }
+
+        #collector-content .code-comparison pre.line-numbers,
+        #collector-content .code-comparison pre.line-numbers code {
+            white-space: pre !important;
+        }
+
+        #collector-content .code-comparison pre.line-numbers > .line-numbers-rows {
+            top: 10px !important;
+            bottom: auto !important;
+            width: 2.8em !important;
+            left: 0 !important;
+            border-right: 0 !important;
+            background: none !important;
+        }
+
+        #collector-content .suggestion-content pre.line-numbers > .line-numbers-rows {
+            border-right: 0 !important;
+            background: none !important;
+        }
+
+        #collector-content .suggestion-content pre.line-numbers > .line-numbers-rows > span:before {
+            color: #b0b6be !important;
+        }
+
+        .theme-dark #collector-content .suggestion-content pre.line-numbers > .line-numbers-rows > span:before {
+            color: #5b636d !important;
+        }
+
+        #collector-content .code-comparison.dd-stacked {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        #collector-content .code-comparison.dd-stacked .comparison-bad {
+            padding: 0 0 14px !important;
+        }
+
+        #collector-content .code-comparison.dd-stacked .comparison-good {
+            padding: 14px 0 0 !important;
+            border-left: 0 !important;
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .theme-dark #collector-content .code-comparison.dd-stacked .comparison-good { border-top-color: #3a3f45 !important; }
+
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .query-item pre.line-numbers {
+            padding-top: 10px !important;
+            padding-bottom: 10px !important;
+        }
+
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .query-item pre.line-numbers > .line-numbers-rows {
+            top: 10px !important;
+            bottom: auto !important;
+        }
+
+        #collector-content .code-comparison .code-label::before {
+            content: none !important;
+            margin: 0 !important;
+        }
