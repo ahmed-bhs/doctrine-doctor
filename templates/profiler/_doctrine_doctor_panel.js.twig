@@ -656,7 +656,7 @@
                     var chip = document.createElement('span');
                     chip.className = 'dd-suggestion-actionability ' + key;
                     chip.textContent = actionabilityLabel(key);
-                    header.appendChild(chip);
+                    header.insertBefore(chip, header.firstChild);
                 });
             }
 
