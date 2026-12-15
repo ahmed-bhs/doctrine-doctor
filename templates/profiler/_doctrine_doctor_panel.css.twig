@@ -5409,3 +5409,35 @@
             height: 26px;
             background-size: contain;
         }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target::before {
+            top: -39px;
+            width: 40px;
+            height: 40px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3c9-.5 17 .5 21.5 6S27 22 27 37'/%3E%3Cpath d='M22 31.5l5 6 4.5-6.5'/%3E%3C/svg%3E") no-repeat center / contain;
+        }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target:not(.suggestion-container)::before {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3c9-.5 17 .5 21.5 6S27 22 27 37'/%3E%3Cpath d='M22 31.5l5 6 4.5-6.5'/%3E%3C/svg%3E");
+        }
+
+        #collector-content .code-comparison .comparison-side > .code-label,
+        #collector-content .code-comparison .comparison-side > .comparison-note,
+        #collector-content .code-comparison .comparison-bad .code-label + .comparison-note,
+        #collector-content .code-comparison .comparison-good .code-label + .comparison-note {
+            padding-bottom: 8px !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .theme-dark #collector-content .code-comparison .comparison-side > .code-label,
+        .theme-dark #collector-content .code-comparison .comparison-side > .comparison-note {
+            border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target:not(.suggestion-container) {
+            margin-top: 14px !important;
+        }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target:not(.suggestion-container)::before {
+            content: none;
+        }

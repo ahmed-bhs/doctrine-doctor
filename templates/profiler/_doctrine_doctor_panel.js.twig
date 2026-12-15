@@ -71,8 +71,8 @@
                 });
                 if (!panel) return;
                 panel.classList.add('dd-arrow-target');
-                var x = open.getBoundingClientRect().left + open.offsetWidth / 2 - panel.getBoundingClientRect().left;
-                panel.style.setProperty('--dd-arrow-x', Math.round(x - 6) + 'px');
+                var x = open.getBoundingClientRect().right - panel.getBoundingClientRect().left;
+                panel.style.setProperty('--dd-arrow-x', Math.round(x + 2) + 'px');
             }
 
                 function setExpanded(targetElement, expanded) {
