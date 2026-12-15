@@ -5336,3 +5336,76 @@
             height: 15px;
             background-size: 100% 100%;
         }
+
+        #collector-content .code-comparison .comparison-side {
+            background: #f6f7f9 !important;
+            border-radius: 4px !important;
+            padding: 0 !important;
+            overflow: hidden;
+        }
+
+        #collector-content .code-comparison .comparison-bad { box-shadow: inset 2px 0 0 #f3b4b4 !important; }
+        #collector-content .code-comparison .comparison-good { box-shadow: inset 2px 0 0 #a7dcb9 !important; }
+
+        #collector-content .code-comparison .comparison-side > .code-label,
+        #collector-content .code-comparison .comparison-side > .comparison-note,
+        #collector-content .code-comparison .comparison-bad .code-label,
+        #collector-content .code-comparison .comparison-good .code-label,
+        #collector-content .code-comparison .comparison-bad .code-label + .comparison-note,
+        #collector-content .code-comparison .comparison-good .code-label + .comparison-note {
+            background: transparent !important;
+            border: 0 !important;
+            padding-top: 9px !important;
+            padding-bottom: 0 !important;
+        }
+
+        #collector-content .code-comparison .comparison-side > .code-label {
+            padding-left: 14px !important;
+        }
+
+        #collector-content .code-comparison .comparison-side > pre,
+        #collector-content .code-comparison .comparison-side > pre.line-numbers,
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison .comparison-side > pre {
+            background: transparent !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        #collector-content .code-comparison.dd-stacked .comparison-good,
+        #collector-content .code-comparison .comparison-good {
+            border-left: 0 !important;
+            border-top: 0 !important;
+        }
+
+        #collector-content .code-comparison {
+            gap: 10px !important;
+        }
+
+        #collector-content .code-comparison .comparison-bad,
+        #collector-content .code-comparison .comparison-good {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin: 0 !important;
+        }
+
+        .theme-dark #collector-content .code-comparison .comparison-side { background: rgba(255, 255, 255, 0.04) !important; }
+        .theme-dark #collector-content .code-comparison .comparison-bad { box-shadow: inset 2px 0 0 rgba(248, 113, 113, 0.5) !important; }
+        .theme-dark #collector-content .code-comparison .comparison-good { box-shadow: inset 2px 0 0 rgba(74, 222, 128, 0.45) !important; }
+
+        #collector-content .code-comparison.dd-stacked .comparison-good,
+        #collector-content .code-comparison .comparison-side {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target {
+            margin-top: 26px !important;
+        }
+
+        #collector-content .issue-card .dd-collapsible.dd-arrow-target::before {
+            top: -27px;
+            width: 64px;
+            height: 26px;
+            background-size: contain;
+        }
