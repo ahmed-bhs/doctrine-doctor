@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.23.0] - 2026-12-16
+
+### Added
+
+- **Works on doctrine/doctrine-bundle 2.14+ and DBAL 3.** Projects still on doctrine-bundle 2, DBAL 3.10 and ORM 3.3
+  can install it. The row counter and server version lookup accept both DBAL APIs, and MariaDB is no longer
+  reported as MySQL on DBAL 3. Analyzers that need DBAL 4.3 or ORM 3.4 features turn themselves off. Under DBAL 3,
+  several flushes in one transaction are only seen with `use_savepoints: true`. The test suite passes on both
+  stacks, against real MariaDB 10.11 and PostgreSQL 16.
+
+### Changed
+
+- **Lighter panel type.** Card and fix titles, the active tab and buttons use a medium weight instead of semibold,
+  which rendered as bold with fonts that ship no semibold. Badges and counts keep their weight.
+- **The result under a code example** ("1 query instead of 141") gets a small icon in the line-number column, and
+  its text lines up with the code.
+- **Sharper README screenshot**, rendered at double density.
+
 ## [2.22.3] - 2026-12-16
 
 ### Changed
