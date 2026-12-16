@@ -142,10 +142,10 @@ class YearFunctionOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
             type: 'date_function_prevents_index',
             title: sprintf('%s() Function Prevents Index Usage', $function),
             description: sprintf(
-                "The WHERE clause filters on %s(%s), which prevents index usage (%.2fms). " .
+                "The WHERE clause filters on <code>%s(%s)</code>, which prevents index usage (%.2fms). " .
                 "The database computes the function for every row instead of reading an index range, as BETWEEN would.",
-                $function,
-                $field,
+                htmlspecialchars($function, ENT_NOQUOTES),
+                htmlspecialchars($field, ENT_NOQUOTES),
                 $executionTime,
             ),
             severity: $executionTime > 100 ? Severity::critical() : Severity::warning(),

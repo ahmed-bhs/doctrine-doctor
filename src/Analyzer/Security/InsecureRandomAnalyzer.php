@@ -261,11 +261,11 @@ class InsecureRandomAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = $this->shortClassName($entityClass);
 
         $description = sprintf(
-            'Method "%s::%s()" uses "%s()", which is NOT cryptographically secure (not a CSPRNG), for a security-sensitive value. ' .
+            'Method <code>%s::%s()</code> uses <code>%s()</code>, which is NOT cryptographically secure (not a CSPRNG), for a security-sensitive value. ' .
             'Its output can be predicted by attackers, which allows token guessing, session hijacking or authentication bypass.',
-            $shortClassName,
-            $methodName,
-            $function,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
+            htmlspecialchars($function, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([
@@ -291,10 +291,10 @@ class InsecureRandomAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = $this->shortClassName($entityClass);
 
         $description = sprintf(
-            'Method "%s::%s()" hashes a weak random value (such as md5(rand())), which does NOT make it secure. ' .
+            'Method <code>%s::%s()</code> hashes a weak random value (such as md5(rand())), which does NOT make it secure. ' .
             'A predictable input gives a predictable hash, so attackers can still guess the result.',
-            $shortClassName,
-            $methodName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([

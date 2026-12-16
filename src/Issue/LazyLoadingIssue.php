@@ -22,11 +22,11 @@ class LazyLoadingIssue extends AbstractIssue
             'type'        => IssueType::LAZY_LOADING,
             'title'       => 'Lazy Loading Detected in Loop',
             'description' => sprintf(
-                '%d lazy loading queries ran for the "%s.%s" relationship. ' .
+                '%d lazy loading queries ran for the <code>%s.%s</code> relationship. ' .
                 'Each access to the relation in the loop costs one more query.',
                 $data['query_count'] ?? 0,
-                $data['entity'] ?? 'Entity',
-                $data['relation'] ?? 'relation',
+                htmlspecialchars((string) ($data['entity'] ?? 'Entity'), ENT_NOQUOTES),
+                htmlspecialchars((string) ($data['relation'] ?? 'relation'), ENT_NOQUOTES),
             ),
             'severity' => $data['severity'] ?? 'warning',
         ], $data));

@@ -202,9 +202,9 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
             'backtrace' => $queryData->backtrace,
             'queries' => [$queryData->toArray()],
             'description' => sprintf(
-                'A query on table "%s" filters by "%s", which leads no index. It is cheap on a small table and becomes a full scan as the table grows.',
-                $tableName,
-                $column,
+                'A query on table <code>%s</code> filters by <code>%s</code>, which leads no index. It is cheap on a small table and becomes a full scan as the table grows.',
+                htmlspecialchars($tableName, ENT_NOQUOTES),
+                htmlspecialchars($column, ENT_NOQUOTES),
             ),
             'suggestion' => $this->suggestionFactory->createFromTemplate(
                 'missing_index',

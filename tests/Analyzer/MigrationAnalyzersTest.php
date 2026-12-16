@@ -45,7 +45,7 @@ final class MigrationAnalyzersTest extends TestCase
             static fn (IssueInterface $issue): bool => str_starts_with($issue->getTitle(), 'Destructive'),
         ));
 
-        self::assertStringContainsString('drops column app_wishlist.added_at.', $issues[0]->getDescription());
+        self::assertStringContainsString('drops column <code>app_wishlist.added_at</code>.', $issues[0]->getDescription());
     }
 
     #[Test]
@@ -83,7 +83,7 @@ final class MigrationAnalyzersTest extends TestCase
 
         self::assertStringContainsString('3 of which drop', $issues[0]->getDescription());
         foreach (['legacy_a', 'legacy_b', 'legacy_c'] as $table) {
-            self::assertStringContainsString('table ' . $table, $issues[0]->getDescription());
+            self::assertStringContainsString('table <code>' . $table . '</code>', $issues[0]->getDescription());
         }
     }
 

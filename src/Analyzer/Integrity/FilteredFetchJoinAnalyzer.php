@@ -22,6 +22,7 @@ use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -215,10 +216,10 @@ class FilteredFetchJoinAnalyzer implements AnalyzerInterface
             type: IssueType::FILTERED_FETCH_JOIN->value,
             title: sprintf('Filtered Fetch Join: %s', $table),
             description: sprintf(
-                'The query loads the %s collection with a fetch join and filters it in WHERE (%s). '
+                'The query loads the <code>%s</code> collection with a fetch join and filters it in WHERE (%s). '
                 . 'Doctrine hydrates the collection with the matching rows only, and keeps it incomplete in memory for the rest of the request.',
-                $table,
-                trim($condition),
+                htmlspecialchars($table, ENT_NOQUOTES),
+                DescriptionHighlighter::code(trim($condition)),
             ),
             severity: Severity::critical(),
             suggestion: $this->suggestionFactory->createFromTemplate(

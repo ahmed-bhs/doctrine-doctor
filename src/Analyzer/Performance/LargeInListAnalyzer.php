@@ -118,8 +118,8 @@ class LargeInListAnalyzer implements AnalyzerInterface
         $severity = $size >= $this->criticalThreshold ? Severity::critical() : Severity::warning();
 
         $description = sprintf(
-            Translator::format('An IN list on %s held %d values, one placeholder each. The statement grows with the list and is planned again for each size.'),
-            $column,
+            Translator::format('An IN list on <code>%s</code> held %d values, one placeholder each. The statement grows with the list and is planned again for each size.'),
+            htmlspecialchars($column, ENT_NOQUOTES),
             $size,
         );
         $description .= ' ' . sprintf(

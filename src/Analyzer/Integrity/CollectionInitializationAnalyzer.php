@@ -175,12 +175,12 @@ class CollectionInitializationAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => 'Missing constructor for collection initialization in ' . $shortClassName,
             'description' => sprintf(
-                'Entity "%s" has a collection property "$%s" (%s to %s) but no constructor. ' .
+                'Entity <code>%s</code> has a collection property <code>$%s</code> (%s to <code>%s</code>) but no constructor. ' .
                 'Collections must be initialized to avoid "Call to a member function on null" errors.',
-                $shortClassName,
-                $fieldName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
                 $associationType,
-                $targetEntity,
+                htmlspecialchars($targetEntity, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -224,12 +224,12 @@ class CollectionInitializationAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => sprintf('Uninitialized collection in %s::$%s', $shortClassName, $fieldName),
             'description' => sprintf(
-                'Entity "%s" has a collection property "$%s" (%s to %s) that is not initialized in the constructor. ' .
+                'Entity <code>%s</code> has a collection property <code>$%s</code> (%s to <code>%s</code>) that is not initialized in the constructor. ' .
                 'This will cause "Call to a member function on null" errors when trying to add or access items.',
-                $shortClassName,
-                $fieldName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
                 $associationType,
-                $targetEntity,
+                htmlspecialchars($targetEntity, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->suggestionFactory->createFromTemplate(

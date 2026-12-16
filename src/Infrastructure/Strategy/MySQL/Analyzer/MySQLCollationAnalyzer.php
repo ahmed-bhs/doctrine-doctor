@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\CollationAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -181,11 +182,11 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
     private function createSuboptimalCollationIssue(string $databaseName, string $currentCollation, string $level): DatabaseConfigIssue
     {
         $description = sprintf(
-            '%s "%s" uses collation "%s". ' .
+            '%s <code>%s</code> uses collation <code>%s</code>. ' .
             'It sorts and compares some accented characters differently from the Unicode rules (for example "ä" and "a").',
             ucfirst($level),
-            $databaseName,
-            $currentCollation,
+            htmlspecialchars($databaseName, ENT_NOQUOTES),
+            htmlspecialchars($currentCollation, ENT_NOQUOTES),
         );
 
         $fixCommand = 'database' === $level
@@ -223,7 +224,7 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
     private function createCollationMismatchIssue(array $tables, string $dbCollation): DatabaseConfigIssue
     {
         $tableList     = array_slice($tables, 0, 5);
-        $tableNames    = array_map(fn (array $table): string => sprintf('%s (%s)', $table['TABLE_NAME'], $table['TABLE_COLLATION']), $tableList);
+        $tableNames    = array_map(fn (array $table): string => sprintf('%s (%s)', DescriptionHighlighter::code((string) $table['TABLE_NAME']), DescriptionHighlighter::code((string) $table['TABLE_COLLATION'])), $tableList);
         $tableNamesStr = implode(', ', $tableNames);
 
         if (count($tables) > 5) {
@@ -254,21 +255,21 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
             // All tables use the same collation (intentional)
             $severity = 'info';
             $description = sprintf(
-                '%d tables all use collation "%s" while the database default is "%s". ' .
-                'A JOIN or comparison with a column in "%s" fails with an illegal mix of collations or skips the index.',
+                '%d tables all use collation <code>%s</code> while the database default is <code>%s</code>. ' .
+                'A JOIN or comparison with a column in <code>%s</code> fails with an illegal mix of collations or skips the index.',
                 count($tables),
-                $commonCollation,
-                $dbCollation,
-                $dbCollation,
+                htmlspecialchars((string) $commonCollation, ENT_NOQUOTES),
+                htmlspecialchars($dbCollation, ENT_NOQUOTES),
+                htmlspecialchars($dbCollation, ENT_NOQUOTES),
             );
         } else {
             // Mixed collations (real problem)
             $severity = count($tables) > 10 ? Severity::warning() : Severity::info();
             $description = sprintf(
-                '%d tables use collations that differ from the database default (%s): %s. ' .
+                '%d tables use collations that differ from the database default (<code>%s</code>): %s. ' .
                 'JOINs across them can skip indexes or fail, and sorting differs from table to table.',
                 count($tables),
-                $dbCollation,
+                htmlspecialchars($dbCollation, ENT_NOQUOTES),
                 $tableNamesStr,
             );
         }
@@ -321,6 +322,19 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
             $descriptionStr .= sprintf("\n- ... and %d more", count($mismatches) - 5);
         }
 
+        $chipList = implode('; ', array_map(
+            fn (array $mismatch): string => sprintf(
+                '%s (%s)',
+                DescriptionHighlighter::code($mismatch['TABLE_NAME'] . '.' . $mismatch['COLUMN_NAME']),
+                DescriptionHighlighter::code((string) $mismatch['COLLATION_NAME']),
+            ),
+            $mismatchList,
+        ));
+
+        if (count($mismatches) > 5) {
+            $chipList .= sprintf('; ... and %d more', count($mismatches) - 5);
+        }
+
         $affectedViews = array_unique(array_column($mismatches, 'TABLE_NAME'));
 
         $fixCommands = [
@@ -339,11 +353,11 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
         return new DatabaseConfigIssue([
             'title'       => sprintf('%d view columns incompatible with connection collation', count($mismatches)),
             'description' => sprintf(
-                '%d view columns use a collation that differs from the connection collation (%s): %s. ' .
+                '%d view columns use a collation that differs from the connection collation (<code>%s</code>): %s. ' .
                 'Comparing such a column with a literal raises error 1267 (Illegal mix of collations).',
                 count($mismatches),
-                $this->getConnectionCollation(),
-                str_replace("\n- ", '; ', $descriptionStr),
+                htmlspecialchars($this->getConnectionCollation(), ENT_NOQUOTES),
+                $chipList,
             ),
             'severity' => Severity::critical(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -380,22 +394,19 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
     private function createForeignKeyCollationIssue(array $mismatches): DatabaseConfigIssue
     {
         $mismatchList = array_slice($mismatches, 0, 3);
-        $descriptions = array_map(
+        $chipList = implode('; ', array_map(
             fn (array $mismatch): string => sprintf(
-                '%s.%s (%s) -> %s.%s (%s)',
-                $mismatch['child_table'],
-                $mismatch['child_column'],
-                $mismatch['child_collation'],
-                $mismatch['parent_table'],
-                $mismatch['parent_column'],
-                $mismatch['parent_collation'],
+                '%s (%s) -> %s (%s)',
+                DescriptionHighlighter::code($mismatch['child_table'] . '.' . $mismatch['child_column']),
+                DescriptionHighlighter::code((string) $mismatch['child_collation']),
+                DescriptionHighlighter::code($mismatch['parent_table'] . '.' . $mismatch['parent_column']),
+                DescriptionHighlighter::code((string) $mismatch['parent_collation']),
             ),
             $mismatchList,
-        );
-        $descriptionStr = implode("\n- ", $descriptions);
+        ));
 
         if (count($mismatches) > 3) {
-            $descriptionStr .= sprintf("\n- ... and %d more", count($mismatches) - 3);
+            $chipList .= sprintf('; ... and %d more', count($mismatches) - 3);
         }
 
         $fixCommands = [];
@@ -419,7 +430,7 @@ final readonly class MySQLCollationAnalyzer implements CollationAnalyzerInterfac
                 '%d foreign keys join columns with different collations: %s. ' .
                 'JOINs on these keys cannot use the index and scan the joined table.',
                 count($mismatches),
-                str_replace("\n- ", '; ', $descriptionStr),
+                $chipList,
             ),
             'severity' => Severity::critical(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(

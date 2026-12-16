@@ -625,9 +625,9 @@ class NamingConventionAnalyzer implements MetadataAnalyzerInterface
     private function getFKViolationMessage(string $type, string $columnName, string $assocName, string $entityClass): string
     {
         return match ($type) {
-            'not_snake_case' => sprintf("Foreign key '%s' (association '%s') in entity '%s' is not in snake_case format.", $columnName, $assocName, $entityClass),
-            'missing_id_suffix' => sprintf("Foreign key column '%s' does not end with '_id', the name Doctrine gives by default: the schema is harder to read, nothing breaks.", $columnName),
-            default => sprintf("Foreign key '%s' violates naming conventions.", $columnName),
+            'not_snake_case' => sprintf('Foreign key %s (association %s) in entity %s is not in snake_case format.', DescriptionHighlighter::code($columnName), DescriptionHighlighter::code($assocName), DescriptionHighlighter::class($entityClass)),
+            'missing_id_suffix' => sprintf('Foreign key column %s does not end with <code>_id</code>, the name Doctrine gives by default: the schema is harder to read, nothing breaks.', DescriptionHighlighter::code($columnName)),
+            default => sprintf('Foreign key %s violates naming conventions.', DescriptionHighlighter::code($columnName)),
         };
     }
 
@@ -644,10 +644,10 @@ class NamingConventionAnalyzer implements MetadataAnalyzerInterface
     private function getIndexViolationMessage(string $type, string $indexName, string $tableName): string
     {
         return match ($type) {
-            'missing_idx_prefix' => sprintf("Index '%s' on table '%s' should start with 'idx_' prefix.", $indexName, $tableName),
-            'missing_uniq_prefix' => sprintf("Unique constraint '%s' should start with 'uniq_' prefix.", $indexName),
-            'not_snake_case' => sprintf("Index '%s' is not in snake_case format.", $indexName),
-            default => sprintf("Index '%s' violates naming conventions.", $indexName),
+            'missing_idx_prefix' => sprintf('Index %s on table %s should start with <code>idx_</code> prefix.', DescriptionHighlighter::code($indexName), DescriptionHighlighter::code($tableName)),
+            'missing_uniq_prefix' => sprintf('Unique constraint %s should start with <code>uniq_</code> prefix.', DescriptionHighlighter::code($indexName)),
+            'not_snake_case' => sprintf('Index %s is not in snake_case format.', DescriptionHighlighter::code($indexName)),
+            default => sprintf('Index %s violates naming conventions.', DescriptionHighlighter::code($indexName)),
         };
     }
 

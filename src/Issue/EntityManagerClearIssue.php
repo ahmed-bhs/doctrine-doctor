@@ -22,10 +22,10 @@ class EntityManagerClearIssue extends AbstractIssue
             'type'        => IssueType::ENTITY_MANAGER_CLEAR,
             'title'       => 'Batch Operations Without EntityManager Clear',
             'description' => sprintf(
-                '%d sequential INSERT/UPDATE/DELETE operations ran on table "%s" without EntityManager::clear(). ' .
+                '%d sequential INSERT/UPDATE/DELETE operations ran on table <code>%s</code> without EntityManager::clear(). ' .
                 'Every entity stays managed by the unit of work, so memory and flush time grow with the batch.',
                 $data['operation_count'] ?? 0,
-                $data['table'] ?? 'unknown',
+                htmlspecialchars((string) ($data['table'] ?? 'unknown'), ENT_NOQUOTES),
             ),
             'severity' => $data['severity'] ?? 'critical',
         ], $data));

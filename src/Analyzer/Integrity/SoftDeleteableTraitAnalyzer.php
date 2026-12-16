@@ -292,10 +292,10 @@ class SoftDeleteableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Soft delete field %s::$%s is not nullable, but soft delete relies on NULL = not deleted. ' .
+            'Soft delete field <code>%s::$%s</code> is not nullable, but soft delete relies on NULL = not deleted. ' .
             'Every new row is either rejected or saved as already deleted.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -322,10 +322,10 @@ class SoftDeleteableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Soft delete field %s::$%s uses mutable DateTime instead of DateTimeImmutable. ' .
+            'Soft delete field <code>%s::$%s</code> uses mutable DateTime instead of DateTimeImmutable. ' .
             'Code that modifies the returned date changes the deletion time without Doctrine noticing.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -352,10 +352,10 @@ class SoftDeleteableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Soft delete field %s::$%s has a public setter. ' .
+            'Soft delete field <code>%s::$%s</code> has a public setter. ' .
             'Any code can delete or restore a row by hand, bypassing the soft delete listener and its events.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -382,10 +382,10 @@ class SoftDeleteableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Soft delete field %s::$%s is stored without timezone information. ' .
+            'Soft delete field <code>%s::$%s</code> is stored without timezone information. ' .
             'Deletion times written from servers in different timezones cannot be compared reliably.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -412,10 +412,10 @@ class SoftDeleteableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Entity %s uses soft delete but has CASCADE DELETE on association %s. ' .
+            'Entity <code>%s</code> uses soft delete but has CASCADE DELETE on association <code>%s</code>. ' .
             'Related records are physically deleted while the parent is only marked as deleted, a data loss that restoring the parent cannot undo.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([

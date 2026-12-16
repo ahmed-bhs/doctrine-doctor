@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
 use AhmedBhs\DoctrineDoctor\Translation\Translator;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -123,7 +124,7 @@ class RiskyMigrationAnalyzer implements MetadataAnalyzerInterface
                     'up',
                     Severity::warning(),
                     sprintf('Destructive Migration: %s', $name),
-                    sprintf('%s::up() drops %s. The data is gone once it runs in production, and down() cannot bring it back.', $name, implode(', ', $dropped)),
+                    sprintf('<code>%s::up()</code> drops %s. The data is gone once it runs in production, and down() cannot bring it back.', htmlspecialchars($name, ENT_NOQUOTES), implode(', ', $dropped)),
                     'drops',
                 );
             }
@@ -138,7 +139,7 @@ class RiskyMigrationAnalyzer implements MetadataAnalyzerInterface
                     'up',
                     Severity::info(),
                     sprintf('Migration Without down(): %s', $name),
-                    sprintf('%s changes the schema in up() but its down() does nothing. A deployment that goes wrong cannot be rolled back with migrations:migrate prev.', $name),
+                    sprintf('<code>%s</code> changes the schema in up() but its down() does nothing. A deployment that goes wrong cannot be rolled back with migrations:migrate prev.', htmlspecialchars($name, ENT_NOQUOTES)),
                     'irreversible',
                 );
             }
@@ -153,7 +154,7 @@ class RiskyMigrationAnalyzer implements MetadataAnalyzerInterface
                     null,
                     Severity::warning(),
                     sprintf('Migration Uses the ORM: %s', $name),
-                    sprintf('%s calls %s. Entities keep changing after the migration is written, so it fails or does something else when it runs on a later version of the code.', $name, implode(', ', array_map(static fn (string $call): string => $call . '()', $ormCalls))),
+                    sprintf('<code>%s</code> calls %s. Entities keep changing after the migration is written, so it fails or does something else when it runs on a later version of the code.', htmlspecialchars($name, ENT_NOQUOTES), implode(', ', array_map(static fn (string $call): string => DescriptionHighlighter::method($call . '()'), $ormCalls))),
                     'orm',
                 );
             }
@@ -184,19 +185,19 @@ class RiskyMigrationAnalyzer implements MetadataAnalyzerInterface
     }
 
     /**
-     * @return list<string> "table x" or "column x.y" for each DROP in up()
+     * @return list<string> "table <code>x</code>" or "column <code>x.y</code>" for each DROP in up()
      */
     private function droppedObjects(Node\Stmt\ClassMethod $upMethod): array
     {
         $dropped = [];
         foreach ($this->sqlStatements($upMethod) as $sql) {
             if (1 === preg_match('/\bDROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?`?(\w+)/i', $sql, $match)) {
-                $dropped[] = sprintf(Translator::format('table %s'), $match[1]);
+                $dropped[] = sprintf(Translator::format('table %s'), DescriptionHighlighter::code($match[1]));
             }
             if (1 === preg_match_all('/\bDROP\s+(?:COLUMN\s+)?`?(?!INDEX\b|FOREIGN\b|CONSTRAINT\b|PRIMARY\b|TABLE\b|KEY\b)(\w+)/i', (string) preg_replace('/^\s*DROP\s+TABLE.*/i', '', $sql), $matches)) {
                 $table = 1 === preg_match('/\bALTER\s+TABLE\s+`?(\w+)/i', $sql, $tableMatch) ? $tableMatch[1] . '.' : '';
                 foreach ($matches[1] as $column) {
-                    $dropped[] = sprintf(Translator::format('column %s'), $table . $column);
+                    $dropped[] = sprintf(Translator::format('column %s'), DescriptionHighlighter::code($table . $column));
                 }
             }
         }

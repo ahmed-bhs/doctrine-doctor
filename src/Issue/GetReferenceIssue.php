@@ -22,10 +22,10 @@ class GetReferenceIssue extends AbstractIssue
             'type'        => IssueType::GET_REFERENCE,
             'title'       => 'Use getReference() Instead of find()',
             'description' => sprintf(
-                '%d queries selected "%s" entities by ID. ' .
+                '%d queries selected <code>%s</code> entities by ID. ' .
                 'When the entity only sets an association, each query loads a row that getReference() would not need.',
                 $data['query_count'] ?? 0,
-                $data['entity'] ?? 'unknown',
+                htmlspecialchars((string) ($data['entity'] ?? 'unknown'), ENT_NOQUOTES),
             ),
             'severity' => $data['severity'] ?? 'warning',
         ], $data));

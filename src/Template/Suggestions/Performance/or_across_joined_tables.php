@@ -11,7 +11,7 @@ ob_start();
 <?php echo suggestionHeader('Move each OR branch into an IN subquery'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning">
-    <?= t('The OR mixes conditions on %s. The database first builds every combination of the joined rows, then tests the OR on each one.', $e(implode(', ', $tables))) ?>
+    <?= t('The OR mixes conditions on %s. The database first builds every combination of the joined rows, then tests the OR on each one.', implode(', ', array_map(static fn (string $table): string => '<code>' . $e($table) . '</code>', $tables))) ?>
     <?= t('In <code>d.id IN (subquery)</code>, each condition filters its own table with its index and returns a short list of ids.') ?>
 </div>
 

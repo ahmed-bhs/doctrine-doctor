@@ -120,7 +120,7 @@ final class NullComparisonAnalyzerTest extends TestCase
         // Assert
         self::assertCount(1, $issues);
         $issue = $issues->toArray()[0];
-        self::assertStringContainsString('bonus <> NULL', $issue->getDescription());
+        self::assertStringContainsString('<code>bonus &lt;&gt; NULL</code>', $issue->getDescription());
     }
 
     #[Test]

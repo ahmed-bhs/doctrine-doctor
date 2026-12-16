@@ -19,6 +19,7 @@ use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\SecurityIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -254,10 +255,10 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
             return new SecurityIssue([
                 'title'       => 'Sensitive data exposure in __toString() method',
                 'description' => sprintf(
-                    'Entity "%s" has a __toString() method that serializes the entire object, including sensitive fields (%s). ' .
+                    'Entity <code>%s</code> has a __toString() method that serializes the entire object, including sensitive fields (%s). ' .
                     'Those values appear in logs, error messages and debug output.',
-                    $this->shortClassName($entityClass),
-                    implode(', ', array_map(fn (string $field): string => '$' . $field, $sensitiveFields)),
+                    htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
+                    implode(', ', array_map(fn (string $field): string => DescriptionHighlighter::code('$' . $field), $sensitiveFields)),
                 ),
                 'severity'   => 'critical',
                 'suggestion' => $this->createToStringSuggestion($entityClass, $reflectionMethod),
@@ -290,10 +291,10 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
             return new SecurityIssue([
                 'title'       => 'Sensitive data in jsonSerialize() method',
                 'description' => sprintf(
-                    'Entity "%s" exposes sensitive fields in jsonSerialize(): %s. ' .
+                    'Entity <code>%s</code> exposes sensitive fields in jsonSerialize(): %s. ' .
                     'Every JSON response that includes the entity sends these values to the client.',
-                    $this->shortClassName($entityClass),
-                    implode(', ', array_map(fn (string $field): string => '$' . $field, $exposedFields)),
+                    htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
+                    implode(', ', array_map(fn (string $field): string => DescriptionHighlighter::code('$' . $field), $exposedFields)),
                 ),
                 'severity'   => 'critical',
                 'suggestion' => $this->createJsonSerializeSuggestion($entityClass, $reflectionMethod, $exposedFields),
@@ -326,10 +327,10 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
             return new SecurityIssue([
                 'title'       => 'Sensitive data in toArray() method',
                 'description' => sprintf(
-                    'Entity "%s" exposes sensitive fields in toArray(): %s. ' .
+                    'Entity <code>%s</code> exposes sensitive fields in toArray(): %s. ' .
                     'Any serialization, log or API response built from toArray() leaks these values.',
-                    $this->shortClassName($entityClass),
-                    implode(', ', array_map(fn (string $field): string => '$' . $field, $exposedFields)),
+                    htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
+                    implode(', ', array_map(fn (string $field): string => DescriptionHighlighter::code('$' . $field), $exposedFields)),
                 ),
                 'severity'   => 'critical',
                 'suggestion' => $this->createToArraySuggestion($entityClass, $reflectionMethod, $exposedFields),
@@ -409,16 +410,16 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
                     'title'       => sprintf('Unprotected sensitive field: %s::$%s', $this->shortClassName($entityClass), $fieldName),
                     'description' => [] !== $mapping['groups']
                         ? sprintf(
-                            'The sensitive field "$%s" of entity "%s" is in the serialization groups %s: every normalization with these groups includes it.',
-                            $fieldName,
-                            $this->shortClassName($entityClass),
-                            implode(', ', $mapping['groups']),
+                            'The sensitive field <code>$%s</code> of entity <code>%s</code> is in the serialization groups %s: every normalization with these groups includes it.',
+                            htmlspecialchars($fieldName, ENT_NOQUOTES),
+                            htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
+                            implode(', ', array_map(static fn (mixed $group): string => DescriptionHighlighter::code((string) $group), $mapping['groups'])),
                         )
                         : sprintf(
-                            'Nothing excludes the sensitive field "$%s" of entity "%s" from serialization (no #[Ignore], '
+                            'Nothing excludes the sensitive field <code>$%s</code> of entity <code>%s</code> from serialization (no #[Ignore], '
                             . 'no serialization group). Normalizing the entity, for an API response or a log context, includes it.',
-                            $fieldName,
-                            $this->shortClassName($entityClass),
+                            htmlspecialchars($fieldName, ENT_NOQUOTES),
+                            htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
                         ),
                     'severity'   => 'warning',
                     'suggestion' => $this->createProtectionSuggestion($entityClass, $fieldName),
@@ -482,11 +483,11 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
             return new SecurityIssue([
                 'title' => sprintf('Public getter exposes sensitive field: %s::%s()', $this->shortClassName($entityClass), $getterName),
                 'description' => sprintf(
-                    'Entity "%s" has a public getter "%s()" that returns the sensitive field "$%s". '
+                    'Entity <code>%s</code> has a public getter <code>%s()</code> that returns the sensitive field <code>$%s</code>. '
                     . 'Any caller, including the serializer and templates, gets the raw value.',
-                    $this->shortClassName($entityClass),
-                    $getterName,
-                    $fieldName,
+                    htmlspecialchars($this->shortClassName($entityClass), ENT_NOQUOTES),
+                    htmlspecialchars($getterName, ENT_NOQUOTES),
+                    htmlspecialchars($fieldName, ENT_NOQUOTES),
                 ),
                 'severity' => 'info',
                 'suggestion' => $this->createGetterSuggestion($entityClass, $fieldName, $getterName, $method),

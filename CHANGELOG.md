@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Hint when call traces are off.** The panel says when no query carries a backtrace and names the option to
+  turn on (`doctrine.dbal.profiling_collect_backtrace: true`), instead of silently hiding the Trace button.
+
+### Changed
+
+- **Before/After as one block.** A Before | After toggle shows one side at a time, full width, with a light red or
+  green tint; its caption sits next to the toggle instead of above the code.
+- **Code colours follow the Symfony docs** (GitHub light and dark themes), and inline code in the text is a soft
+  rounded chip.
+- **Every table, column, class, field and SQL fragment in a description is a code chip**, in English and French.
+  `Class::$field` and `method()` form one chip, and counts stay plain text.
+- Rounder fix header, the type badge rounds only the card's corner, a neutral grey for cards in dark mode, a
+  shorter arrow from the button to the fix.
+
+### Fixed
+
+- **Database version showed N/A** when the analysis runs on profile view: the version is now read during the
+  request, while the connection is open. Long versions (`12.0.2-MariaDB-ubu2404`) are shortened, the full string
+  is in the tooltip.
+
 ## [2.23.0] - 2026-12-16
 
 ### Added

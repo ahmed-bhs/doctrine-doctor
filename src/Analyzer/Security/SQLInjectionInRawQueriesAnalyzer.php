@@ -394,10 +394,10 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
         $shortClassName = $this->shortClassName($className);
 
         $description = sprintf(
-            'Method "%s::%s()" builds SQL by string concatenation. ' .
+            'Method <code>%s::%s()</code> builds SQL by string concatenation. ' .
             'Any user input in the concatenated values can change the query and read or modify data (SQL injection).',
-            $shortClassName,
-            $methodName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([
@@ -423,10 +423,10 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
         $shortClassName = $this->shortClassName($className);
 
         $description = sprintf(
-            'Method "%s::%s()" builds SQL with variable interpolation. ' .
+            'Method <code>%s::%s()</code> builds SQL with variable interpolation. ' .
             'Any user input in the interpolated variables can change the query (SQL injection).',
-            $shortClassName,
-            $methodName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([
@@ -453,11 +453,11 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
         $shortClassName = $this->shortClassName($className);
 
         $description = sprintf(
-            'Method "%s::%s()" calls %s() with a dynamically built SQL query and no parameter binding. ' .
+            'Method <code>%s::%s()</code> calls <code>%s()</code> with a dynamically built SQL query and no parameter binding. ' .
             'If the query includes user input, it is open to SQL injection.',
-            $shortClassName,
-            $methodName,
-            $sqlMethod,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
+            htmlspecialchars($sqlMethod, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([
@@ -483,10 +483,10 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
         $shortClassName = $this->shortClassName($className);
 
         $description = sprintf(
-            'Method "%s::%s()" formats SQL with sprintf(). ' .
+            'Method <code>%s::%s()</code> formats SQL with sprintf(). ' .
             'sprintf() does not escape SQL special characters, so any user input in the arguments is open to SQL injection.',
-            $shortClassName,
-            $methodName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($methodName, ENT_NOQUOTES),
         );
 
         return new SecurityIssue([

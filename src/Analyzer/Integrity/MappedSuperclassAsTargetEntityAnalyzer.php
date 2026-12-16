@@ -65,11 +65,11 @@ class MappedSuperclassAsTargetEntityAnalyzer implements StaticAnalyzerInterface
                     }
 
                     $description = DescriptionHighlighter::highlight(
-                        'Association {entity}::${field} targets {target}, which is a Mapped Superclass with no table. '
+                        'Association {entity}::{field} targets {target}, which is a Mapped Superclass with no table. '
                         . 'Loading the association throws a MappingException at runtime.',
                         [
                             'entity' => $this->shortClassName($metadata->getName()),
-                            'field' => $mapping->fieldName,
+                            'field' => '$' . $mapping->fieldName,
                             'target' => $this->shortClassName($targetEntity),
                         ],
                     );

@@ -20,6 +20,7 @@ use AhmedBhs\DoctrineDoctor\DTO\IssueData;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\PerformanceIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -269,7 +270,7 @@ class OrAcrossJoinedTablesAnalyzer implements AnalyzerInterface
             description: sprintf(
                 'The WHERE combines with OR conditions on different joined tables (%s). '
                 . 'The database can only test it once the rows are joined, so no index on these tables narrows the join first.',
-                $tableList,
+                implode(', ', array_map(DescriptionHighlighter::code(...), $tables)),
             ),
             severity: $severity,
             suggestion: $this->createSuggestion($tables, $sql, $severity),

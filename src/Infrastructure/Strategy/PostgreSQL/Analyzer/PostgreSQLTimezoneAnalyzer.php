@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\TimezoneAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -99,10 +100,10 @@ final readonly class PostgreSQLTimezoneAnalyzer implements TimezoneAnalyzerInter
         return new DatabaseConfigIssue([
             'title'       => 'Timezone mismatch between PostgreSQL and PHP',
             'description' => sprintf(
-                'PostgreSQL timezone is "%s" but PHP timezone is "%s". ' .
+                'PostgreSQL timezone is <code>%s</code> but PHP timezone is <code>%s</code>. ' .
                 'NOW() and CURRENT_TIMESTAMP return a different time than PHP, so date filters and comparisons are off by the offset.',
-                $pgTz,
-                $phpTz,
+                htmlspecialchars($pgTz, ENT_NOQUOTES),
+                htmlspecialchars($phpTz, ENT_NOQUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -179,7 +180,7 @@ final readonly class PostgreSQLTimezoneAnalyzer implements TimezoneAnalyzerInter
     {
         $tableList         = array_slice($tables, 0, 5);
         $tableDescriptions = array_map(
-            fn (array $table): string => sprintf('%s.%s', $table['table_name'], $table['column_name']),
+            fn (array $table): string => DescriptionHighlighter::code($table['table_name'] . '.' . $table['column_name']),
             $tableList,
         );
         $tableStr = implode(', ', $tableDescriptions);

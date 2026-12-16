@@ -260,10 +260,10 @@ class FloatForMoneyAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Entity %s::$%s stores what appears to be a monetary value as float/double instead of decimal. ' .
+            'Entity <code>%s::$%s</code> stores what appears to be a monetary value as float/double instead of decimal. ' .
             'Floating point cannot represent most cents exactly, so sums and comparisons drift.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([

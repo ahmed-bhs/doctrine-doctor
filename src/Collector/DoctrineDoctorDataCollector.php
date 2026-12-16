@@ -141,11 +141,22 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
             }
         }
 
-        match ($this->analysisTiming) {
-            AnalysisTiming::Request => $this->analyze(),
-            AnalysisTiming::OnView  => $this->markAnalysisPending(),
-            default                 => null,
-        };
+        $this->data['backtraces_collected'] = [] === $this->data['timeline_queries'];
+        foreach ($this->data['timeline_queries'] as $timelineQuery) {
+            if (is_array($timelineQuery) && is_array($timelineQuery['backtrace'] ?? null) && [] !== $timelineQuery['backtrace']) {
+                $this->data['backtraces_collected'] = true;
+
+                break;
+            }
+        }
+
+        if (AnalysisTiming::Request === $this->analysisTiming) {
+            $this->analyze();
+        } elseif (AnalysisTiming::OnView === $this->analysisTiming) {
+            // The connection is still open here, not when the profile is viewed: read the server version now.
+            $this->collectDatabaseInfo();
+            $this->markAnalysisPending();
+        }
     }
 
     public function lateCollect(): void
@@ -382,6 +393,14 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
      * Returns queries stored during collect().
      *  OPTIMIZED: Returns generator to avoid memory copies
      */
+    /**
+     * False when queries were logged without a call stack: doctrine.dbal.profiling_collect_backtrace is off.
+     */
+    public function hasQueryBacktraces(): bool
+    {
+        return (bool) ($this->data['backtraces_collected'] ?? true);
+    }
+
     public function getTimelineQueries(): \Generator
     {
         $queries = $this->data['timeline_queries'] ?? [];
@@ -714,9 +733,9 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
                     'type' => 'analyzer_failure',
                     'title' => 'Analyzer Failure: ' . new \ReflectionClass($analyzer)->getShortName(),
                     'description' => sprintf(
-                        'The analyzer %s failed during execution. This might be due to a bug or an incompatible environment state. Error: %s',
-                        $analyzer::class,
-                        $e->getMessage(),
+                        'The analyzer <code>%s</code> failed during execution. This might be due to a bug or an incompatible environment state. Error: %s',
+                        htmlspecialchars($analyzer::class, ENT_QUOTES),
+                        htmlspecialchars($e->getMessage(), ENT_QUOTES),
                     ),
                     'severity' => 'warning',
                     'queries' => [],
@@ -764,7 +783,10 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
 
     private function analyze(): void
     {
-        $this->collectDatabaseInfo();
+        if ([] === ($this->data['database_info'] ?? [])) {
+            $this->collectDatabaseInfo();
+        }
+
         $this->runAnalysis();
     }
 

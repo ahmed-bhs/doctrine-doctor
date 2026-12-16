@@ -187,13 +187,13 @@ class CascadeConfigurationAnalyzer implements MetadataAnalyzerInterface
             $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
                 'title'       => sprintf('cascade="all" on Independent Entity in %s::$%s', $shortClassName, $fieldName),
                 'description' => sprintf(
-                    'Entity "%s" has cascade="all" on property "$%s" to the independent entity %s. ' .
-                    'Removing a %s also removes the related %s, along with data other records may still use.',
-                    $shortClassName,
-                    $fieldName,
-                    $targetEntity,
-                    $shortClassName,
-                    $targetEntity,
+                    'Entity <code>%s</code> has cascade="all" on property <code>$%s</code> to the independent entity <code>%s</code>. ' .
+                    'Removing a <code>%s</code> also removes the related <code>%s</code>, along with data other records may still use.',
+                    htmlspecialchars($shortClassName, ENT_QUOTES),
+                    htmlspecialchars($fieldName, ENT_QUOTES),
+                    htmlspecialchars($targetEntity, ENT_QUOTES),
+                    htmlspecialchars($shortClassName, ENT_QUOTES),
+                    htmlspecialchars($targetEntity, ENT_QUOTES),
                 ),
                 'severity'   => 'critical',
                 'suggestion' => $this->createCascadeAllSuggestion($entityClass, $fieldName, $mapping),
@@ -209,11 +209,11 @@ class CascadeConfigurationAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => sprintf('Overuse of cascade="all" in %s::$%s', $shortClassName, $fieldName),
             'description' => sprintf(
-                'Entity "%s" uses cascade="all" on property "$%s" (relation to %s). ' .
+                'Entity <code>%s</code> uses cascade="all" on property <code>$%s</code> (relation to <code>%s</code>). ' .
                 'It enables persist, remove, merge, detach and refresh at once, including operations the code may not expect.',
-                $shortClassName,
-                $fieldName,
-                $targetEntity,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
+                htmlspecialchars($targetEntity, ENT_QUOTES),
             ),
             'severity'   => 'warning',
             'suggestion' => $this->createCascadeAllSuggestion($entityClass, $fieldName, $mapping),
@@ -273,13 +273,13 @@ class CascadeConfigurationAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => 'Independent entity ' . $targetShortName . ' deleted by cascade remove',
             'description' => sprintf(
-                'Entity "%s" has cascade remove on property "$%s" pointing to independent entity "%s". ' .
-                'Deleting a %s also deletes every associated %s, even when other records still use it.',
-                $shortClassName,
-                $fieldName,
-                $targetShortName,
-                $shortClassName,
-                $targetShortName,
+                'Entity <code>%s</code> has cascade remove on property <code>$%s</code> pointing to independent entity <code>%s</code>. ' .
+                'Deleting a <code>%s</code> also deletes every associated <code>%s</code>, even when other records still use it.',
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
+                htmlspecialchars($targetShortName, ENT_QUOTES),
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($targetShortName, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->createRemoveCascadeRemoveSuggestion($entityClass, $fieldName, $mapping),
@@ -307,11 +307,11 @@ class CascadeConfigurationAnalyzer implements MetadataAnalyzerInterface
             $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
                 'title'       => sprintf('Missing cascade on composition relationship %s::$%s', $shortClassName, $fieldName),
                 'description' => sprintf(
-                    'Entity "%s" has a composition relationship with "%s" (property "$%s") but no cascade. ' .
+                    'Entity <code>%s</code> has a composition relationship with <code>%s</code> (property <code>$%s</code>) but no cascade. ' .
                     'Each child must be persisted and removed by hand, and a forgotten call leaves orphans or unsaved children.',
-                    $shortClassName,
-                    $targetEntity,
-                    $fieldName,
+                    htmlspecialchars($shortClassName, ENT_QUOTES),
+                    htmlspecialchars($targetEntity, ENT_QUOTES),
+                    htmlspecialchars($fieldName, ENT_QUOTES),
                 ),
                 'severity'   => 'warning',
                 'suggestion' => $this->createAddCascadeSuggestion($entityClass, $fieldName, $mapping),

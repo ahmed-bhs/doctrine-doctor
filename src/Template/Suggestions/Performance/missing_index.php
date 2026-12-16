@@ -24,7 +24,7 @@ ob_start();
 <?php echo suggestionHeader('Add the missing index'); ?>
 <div class="suggestion-content">
 <div class="alert alert-danger">
-    <?php echo t('No index covers <code>%s</code> (%s), so the query scans the whole table.', $e($tableDisplay), $e($columnsList)); ?>
+    <?php echo t('No index covers <code>%s</code> (<code>%s</code>), so the query scans the whole table.', $e($tableDisplay), $e($columnsList)); ?>
 </div>
 
 <div class="query-item"><pre><code class="language-php">public function up(Schema $schema): void

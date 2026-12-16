@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\CharsetAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -102,15 +103,15 @@ final readonly class PostgreSQLCharsetAnalyzer implements CharsetAnalyzerInterfa
     private function createProblematicEncodingIssue(string $databaseName, string $encoding): DatabaseConfigIssue
     {
         $description = sprintf(
-            'Database "%s" uses encoding "%s". ',
-            $databaseName,
-            $encoding,
+            'Database <code>%s</code> uses encoding <code>%s</code>. ',
+            htmlspecialchars($databaseName, ENT_NOQUOTES),
+            htmlspecialchars($encoding, ENT_NOQUOTES),
         );
 
         if ('SQL_ASCII' === $encoding) {
             $description .= 'SQL_ASCII accepts any byte sequence without validation, so text can be stored corrupt and sorts inconsistently.';
         } else {
-            $description .= sprintf('%s is a single-byte encoding, so characters outside its set cannot be stored.', $encoding);
+            $description .= 'This is a single-byte encoding, so characters outside its set cannot be stored.';
         }
 
         return new DatabaseConfigIssue([
@@ -154,10 +155,10 @@ final readonly class PostgreSQLCharsetAnalyzer implements CharsetAnalyzerInterfa
         return new DatabaseConfigIssue([
             'title'       => 'Encoding mismatch between server and client',
             'description' => sprintf(
-                'Server encoding is "%s" but client encoding is "%s". ' .
+                'Server encoding is <code>%s</code> but client encoding is <code>%s</code>. ' .
                 'Characters are converted between the two on every transfer, and those missing from one set are corrupted.',
-                $serverEncoding,
-                $clientEncoding,
+                htmlspecialchars($serverEncoding, ENT_NOQUOTES),
+                htmlspecialchars($clientEncoding, ENT_NOQUOTES),
             ),
             'severity'   => 'warning',
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -186,7 +187,7 @@ final readonly class PostgreSQLCharsetAnalyzer implements CharsetAnalyzerInterfa
      */
     private function createTemplateEncodingIssue(array $templates): DatabaseConfigIssue
     {
-        $templateList = implode(', ', array_column($templates, 'datname'));
+        $templateList = implode(', ', array_map(static fn (mixed $name): string => DescriptionHighlighter::code((string) $name), array_column($templates, 'datname')));
 
         return new DatabaseConfigIssue([
             'title'       => 'Template databases with problematic encoding',

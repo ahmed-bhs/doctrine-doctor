@@ -22,11 +22,11 @@ class BulkOperationIssue extends AbstractIssue
             'type'        => IssueType::BULK_OPERATION,
             'title'       => 'Use DQL Bulk Operations Instead of Loop',
             'description' => sprintf(
-                '%d individual %s queries ran on table "%s". ' .
+                '%d individual %s queries ran on table <code>%s</code>. ' .
                 'Each row costs its own statement and round trip, where one batched statement would do.',
                 $data['query_count'] ?? 0,
                 $data['operation_type'] ?? 'UPDATE',
-                $data['table'] ?? 'unknown',
+                htmlspecialchars((string) ($data['table'] ?? 'unknown'), ENT_NOQUOTES),
             ),
             'severity' => $data['severity'] ?? 'warning',
         ], $data));

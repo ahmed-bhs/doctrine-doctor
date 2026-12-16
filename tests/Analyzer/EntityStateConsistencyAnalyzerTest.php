@@ -131,7 +131,7 @@ final class EntityStateConsistencyAnalyzerTest extends TestCase
 
         // Invoice::$customer is left out: Shipment::$customer cascades, and setCustomer() may target either.
         self::assertSame(['New Entity in Required Association: Payment::$invoice'], array_map(static fn ($issue): string => $issue->getTitle(), $issues));
-        self::assertStringContainsString('InvoiceFactory::deposit() attaches a new Invoice', (string) $issues[0]->getDescription());
+        self::assertStringContainsString('InvoiceFactory::deposit() attaches a new Invoice', strip_tags((string) $issues[0]->getDescription()));
         $source = (string) file_get_contents(__DIR__ . '/../Fixtures/RequiredAssociationProject/App/InvoiceFactory.php');
         $line = substr_count(strstr($source, 'setInvoice(new Invoice', true) ?: '', "\n") + 1;
         self::assertSame($line, $issues[0]->getData()['line'] ?? null);

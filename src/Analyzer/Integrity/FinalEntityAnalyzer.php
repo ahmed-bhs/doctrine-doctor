@@ -18,6 +18,7 @@ use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use Doctrine\ORM\EntityManagerInterface;
@@ -140,7 +141,7 @@ class FinalEntityAnalyzer implements MetadataAnalyzerInterface
     private function buildDescription(string $entityClass, ClassMetadata $classMetadata): string
     {
         $shortName = $this->shortClassName($entityClass);
-        $description = sprintf('Entity class %s is final, so Doctrine cannot generate the proxy subclass it uses for lazy loading.', $shortName);
+        $description = sprintf('Entity class %s is final, so Doctrine cannot generate the proxy subclass it uses for lazy loading.', DescriptionHighlighter::class($shortName));
 
         $lazyAssociations = $this->findLazyAssociations($classMetadata);
 
@@ -150,7 +151,7 @@ class FinalEntityAnalyzer implements MetadataAnalyzerInterface
 
         $pairs = [];
         foreach ($lazyAssociations as $assocName => $targetEntity) {
-            $pairs[] = sprintf('%s -> %s', $assocName, $this->shortClassName($targetEntity));
+            $pairs[] = sprintf('%s -> %s', DescriptionHighlighter::code($assocName), DescriptionHighlighter::class($this->shortClassName($targetEntity)));
         }
 
         return $description . sprintf(

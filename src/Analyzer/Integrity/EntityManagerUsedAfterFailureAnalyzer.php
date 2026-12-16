@@ -131,9 +131,9 @@ class EntityManagerUsedAfterFailureAnalyzer implements MetadataAnalyzerInterface
             'type' => IssueType::ENTITY_MANAGER_USED_AFTER_FAILURE->value,
             'title' => sprintf('EntityManager Used After Failure: %s::%s()', $shortName, $methodName),
             'description' => sprintf(
-                '%s::%s() catches the exception of flush() and keeps using the same EntityManager. A failed flush() closes it, so the next persist() or flush() throws "The EntityManager is closed", far from the real error.',
-                $shortName,
-                $methodName,
+                '<code>%s::%s()</code> catches the exception of flush() and keeps using the same EntityManager. A failed flush() closes it, so the next persist() or flush() throws "The EntityManager is closed", far from the real error.',
+                htmlspecialchars($shortName, ENT_QUOTES),
+                htmlspecialchars($methodName, ENT_QUOTES),
             ),
             'severity' => Severity::warning(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(

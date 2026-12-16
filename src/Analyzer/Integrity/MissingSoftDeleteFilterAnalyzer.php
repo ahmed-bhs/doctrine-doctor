@@ -112,10 +112,10 @@ class MissingSoftDeleteFilterAnalyzer implements MetadataAnalyzerInterface
             'type' => IssueType::SOFT_DELETE_WITHOUT_FILTER->value,
             'title' => sprintf('Soft Delete Without Filter: %s::$%s', $shortName, $field),
             'description' => sprintf(
-                '%s is deleted by setting %s, but no SQL filter hides the deleted rows. Every query, repository method or relation that forgets the condition on %s shows them again.',
-                $shortName,
-                $field,
-                $column,
+                '<code>%s</code> is deleted by setting <code>%s</code>, but no SQL filter hides the deleted rows. Every query, repository method or relation that forgets the condition on <code>%s</code> shows them again.',
+                htmlspecialchars($shortName, ENT_NOQUOTES),
+                htmlspecialchars($field, ENT_NOQUOTES),
+                htmlspecialchars($column, ENT_NOQUOTES),
             ),
             'severity' => Severity::warning(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(

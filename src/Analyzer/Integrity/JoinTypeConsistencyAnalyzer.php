@@ -153,11 +153,11 @@ class JoinTypeConsistencyAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             type: IssueType::LEFT_JOIN_WITH_NOT_NULL->value,
             title: 'LEFT JOIN with IS NOT NULL Check',
             description: sprintf(
-                "The query uses LEFT JOIN on '%s' and then filters on '%s.%s IS NOT NULL'. " .
-                "The filter drops the rows LEFT JOIN kept, so the query behaves as an INNER JOIN while hiding it from the planner.",
-                $tableName,
-                $alias,
-                $field,
+                'The query uses LEFT JOIN on <code>%s</code> and then filters on <code>%s.%s IS NOT NULL</code>. ' .
+                'The filter drops the rows LEFT JOIN kept, so the query behaves as an INNER JOIN while hiding it from the planner.',
+                htmlspecialchars($tableName, ENT_NOQUOTES),
+                htmlspecialchars($alias, ENT_NOQUOTES),
+                htmlspecialchars($field, ENT_NOQUOTES),
             ),
             severity: Severity::info(),
             suggestion: $this->createLeftJoinWithNotNullSuggestion($tableName, $field),
@@ -341,15 +341,16 @@ class JoinTypeConsistencyAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
         array $finding,
     ): PerformanceIssue {
         $backtrace = $this->extractBacktrace($query);
+        $code = static fn (string $value): string => '<code>' . htmlspecialchars($value, ENT_QUOTES) . '</code>';
 
         if ($isProtected) {
             $title = sprintf('%s with INNER JOIN Over Duplicated Rows', $aggregation);
             $description = sprintf(
                 '%s counts each %s row once although the join with %s repeats it, so the result is correct. '
                 . 'The database still builds and sorts the repeated rows first.',
-                $finding['expression'],
-                $finding['table'],
-                $finding['multiplier'],
+                $code($finding['expression']),
+                $code($finding['table']),
+                $code($finding['multiplier']),
             );
             $severity = Severity::info();
         } else {
@@ -357,14 +358,14 @@ class JoinTypeConsistencyAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             // The second sentence is whole for each aggregation, so it can be translated.
             $description = sprintf(
                 '%s reads %s, and the join with %s repeats each %s row once per matching %s row.',
-                $finding['expression'],
-                $finding['table'],
-                $finding['multiplier'],
-                $finding['table'],
-                $finding['multiplier'],
+                $code($finding['expression']),
+                $code($finding['table']),
+                $code($finding['multiplier']),
+                $code($finding['table']),
+                $code($finding['multiplier']),
             ) . ' ' . match ($aggregation) {
                 'COUNT' => 'The count is inflated by those repeated rows.',
-                'AVG' => 'The average is weighted is inflated by those repeated rows.',
+                'AVG' => 'The average is skewed by those repeated rows.',
                 default => 'The sum is inflated by those repeated rows.',
             };
             $severity = Severity::warning();

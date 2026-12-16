@@ -186,10 +186,10 @@ class FloatInMoneyEmbeddableAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Money Embeddable %s::$%s uses float/double type. ' .
+            'Money Embeddable <code>%s::$%s</code> uses float/double type. ' .
             'Floating point cannot represent most cents exactly, so totals, taxes and reports drift.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([

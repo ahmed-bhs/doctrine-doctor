@@ -285,9 +285,9 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             $severity = $executionTime > 100 ? Severity::warning() : Severity::info();
             $title = sprintf('ORDER BY in Single-Result Query (%s)', $executionTimeStr);
             $description = sprintf(
-                "The query uses ORDER BY without LIMIT on %s (%s), but the code reads only one result (getOneOrNullResult/getSingleResult). " .
+                "The query uses ORDER BY without LIMIT on <code>%s</code> (%s), but the code reads only one result (getOneOrNullResult/getSingleResult). " .
                 "The database still sorts every matching row to return the first one.",
-                $orderByClause,
+                htmlspecialchars($orderByClause, ENT_NOQUOTES),
                 $executionTimeStr,
             );
 
@@ -304,9 +304,9 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             };
             $title = sprintf('ORDER BY Without LIMIT in Array Query (%s)', $executionTimeStr);
             $description = sprintf(
-                "The query uses ORDER BY without LIMIT on %s and returns an array of results (getResult/findBy) in %s. " .
+                "The query uses ORDER BY without LIMIT on <code>%s</code> and returns an array of results (getResult/findBy) in %s. " .
                 "Every matching row is sorted and hydrated, so the cost grows with the table.",
-                $orderByClause,
+                htmlspecialchars($orderByClause, ENT_NOQUOTES),
                 $executionTimeStr,
             );
 
@@ -321,9 +321,9 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
         };
         $title = 'ORDER BY Without LIMIT Detected';
         $description = sprintf(
-            "The query uses ORDER BY without LIMIT on %s (%s). " .
+            "The query uses ORDER BY without LIMIT on <code>%s</code> (%s). " .
             "Every matching row is sorted, so the cost grows with the table.",
-            $orderByClause,
+            htmlspecialchars($orderByClause, ENT_NOQUOTES),
             $executionTimeStr,
         );
 

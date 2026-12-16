@@ -77,9 +77,9 @@ class OrderByRandomAnalyzer implements AnalyzerInterface
             type: IssueType::ORDER_BY_RANDOM->value,
             title: sprintf('ORDER BY %s(): %s', $function, $table),
             description: sprintf(
-                Translator::format('ORDER BY %s() on %s gives every matching row a random value and sorts them all before keeping the first few. The cost grows with the table, whatever the LIMIT.'),
-                $function,
-                $table,
+                Translator::format('ORDER BY <code>%s()</code> on <code>%s</code> gives every matching row a random value and sorts them all before keeping the first few. The cost grows with the table, whatever the LIMIT.'),
+                htmlspecialchars($function, ENT_NOQUOTES),
+                htmlspecialchars($table, ENT_NOQUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->suggestionFactory->createFromTemplate(

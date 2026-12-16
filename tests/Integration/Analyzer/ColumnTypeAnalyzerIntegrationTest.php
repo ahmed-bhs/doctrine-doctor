@@ -134,7 +134,7 @@ final class ColumnTypeAnalyzerIntegrationTest extends TestCase
 
         $objectTypeIssues = array_filter(
             $issues,
-            fn ($issue) => str_contains((string) $issue->getDescription(), 'type "object"'),
+            fn ($issue) => str_contains((string) $issue->getDescription(), 'type <code>object</code>'),
         );
 
         if (count($objectTypeIssues) > 0) {
@@ -156,7 +156,7 @@ final class ColumnTypeAnalyzerIntegrationTest extends TestCase
 
         $arrayTypeIssues = array_filter(
             $issues,
-            fn ($issue) => str_contains((string) $issue->getDescription(), 'type "array"'),
+            fn ($issue) => str_contains((string) $issue->getDescription(), 'type <code>array</code>'),
         );
 
         if (count($arrayTypeIssues) > 0) {

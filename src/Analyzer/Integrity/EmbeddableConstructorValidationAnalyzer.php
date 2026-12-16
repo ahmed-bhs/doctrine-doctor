@@ -106,10 +106,10 @@ class EmbeddableConstructorValidationAnalyzer implements MetadataAnalyzerInterfa
             type: IssueType::EMBEDDABLE_CONSTRUCTOR_VALIDATION->value,
             title: sprintf('Embeddable Validated Only in Its Constructor: %s', $short),
             description: sprintf(
-                'The constructor of %s rejects invalid values, but Doctrine does not call it when it loads the embeddable from the database. '
-                . 'A row written by a migration, native SQL or an older version of the code comes back as a %s the constructor would have refused.',
-                $short,
-                $short,
+                'The constructor of <code>%s</code> rejects invalid values, but Doctrine does not call it when it loads the embeddable from the database. '
+                . 'A row written by a migration, native SQL or an older version of the code comes back as a <code>%s</code> the constructor would have refused.',
+                htmlspecialchars($short, ENT_QUOTES),
+                htmlspecialchars($short, ENT_QUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->suggestionFactory->createFromTemplate(

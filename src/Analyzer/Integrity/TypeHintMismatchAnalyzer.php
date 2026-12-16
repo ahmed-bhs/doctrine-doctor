@@ -357,13 +357,13 @@ readonly class TypeHintMismatchAnalyzer implements MetadataAnalyzerInterface
         $severity = $this->determineSeverity($doctrineType, $actualType);
 
         $description = sprintf(
-            'Entity %s::$%s has type hint "%s" but Doctrine type "%s" expects "%s". ' .
+            'Entity <code>%s::$%s</code> has type hint <code>%s</code> but Doctrine type <code>%s</code> expects <code>%s</code>. ' .
             'The UnitOfWork then sees a change on every flush and runs a needless UPDATE.',
-            $shortClassName,
-            $fieldName,
-            $actualType,
-            $doctrineType,
-            $expectedType,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
+            htmlspecialchars($actualType, ENT_NOQUOTES),
+            htmlspecialchars($doctrineType, ENT_NOQUOTES),
+            htmlspecialchars($expectedType, ENT_NOQUOTES),
         );
 
         // Create suggestion based on the specific mismatch

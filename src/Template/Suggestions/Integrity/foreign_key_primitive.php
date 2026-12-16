@@ -37,7 +37,7 @@ private int $<?php echo $e($fieldName); ?>;
 #[ORM\JoinColumn(name: '<?php echo $e($columnName); ?>', nullable: false)]
 private <?php echo $e($targetShort); ?> $<?php echo $e($propertyName); ?>;</code></pre></div>
 
-<p><?php echo t('Keeping the column name keeps the data: the migration only adds the foreign key constraint, and fails if a row points to a missing %s.', $e($targetShort)); ?></p>
+<p><?php echo t('Keeping the column name keeps the data: the migration only adds the foreign key constraint, and fails if a row points to a missing <code>%s</code>.', $e($targetShort)); ?></p>
 
 <?php echo suggestionDocLink('https://www.doctrine-project.org/projects/doctrine-orm/en/latest/reference/association-mapping.html', 'Doctrine Association Mapping'); ?>
 </div>

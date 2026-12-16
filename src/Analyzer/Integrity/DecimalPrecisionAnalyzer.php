@@ -136,10 +136,10 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Entity %s::$%s uses decimal type without explicit precision/scale. ' .
+            'Entity <code>%s::$%s</code> uses decimal type without explicit precision/scale. ' .
             'This relies on database defaults which vary between vendors and may not be suitable for your use case.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -239,10 +239,10 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
         $recommended    = self::RECOMMENDED_CONFIGS[$useCase];
 
         $description = sprintf(
-            'Entity %s::$%s has precision=%d, scale=%d, which is insufficient for %s values (expected precision=%d, scale=%d). ' .
+            'Entity <code>%s::$%s</code> has precision=%d, scale=%d, which is insufficient for %s values (expected precision=%d, scale=%d). ' .
             'Larger or more precise values are rounded or rejected by the database.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
             $currentPrecision,
             $currentScale,
             $useCase,
@@ -285,7 +285,7 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
                 [
                     'bad_code'     => $badCode,
                     'good_code'    => $goodCode,
-                    'description'  => $description,
+                    'description'  => $this->plainText($description),
                     'info_message' => $infoMessage,
                 ],
                 $suggestionMetadata,
@@ -306,10 +306,10 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Entity %s::$%s has scale=%d, which is unusual for %s. ' .
+            'Entity <code>%s::$%s</code> has scale=%d, which is unusual for %s. ' .
             'Most currencies use 2 decimal places, so amounts may be stored with a precision the business does not use.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
             $scale,
             $useCase,
         );
@@ -338,7 +338,7 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
             'suggestion'  => $this->suggestionFactory->createFromTemplate(
                 'decimal_unusual_scale',
                 [
-                    'description'     => $description,
+                    'description'     => $this->plainText($description),
                     'currency_scales' => $currencyScales,
                     'info_message'    => $infoMessage,
                 ],
@@ -359,10 +359,10 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Entity %s::$%s has precision=%d, which is very high. ' .
+            'Entity <code>%s::$%s</code> has precision=%d, which is very high. ' .
             'Every row and index entry pays for digits the values may never use, which can waste storage.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
             $precision,
         );
 
@@ -388,7 +388,7 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
             'suggestion'  => $this->suggestionFactory->createFromTemplate(
                 'decimal_excessive_precision',
                 [
-                    'description'     => $description,
+                    'description'     => $this->plainText($description),
                     'precision_needs' => $precisionNeeds,
                 ],
                 $suggestionMetadata,
@@ -396,6 +396,14 @@ class DecimalPrecisionAnalyzer implements MetadataAnalyzerInterface
             'entity'      => $className,
             'field'       => $fieldName,
         ]);
+    }
+
+    /**
+     * Suggestion templates escape their description: they get it without the code chips.
+     */
+    private function plainText(string $description): string
+    {
+        return html_entity_decode(strip_tags($description), ENT_QUOTES);
     }
 
     private function createPrecisionSuggestion(string $fieldName): mixed

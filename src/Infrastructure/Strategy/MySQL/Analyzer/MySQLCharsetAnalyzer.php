@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\CharsetAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -65,10 +66,10 @@ final readonly class MySQLCharsetAnalyzer implements CharsetAnalyzerInterface
             yield new DatabaseConfigIssue([
                 'title'       => 'Database using utf8 instead of utf8mb4',
                 'description' => sprintf(
-                    'Database "%s" uses charset "%s", which stores at most 3 bytes per character. ' .
+                    'Database <code>%s</code> uses charset <code>%s</code>, which stores at most 3 bytes per character. ' .
                     'Emoji, some Asian characters and mathematical symbols are rejected or truncated on insert.',
-                    $databaseName,
-                    $dbCharset,
+                    htmlspecialchars($databaseName, ENT_NOQUOTES),
+                    htmlspecialchars($dbCharset, ENT_NOQUOTES),
                 ),
                 'severity' => Severity::warning(),
                 'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -94,7 +95,7 @@ final readonly class MySQLCharsetAnalyzer implements CharsetAnalyzerInterface
 
         // Check tables charset
         if ([] !== $problematicTables) {
-            $tableList = implode(', ', array_slice($problematicTables, 0, 5));
+            $tableList = implode(', ', array_map(static fn (mixed $table): string => DescriptionHighlighter::code((string) $table), array_slice($problematicTables, 0, 5)));
 
             if (count($problematicTables) > 5) {
                 $tableList .= sprintf(' (and %d more)', count($problematicTables) - 5);

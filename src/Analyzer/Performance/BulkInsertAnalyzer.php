@@ -86,15 +86,15 @@ class BulkInsertAnalyzer implements AnalyzerInterface
 
         // Translated here: the list of skipped behaviours is built from translated pieces.
         $description = sprintf(
-            Translator::format('%d single-row INSERT statements ran into %s, one round trip per row.'),
+            Translator::format('%d single-row INSERT statements ran into <code>%s</code>, one round trip per row.'),
             $count,
-            $table,
+            htmlspecialchars($table, ENT_NOQUOTES),
         );
 
         if (null !== $metadata) {
             $description .= ' ' . ([] === $bypassed
-                ? sprintf(Translator::format('A DBAL multi-row INSERT would bypass the unit of work for %s.'), $metadata->getName())
-                : sprintf(Translator::format('A DBAL multi-row INSERT would bypass the unit of work for %s, so it skips: %s.'), $metadata->getName(), implode('; ', $bypassed)));
+                ? sprintf(Translator::format('A DBAL multi-row INSERT would bypass the unit of work for <code>%s</code>.'), htmlspecialchars($metadata->getName(), ENT_NOQUOTES))
+                : sprintf(Translator::format('A DBAL multi-row INSERT would bypass the unit of work for <code>%s</code>, so it skips: %s.'), htmlspecialchars($metadata->getName(), ENT_NOQUOTES), htmlspecialchars(implode('; ', $bypassed), ENT_NOQUOTES)));
         }
 
         $issueData = new IssueData(

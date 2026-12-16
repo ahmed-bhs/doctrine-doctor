@@ -26,9 +26,9 @@ ob_start();
 <?php echo suggestionHeader($isComposition ? 'Cascade persist and remove to owned children' : 'Cascade only persist to independent entities'); ?>
 <div class="suggestion-content">
 <?php if ($isComposition) { ?>
-<p><?php echo t('<code>%s::$%s</code> (%s) looks like a composition: each %s belongs to one %s. Let the parent persist and delete its children.', $e($shortClass), $e($fieldName), $e($issueType), $e($shortTarget), $e($shortClass)); ?></p>
+<p><?php echo t('<code>%s::$%s</code> (<code>%s</code>) looks like a composition: each <code>%s</code> belongs to one <code>%s</code>. Let the parent persist and delete its children.', $e($shortClass), $e($fieldName), $e($issueType), $e($shortTarget), $e($shortClass)); ?></p>
 <?php } else { ?>
-<p><?php echo t('<code>%s::$%s</code> (%s) links independent entities. <code>cascade: [\'remove\']</code> here would delete %s rows that other records may still use.', $e($shortClass), $e($fieldName), $e($issueType), $e($shortTarget)); ?></p>
+<p><?php echo t('<code>%s::$%s</code> (<code>%s</code>) links independent entities. <code>cascade: [\'remove\']</code> here would delete <code>%s</code> rows that other records may still use.', $e($shortClass), $e($fieldName), $e($issueType), $e($shortTarget)); ?></p>
 <?php } ?>
 
 <div class="query-item"><pre><code class="language-php">#[ORM\OneToMany(

@@ -21,7 +21,7 @@ ob_start();
 
 <div class="suggestion-content">
     <div class="alert alert-danger">
-        <?php echo t('%s::%s() builds a query by string concatenation (%s). Input containing quotes can change what the query does.', $e($className), $e($methodName), $e($vulnType)); ?>
+        <?php echo t('<code>%s::%s()</code> builds a query by string concatenation (%s). Input containing quotes can change what the query does.', $e($className), $e($methodName), $e($vulnType)); ?>
     </div>
 
 <?php if ($isDbal) { ?>

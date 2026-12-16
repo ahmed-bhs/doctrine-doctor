@@ -88,11 +88,11 @@ class NullableBooleanAnalyzer implements MetadataAnalyzerInterface
             type: IssueType::NULLABLE_BOOLEAN->value,
             title: sprintf('Nullable Boolean: %s::$%s', $short, $field),
             description: sprintf(
-                '%s::$%s is a boolean that also accepts NULL, so it has three states. Nothing says what NULL means '
-                . '(not answered yet, unknown, not applicable), and a check such as if (!$%s) reads it as false.',
-                $short,
-                $field,
-                $field,
+                '<code>%s::$%s</code> is a boolean that also accepts NULL, so it has three states. Nothing says what NULL means '
+                . '(not answered yet, unknown, not applicable), and a check such as <code>if (!$%s)</code> reads it as false.',
+                htmlspecialchars($short, ENT_NOQUOTES),
+                htmlspecialchars($field, ENT_NOQUOTES),
+                htmlspecialchars($field, ENT_NOQUOTES),
             ),
             severity: Severity::info(),
             suggestion: $this->suggestionFactory->createFromTemplate(

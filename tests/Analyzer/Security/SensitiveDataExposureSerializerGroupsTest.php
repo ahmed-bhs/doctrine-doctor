@@ -43,7 +43,7 @@ final class SensitiveDataExposureSerializerGroupsTest extends TestCase
 
         $descriptions = array_map(static fn ($issue): string => (string) $issue->getDescription(), $analyzer->analyzeMetadata()->toArray());
 
-        self::assertContains('The sensitive field "$apiToken" of entity "ApiAccount" is in the serialization groups account:owner: every normalization with these groups includes it.', $descriptions);
+        self::assertContains('The sensitive field <code>$apiToken</code> of entity <code>ApiAccount</code> is in the serialization groups <code>account:owner</code>: every normalization with these groups includes it.', $descriptions);
     }
 
     #[Test]

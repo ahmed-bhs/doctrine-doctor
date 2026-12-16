@@ -18,6 +18,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -223,28 +224,28 @@ class EmbeddableMutabilityAnalyzer implements MetadataAnalyzerInterface
         if ([] !== $mutabilityIssues['setters']) {
             $issueDetails[] = sprintf(
                 'Setter methods found: %s',
-                implode(', ', $mutabilityIssues['setters']),
+                implode(', ', array_map(DescriptionHighlighter::code(...), $mutabilityIssues['setters'])),
             );
         }
 
         if ([] !== $mutabilityIssues['publicProperties']) {
             $issueDetails[] = sprintf(
-                'Public mutable properties: $%s',
-                implode(', $', $mutabilityIssues['publicProperties']),
+                'Public mutable properties: %s',
+                implode(', ', array_map(static fn (string $property): string => DescriptionHighlighter::code('$' . $property), $mutabilityIssues['publicProperties'])),
             );
         }
 
         if ([] !== $mutabilityIssues['nonReadonlyProperties']) {
             $issueDetails[] = sprintf(
-                'Non-readonly properties: $%s (consider using readonly keyword in PHP 8.1+)',
-                implode(', $', $mutabilityIssues['nonReadonlyProperties']),
+                'Non-readonly properties: %s (consider using readonly keyword in PHP 8.1+)',
+                implode(', ', array_map(static fn (string $property): string => DescriptionHighlighter::code('$' . $property), $mutabilityIssues['nonReadonlyProperties'])),
             );
         }
 
         $description = sprintf(
-            'Embeddable %s is mutable (%s). ' .
+            'Embeddable <code>%s</code> is mutable (%s). ' .
             'Changing it in place affects every entity that shares the instance, and Doctrine may not detect the change.',
-            $shortClassName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
             implode('; ', $issueDetails),
         );
 

@@ -48,9 +48,9 @@ final class RedundantIndexAnalyzerTest extends TestCase
         $issues = $this->issuesByTitle();
 
         self::assertSame(IssueType::REDUNDANT_INDEX->value, $issues['Redundant Index: invoice.idx_customer']->getType());
-        self::assertStringContainsString('idx_customer_status (customer_id, status)', $issues['Redundant Index: invoice.idx_customer']->getDescription());
-        self::assertStringContainsString('the primary key (id)', $issues['Redundant Index: invoice.idx_id']->getDescription());
-        self::assertStringContainsString('(number)', $issues['Redundant Index: invoice.idx_number']->getDescription());
+        self::assertStringContainsString('<code>idx_customer_status</code> (<code>customer_id, status</code>)', $issues['Redundant Index: invoice.idx_customer']->getDescription());
+        self::assertStringContainsString('the primary key (<code>id</code>)', $issues['Redundant Index: invoice.idx_id']->getDescription());
+        self::assertStringContainsString('(<code>number</code>)', $issues['Redundant Index: invoice.idx_number']->getDescription());
         self::assertStringContainsString("#[ORM\\Index(name: 'idx_customer', columns: ['customer_id'])] // remove", html_entity_decode($issues['Redundant Index: invoice.idx_customer']->getSuggestion()?->getCode() ?? '', ENT_QUOTES));
     }
 

@@ -194,13 +194,13 @@ class BulkWriteOnLoadedEntitiesAnalyzer implements AnalyzerInterface
             type: IssueType::BULK_WRITE_ON_LOADED_ENTITIES->value,
             title: sprintf('Bulk %s on Loaded Entities: %s', $isDelete ? 'DELETE' : 'UPDATE', $table),
             description: sprintf(
-                'The request loaded %s entities from %s, then ran an %s on %s outside the unit of work. '
+                'The request loaded <code>%s</code> entities from <code>%s</code>, then ran an %s on <code>%s</code> outside the unit of work. '
                 . 'The identity map does not see it: the loaded objects keep their old values for the rest of the request, '
                 . 'and a later flush can write those values back.',
-                $metadata->getName(),
-                $table,
+                htmlspecialchars($metadata->getName(), ENT_QUOTES),
+                htmlspecialchars($table, ENT_QUOTES),
                 $isDelete ? 'DELETE' : 'UPDATE',
-                $table,
+                htmlspecialchars($table, ENT_QUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->suggestionFactory->createFromTemplate(

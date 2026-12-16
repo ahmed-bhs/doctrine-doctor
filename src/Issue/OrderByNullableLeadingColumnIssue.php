@@ -22,9 +22,9 @@ class OrderByNullableLeadingColumnIssue extends AbstractIssue
             'type'        => IssueType::ORDER_BY_NULLABLE_LEADING_COLUMN,
             'title'       => 'ORDER BY On Nullable Leading Column With LIMIT',
             'description' => sprintf(
-                'Query on table "%s" orders by nullable column "%s" as the leading sort key and limits the result. A NULL value in that column will be sorted first or last depending on the database engine, silently changing which row is returned.',
-                $data['table'] ?? 'N/A',
-                $data['column'] ?? 'N/A',
+                'Query on table <code>%s</code> orders by nullable column <code>%s</code> as the leading sort key and limits the result. A NULL value in that column will be sorted first or last depending on the database engine, silently changing which row is returned.',
+                htmlspecialchars((string) ($data['table'] ?? 'N/A'), ENT_NOQUOTES),
+                htmlspecialchars((string) ($data['column'] ?? 'N/A'), ENT_NOQUOTES),
             ),
             'severity' => $data['severity'] ?? 'info',
         ], $data));

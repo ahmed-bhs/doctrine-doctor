@@ -16,6 +16,7 @@ use AhmedBhs\DoctrineDoctor\Analyzer\DatabaseAuditAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -100,7 +101,7 @@ class MigrationStateAnalyzer implements DatabaseAuditAnalyzerInterface
             'description' => sprintf(
                 '%d migration(s) exist but were not run on this database: %s. The code expects a schema the database does not have yet.',
                 \count($versions),
-                implode(', ', \array_slice($versions, 0, self::SHOWN_STATEMENTS)),
+                implode(', ', array_map(DescriptionHighlighter::code(...), \array_slice($versions, 0, self::SHOWN_STATEMENTS))),
             ),
             'severity' => Severity::critical(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -118,18 +119,18 @@ class MigrationStateAnalyzer implements DatabaseAuditAnalyzerInterface
     }
 
     /**
-     * "legacy_newsletter" for DROP TABLE legacy_newsletter, "app_wishlist.added_at" for ALTER TABLE app_wishlist DROP added_at.
+     * "table <code>legacy_newsletter</code>" for DROP TABLE legacy_newsletter, "<code>app_wishlist.added_at</code>" for ALTER TABLE app_wishlist DROP added_at.
      */
     private function droppedObject(string $sql): string
     {
         if (1 === preg_match('/\\bDROP\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?[`"]?([\\w.]+)/i', $sql, $table)) {
-            return 'table ' . $table[1];
+            return 'table ' . DescriptionHighlighter::code($table[1]);
         }
         if (1 === preg_match('/\\bALTER\\s+TABLE\\s+[`"]?([\\w.]+)[`"]?.*?\\bDROP\\s+(?:COLUMN\\s+)?[`"]?(\\w+)/is', $sql, $column)) {
-            return $column[1] . '.' . $column[2];
+            return DescriptionHighlighter::code($column[1] . '.' . $column[2]);
         }
 
-        return mb_strimwidth($sql, 0, 80, '…');
+        return DescriptionHighlighter::code(mb_strimwidth($sql, 0, 80, '…'));
     }
 
     /**
@@ -141,7 +142,7 @@ class MigrationStateAnalyzer implements DatabaseAuditAnalyzerInterface
         $shown = \array_slice([] !== $destructive ? $destructive : $statements, 0, self::SHOWN_STATEMENTS);
 
         // Every destructive statement is named (they are the reason for the finding); other statements, two examples.
-        $examples = implode('; ', array_map(static fn (string $sql): string => mb_strimwidth($sql, 0, 80, '…'), \array_slice($shown, 0, 2)));
+        $examples = implode('; ', array_map(static fn (string $sql): string => DescriptionHighlighter::code(mb_strimwidth($sql, 0, 80, '…')), \array_slice($shown, 0, 2)));
         $description = [] !== $destructive
             ? sprintf('Every migration has run, yet the mapping differs from the database by %d statement(s), %d of which drop a table or a column: %s. A migration generated from this diff deletes that data.', \count($statements), \count($destructive), implode(', ', array_map($this->droppedObject(...), $shown)))
             : sprintf('Every migration has run, yet the mapping differs from the database by %d statement(s) (%s). A mapping change was made without generating its migration.', \count($statements), $examples);

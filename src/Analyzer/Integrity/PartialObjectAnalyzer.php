@@ -204,7 +204,7 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
         $performanceIssue->setSeverity($count > 10 ? 'critical' : 'warning');
         $performanceIssue->setTitle(sprintf('Full Entity Loading: %d queries on %s', $count, $entityName));
         $performanceIssue->setMessage(
-            sprintf('%d queries loading full entities of %s ran in this request. ', $count, $entityName) .
+            sprintf('%d queries loading full entities of <code>%s</code> ran in this request. ', $count, htmlspecialchars($entityName, ENT_NOQUOTES)) .
             'Every column is fetched and hydrated, even when the page reads only a few fields.',
         );
         $performanceIssue->setSuggestion($this->buildSuggestion($entityName));

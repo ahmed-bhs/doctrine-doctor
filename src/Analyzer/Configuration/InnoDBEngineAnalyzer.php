@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -63,19 +64,22 @@ class InnoDBEngineAnalyzer implements DatabaseAuditAnalyzerInterface
 
                     if ([] !== $nonInnoDBTables) {
                         $tableList = implode(', ', array_slice(array_column($nonInnoDBTables, 'name'), 0, 5));
+                        $tableChips = implode(', ', array_map(static fn (mixed $name): string => DescriptionHighlighter::code((string) $name), array_slice(array_column($nonInnoDBTables, 'name'), 0, 5)));
 
                         if (count($nonInnoDBTables) > 5) {
                             $tableList .= sprintf(' (and %d more)', count($nonInnoDBTables) - 5);
+                            $tableChips .= sprintf(' (and %d more)', count($nonInnoDBTables) - 5);
                         }
 
                         $engineList = array_unique(array_column($nonInnoDBTables, 'engine'));
+                        $engineChips = implode(', ', array_map(static fn (mixed $engine): string => DescriptionHighlighter::code((string) $engine), $engineList));
 
                         yield new DatabaseConfigIssue([
                             'title'       => 1 === count($nonInnoDBTables) ? sprintf('Table not using InnoDB: %s', $tableList) : sprintf('%d tables not using InnoDB engine', count($nonInnoDBTables)),
                             // One whole sentence per count, so the catalog can translate it.
                             'description' => (1 === count($nonInnoDBTables)
-                                ? sprintf('1 table uses a non-InnoDB engine (%s): %s. ', implode(', ', $engineList), $tableList)
-                                : sprintf('%d tables use a non-InnoDB engine (%s): %s. ', count($nonInnoDBTables), implode(', ', $engineList), $tableList))
+                                ? sprintf('1 table uses a non-InnoDB engine (%s): %s. ', $engineChips, $tableChips)
+                                : sprintf('%d tables use a non-InnoDB engine (%s): %s. ', count($nonInnoDBTables), $engineChips, $tableChips))
                                 . 'Engines such as MyISAM ignore transactions and foreign keys, so a rollback or a crash can leave partial data.',
                             'severity'   => count($nonInnoDBTables) > 5 ? 'critical' : 'warning',
                             'suggestion' => $this->suggestionFactory->createFromTemplate(

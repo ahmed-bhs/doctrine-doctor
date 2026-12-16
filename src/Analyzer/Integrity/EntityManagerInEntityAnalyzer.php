@@ -278,9 +278,9 @@ class EntityManagerInEntityAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => 'EntityManager injected in entity constructor: ' . $shortClassName,
             'description' => sprintf(
-                'Entity "%s" receives the EntityManager in its constructor. '
+                'Entity <code>%s</code> receives the EntityManager in its constructor. '
                 . 'The domain object now depends on the persistence layer and cannot be built or tested without it.',
-                $shortClassName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->createEntityManagerSuggestion($entityClass, 'constructor'),
@@ -302,10 +302,10 @@ class EntityManagerInEntityAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => sprintf('EntityManager property in entity: %s::$%s', $shortClassName, $propertyName),
             'description' => sprintf(
-                'Entity "%s" holds the EntityManager in property "$%s". '
+                'Entity <code>%s</code> holds the EntityManager in property <code>$%s</code>. '
                 . 'The entity can no longer be serialized or tested in isolation, and it is tied to the persistence layer.',
-                $shortClassName,
-                $propertyName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($propertyName, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->createEntityManagerSuggestion($entityClass, 'property'),
@@ -327,10 +327,10 @@ class EntityManagerInEntityAnalyzer implements MetadataAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => sprintf('EntityManager usage in entity method: %s::%s()', $shortClassName, $methodName),
             'description' => sprintf(
-                'Entity "%s" calls flush(), persist() or remove() on the EntityManager in method "%s()". '
+                'Entity <code>%s</code> calls flush(), persist() or remove() on the EntityManager in method <code>%s()</code>. '
                 . 'The entity triggers its own persistence, a hidden side effect that needs a database to run.',
-                $shortClassName,
-                $methodName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($methodName, ENT_QUOTES),
             ),
             'severity'   => 'critical',
             'suggestion' => $this->createEntityManagerSuggestion($entityClass, 'method', $methodName),

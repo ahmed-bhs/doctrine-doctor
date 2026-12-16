@@ -231,12 +231,12 @@ class CollectionDeleteReinsertAnalyzer implements AnalyzerInterface
         $association = $this->findAssociation($table, $rewrites[0]['ownerColumns']);
 
         $description = 1 === $owners
-            ? sprintf(Translator::format('Doctrine deleted every row of %s for one owner, then inserted %d rows back one by one.'), $table, $rows)
-            : sprintf(Translator::format('Doctrine deleted every row of %s for %d owners, then inserted %d rows back one by one.'), $table, $owners, $rows);
+            ? sprintf(Translator::format('Doctrine deleted every row of <code>%s</code> for one owner, then inserted %d rows back one by one.'), htmlspecialchars($table, ENT_NOQUOTES), $rows)
+            : sprintf(Translator::format('Doctrine deleted every row of <code>%s</code> for %d owners, then inserted %d rows back one by one.'), htmlspecialchars($table, ENT_NOQUOTES), $owners, $rows);
 
         $description .= ' ' . (null === $association
             ? Translator::trans('The collection was replaced or cleared before the flush, so Doctrine could not tell which rows changed.')
-            : sprintf(Translator::format('%s::$%s was replaced or cleared before the flush, so Doctrine could not tell which rows changed.'), $association['entity'], $association['field']));
+            : sprintf(Translator::format('<code>%s::$%s</code> was replaced or cleared before the flush, so Doctrine could not tell which rows changed.'), htmlspecialchars($association['entity'], ENT_NOQUOTES), htmlspecialchars($association['field'], ENT_NOQUOTES)));
 
         $first   = $rewrites[0];
         $queries = [$first['delete'], ...$first['inserts']];

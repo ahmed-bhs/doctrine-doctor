@@ -21,6 +21,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -102,11 +103,11 @@ class CompositeKeyComplexityAnalyzer implements MetadataAnalyzerInterface
         $referencedBy = $this->findEntitiesReferencingCompositeKey($metadata);
 
         $description = sprintf(
-            "Entity '%s' uses a composite primary key with %d columns (%s). " .
+            'Entity <code>%s</code> uses a composite primary key with %d columns (%s). ' .
             'Every association to it must map all key columns, and getReference() needs the full key.',
-            $entityClass,
+            htmlspecialchars($entityClass, ENT_QUOTES),
             $columnCount,
-            implode(', ', $identifierFields),
+            implode(', ', array_map(DescriptionHighlighter::code(...), $identifierFields)),
         );
 
         if ([] !== $referencedBy) {
@@ -114,7 +115,7 @@ class CompositeKeyComplexityAnalyzer implements MetadataAnalyzerInterface
             $description .= ' ' . sprintf(
                 1 === count($referencedBy) ? '%d other entity (%s) already map the full key.' : '%d other entities (%s) already map the full key.',
                 count($referencedBy),
-                implode(', ', array_map($this->shortClassName(...), $referencedBy)),
+                implode(', ', array_map(fn (string $class): string => DescriptionHighlighter::code($this->shortClassName($class)), $referencedBy)),
             );
             $severity = Severity::critical();
         }

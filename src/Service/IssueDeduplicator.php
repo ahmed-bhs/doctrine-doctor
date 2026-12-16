@@ -360,7 +360,8 @@ final readonly class IssueDeduplicator
             return $matches[1];
         }
 
-        if (1 === preg_match('/\b(?i:entity|class)\s+["\']?([A-Z]\w+)["\']?/', $description, $matches)) {
+        // A name in the description may be a code chip: "entity <code>User</code>".
+        if (1 === preg_match('/\b(?i:entity|class)\s+(?:<code>)?["\']?([A-Z]\w+)["\']?/', $description, $matches)) {
             return $matches[1];
         }
 
@@ -385,7 +386,7 @@ final readonly class IssueDeduplicator
 
         // Last resort: a table named in the description. Prose such as "benefit from
         // Doctrine" matches too, which is why the SQL is read first.
-        if (1 === preg_match('/\b(?:table|FROM|JOIN|on)\s+["\']?(\w+)["\']?/i', $description, $matches)
+        if (1 === preg_match('/\b(?:table|FROM|JOIN|on)\s+(?:<code>)?["\']?(\w+)["\']?/i', $description, $matches)
             && !in_array(strtolower($matches[1]), ['table', 'from', 'join', 'on', 'static'], true)) {
             return $matches[1];
         }

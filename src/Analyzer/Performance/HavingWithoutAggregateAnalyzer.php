@@ -156,8 +156,8 @@ class HavingWithoutAggregateAnalyzer implements AnalyzerInterface
             type: IssueType::HAVING_WITHOUT_AGGREGATE->value,
             title: sprintf('HAVING Without Aggregate: %s', $conditions[0]),
             description: sprintf(
-                Translator::format('HAVING %s tests no aggregate. HAVING runs after grouping, so every row is read and grouped before the condition drops groups; in WHERE it drops the rows first, with an index.'),
-                implode(' AND ', $conditions),
+                Translator::format('HAVING <code>%s</code> tests no aggregate. HAVING runs after grouping, so every row is read and grouped before the condition drops groups; in WHERE it drops the rows first, with an index.'),
+                htmlspecialchars(implode(' AND ', $conditions), ENT_NOQUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->suggestionFactory->createFromTemplate(

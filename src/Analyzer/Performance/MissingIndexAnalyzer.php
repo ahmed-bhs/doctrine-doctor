@@ -269,11 +269,11 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
             type: IssueType::INEFFICIENT_INDEX_USE->value,
             title: sprintf('Index %s on %s keeps %s%% of the rows it reads', $indexName, $tableInfo['realName'], $filtered),
             description: sprintf(
-                'The index %s finds about %d rows in %s, then the WHERE discards all but %s%% of them. '
+                'The index <code>%s</code> finds about %d rows in <code>%s</code>, then the WHERE discards all but %s%% of them. '
                 . 'An index that also covers the filtered columns would read only the matching rows.',
-                $indexName,
+                htmlspecialchars((string) $indexName, ENT_NOQUOTES),
                 $rows,
-                $tableInfo['realName'],
+                htmlspecialchars((string) $tableInfo['realName'], ENT_NOQUOTES),
                 $filtered,
             ),
             severity: Severity::warning(),

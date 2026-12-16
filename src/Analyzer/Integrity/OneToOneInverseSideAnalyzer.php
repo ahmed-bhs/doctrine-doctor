@@ -98,12 +98,12 @@ class OneToOneInverseSideAnalyzer implements MetadataAnalyzerInterface
             $shortTarget = $this->shortClassName($targetEntity);
 
             $description = DescriptionHighlighter::highlight(
-                "{class}::\${field} is the inverse side of a bidirectional OneToOne with {target}. "
+                "{class}::{field} is the inverse side of a bidirectional OneToOne with {target}. "
                 . 'The foreign key is on the {target} table, so Doctrine runs one extra SELECT per loaded {class} '
-                . 'even when ${field} is never read, an N+1 on every list.',
+                . 'even when {field} is never read, an N+1 on every list.',
                 [
                     'class' => $shortName,
-                    'field' => $fieldName,
+                    'field' => '$' . $fieldName,
                     'target' => $shortTarget,
                 ],
             );

@@ -55,11 +55,11 @@ class MappedSuperclassOneToManyAnalyzer implements StaticAnalyzerInterface
                     }
 
                     $description = DescriptionHighlighter::highlight(
-                        'Mapped Superclass {entity} declares a OneToMany association on ${field}. '
+                        'Mapped Superclass {entity} declares a OneToMany association on {field}. '
                         . 'The inverse side cannot point to a class that is not an entity, so Doctrine throws a MappingException at runtime.',
                         [
                             'entity' => $this->shortClassName($metadata->getName()),
-                            'field' => $mapping->fieldName,
+                            'field' => '$' . $mapping->fieldName,
                         ],
                     );
 

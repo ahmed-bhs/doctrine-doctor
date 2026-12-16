@@ -42,9 +42,9 @@ final readonly class MySQLPerformanceConfigAnalyzer implements PerformanceConfig
             yield new DatabaseConfigIssue([
                 'title'       => 'Query Cache enabled (deprecated)',
                 'description' => sprintf(
-                    'Query cache is enabled (query_cache_type = %s), a feature deprecated in MySQL 5.7.20 and removed in 8.0. ' .
+                    'Query cache is enabled (<code>query_cache_type = %s</code>), a feature deprecated in MySQL 5.7.20 and removed in 8.0. ' .
                     'Every write to a table flushes its cached results under a global lock, which serializes concurrent queries.',
-                    $queryCacheType,
+                    htmlspecialchars($queryCacheType, ENT_NOQUOTES),
                 ),
                 'severity' => Severity::critical(),
                 'suggestion' => $this->suggestionFactory->createFromTemplate(

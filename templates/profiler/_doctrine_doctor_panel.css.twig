@@ -3421,8 +3421,8 @@
         }
 
         .theme-dark .dd-panel-typography .issue-body {
-            background: #2b2722;
-            border-top: 1px solid #3b352e;
+            background: #232326;
+            border-top: 1px solid #36363b;
         }
 
         .theme-dark .dd-panel-typography .issue-description,
@@ -4226,7 +4226,7 @@
             padding: 0 !important;
             font-family: inherit !important;
             font-size: inherit !important;
-            font-weight: 600 !important;
+            font-weight: 500 !important;
             color: inherit !important;
             font-variant-numeric: tabular-nums;
         }
@@ -5414,11 +5414,11 @@
             top: -39px;
             width: 40px;
             height: 40px;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3c9-.5 17 .5 21.5 6S27 22 27 37'/%3E%3Cpath d='M22 31.5l5 6 4.5-6.5'/%3E%3C/svg%3E") no-repeat center / contain;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28' fill='none' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 3c8.5-.4 14 .2 18 1.8c2 .8 4.4.2 4.4-1.3c0-1.3-2-1.7-2.8-.5c-.9 1.4.4 3.3 1.6 5c1.4 2 2.2 5.4 2.2 11.6v6'/%3E%3Cpath d='M19.6 21.6l3.8 4.2 3.4-4.4'/%3E%3C/svg%3E") no-repeat center / contain;
         }
 
         #collector-content .issue-card .dd-collapsible.dd-arrow-target:not(.suggestion-container)::before {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3c9-.5 17 .5 21.5 6S27 22 27 37'/%3E%3Cpath d='M22 31.5l5 6 4.5-6.5'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 3c8.5-.4 14 .2 18 1.8c2 .8 4.4.2 4.4-1.3c0-1.3-2-1.7-2.8-.5c-.9 1.4.4 3.3 1.6 5c1.4 2 2.2 5.4 2.2 11.6v6'/%3E%3Cpath d='M19.6 21.6l3.8 4.2 3.4-4.4'/%3E%3C/svg%3E");
         }
 
         #collector-content .code-comparison .comparison-side > .code-label,
@@ -5653,4 +5653,334 @@
             opacity: 0.75;
             -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 17 13.5 8.5 8.5 13.5 2 7'/%3E%3Cpolyline points='16 17 22 17 22 11'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 17 13.5 8.5 8.5 13.5 2 7'/%3E%3Cpolyline points='16 17 22 17 22 11'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        #collector-content .issue-header-content > .issue-badge {
+            font-weight: 500 !important;
+        }
+
+        #collector-content .issue-title {
+            font-weight: 400 !important;
+            color: #111827 !important;
+        }
+
+        .theme-dark #collector-content .issue-title { color: #f9fafb !important; }
+
+        /* Weights: 400 for text and titles, 500 for labels and counts; no semibold. */
+        #collector-content .dd-suggestion-actionability,
+        #collector-content .code-comparison .code-label,
+        #collector-content .dd-tab-count,
+        #collector-content .dd-btn-badge,
+        #collector-content code.dd-num,
+        #collector-content .issue-description strong,
+        #collector-content .issue-description b {
+            font-weight: 500 !important;
+        }
+
+        #collector-content .issue-header-content .dd-duplicate-badge,
+        #collector-content .issue-header-content .dd-duplicate-badge:hover,
+        #collector-content .issue-header-content .dd-duplicate-badge[aria-expanded="true"] {
+            background: none !important;
+            box-shadow: none !important;
+            border: 0 !important;
+            color: #6b7280 !important;
+            padding: 0 12px !important;
+        }
+
+        #collector-content .issue-header-content .dd-duplicate-badge:hover {
+            color: #111827 !important;
+        }
+
+        #collector-content .issue-header-content .dd-duplicate-badge .dd-btn-text {
+            font-weight: 400 !important;
+            color: inherit !important;
+        }
+
+        .theme-dark #collector-content .issue-header-content .dd-duplicate-badge { color: #9ca3af !important; }
+        .theme-dark #collector-content .issue-header-content .dd-duplicate-badge:hover { color: #f3f4f6 !important; }
+
+        /* Before/After: the colour stays on the label only, no side rail. */
+        #collector-content .code-comparison .comparison-side,
+        #collector-content .code-comparison .comparison-side > pre,
+        .theme-dark #collector-content .code-comparison .comparison-side,
+        .theme-dark #collector-content .code-comparison .comparison-bad,
+        .theme-dark #collector-content .code-comparison .comparison-good,
+        .theme-dark #collector-content .code-comparison .comparison-side > pre {
+            box-shadow: none !important;
+            border-left: 0 !important;
+        }
+
+        #collector-content .metrics .metric {
+            min-width: 0;
+        }
+
+        #collector-content .metrics .metric .value {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap !important;
+        }
+
+        /* Before/After: one full-width surface, a toggle above it, a tint per side. */
+        #collector-content .dd-cmp-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 6px;
+            min-width: 0;
+        }
+
+        #collector-content .dd-cmp-toggle {
+            display: inline-flex;
+            flex: none;
+            padding: 2px;
+            gap: 2px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #f9fafb;
+        }
+
+        #collector-content .dd-cmp-btn {
+            all: unset;
+            cursor: pointer;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #6b7280;
+        }
+
+        #collector-content .dd-cmp-btn:hover { color: #111827; }
+        #collector-content .dd-cmp-btn:focus-visible { outline: 2px solid #94a3b8; outline-offset: 1px; }
+        #collector-content .dd-cmp-btn[aria-selected="true"] { background: #fff; box-shadow: 0 0 0 1px #e5e7eb; }
+        #collector-content .dd-cmp-bad[aria-selected="true"] { color: #b42318; }
+        #collector-content .dd-cmp-good[aria-selected="true"] { color: #15803d; }
+
+        #collector-content .dd-cmp-note {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12.5px;
+            color: #6b7280;
+        }
+
+        #collector-content .code-comparison[data-view] {
+            display: block !important;
+            gap: 0 !important;
+        }
+
+        #collector-content .code-comparison[data-view="good"] > .comparison-bad,
+        #collector-content .code-comparison[data-view="bad"] > .comparison-good,
+        #collector-content .code-comparison[data-view] > .comparison-side > .code-label,
+        #collector-content .code-comparison[data-view] > .comparison-side > .code-label + .comparison-note {
+            display: none !important;
+        }
+
+        #collector-content .code-comparison[data-view] > .comparison-side {
+            background: none !important;
+            box-shadow: none !important;
+            border: 0 !important;
+        }
+
+        #collector-content .code-comparison[data-view] > .comparison-bad > pre,
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison[data-view] > .comparison-bad > pre {
+            background: #fdf4f3 !important;
+            box-shadow: none !important;
+            border-radius: 4px !important;
+        }
+
+        #collector-content .code-comparison[data-view] > .comparison-good > pre,
+        #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison[data-view] > .comparison-good > pre {
+            background: #f1f8f3 !important;
+            box-shadow: none !important;
+            border-radius: 4px !important;
+        }
+
+        .theme-dark #collector-content .dd-cmp-toggle { background: rgba(255, 255, 255, 0.03); border-color: #3a3f45; }
+        .theme-dark #collector-content .dd-cmp-btn { color: #9ca3af; }
+        .theme-dark #collector-content .dd-cmp-btn:hover { color: #f3f4f6; }
+        .theme-dark #collector-content .dd-cmp-btn[aria-selected="true"] { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+        .theme-dark #collector-content .dd-cmp-bad[aria-selected="true"] { color: #f87171; }
+        .theme-dark #collector-content .dd-cmp-good[aria-selected="true"] { color: #4ade80; }
+        .theme-dark #collector-content .dd-cmp-note { color: #9ca3af; }
+        .theme-dark #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison[data-view] > .comparison-bad > pre,
+        .theme-dark #collector-content .code-comparison[data-view] > .comparison-bad > pre { background: rgba(248, 113, 113, 0.07) !important; }
+        .theme-dark #collector-content .dd-panel-typography .suggestion-container .suggestion-content .code-comparison[data-view] > .comparison-good > pre,
+        .theme-dark #collector-content .code-comparison[data-view] > .comparison-good > pre { background: rgba(74, 222, 128, 0.06) !important; }
+
+        /* Fix header: shorter, the actionability tag is a small rounded chip inside it. */
+        #collector-content .suggestion-container .suggestion-header {
+            align-items: center !important;
+            min-height: 0 !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            align-self: center !important;
+            margin: 0 0 0 5px !important;
+            padding: 1px 7px !important;
+            line-height: 16px !important;
+            border: 0 !important;
+            border-radius: 4px !important;
+            background: #ecfdf5 !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            padding: 2px 8px !important;
+            line-height: 18px !important;
+        }
+
+        .theme-dark #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            background: rgba(74, 222, 128, 0.1) !important;
+        }
+
+        /* Code colours from the Symfony docs, which use the GitHub light and dark themes. */
+        #collector-content code[class*="language-"],
+        #collector-content pre[class*="language-"] { color: #24292e !important; }
+        #collector-content .token { font-weight: 400 !important; font-style: normal !important; }
+        #collector-content .token.comment,
+        #collector-content .token.prolog,
+        #collector-content .token.doctype,
+        #collector-content .token.cdata { color: #6a737d !important; }
+        #collector-content .token.punctuation,
+        #collector-content .token.operator,
+        #collector-content .token.entity,
+        #collector-content .token.url { color: #24292e !important; }
+        #collector-content .token.keyword,
+        #collector-content .token.atrule,
+        #collector-content .token.important { color: #d73a49 !important; }
+        #collector-content .token.function { color: #6f42c1 !important; }
+        #collector-content .token.class-name { color: #e36209 !important; }
+        #collector-content .token.variable,
+        #collector-content .token.property,
+        #collector-content .token.boolean,
+        #collector-content .token.number,
+        #collector-content .token.constant,
+        #collector-content .token.symbol { color: #005cc5 !important; }
+        #collector-content .token.string,
+        #collector-content .token.char,
+        #collector-content .token.regex,
+        #collector-content .token.attr-value { color: #032f62 !important; }
+        #collector-content .token.attribute,
+        #collector-content .token.attr-name,
+        #collector-content .token.tag,
+        #collector-content .token.selector,
+        #collector-content .token.builtin { color: #22863a !important; }
+        #collector-content pre.line-numbers .line-numbers-rows > span::before { color: #bdbdbd !important; }
+
+        .theme-dark #collector-content code[class*="language-"],
+        .theme-dark #collector-content pre[class*="language-"],
+        .theme-dark #collector-content .token.punctuation,
+        .theme-dark #collector-content .token.operator,
+        .theme-dark #collector-content .token.entity,
+        .theme-dark #collector-content .token.url { color: #e6edf3 !important; }
+        .theme-dark #collector-content .token.comment,
+        .theme-dark #collector-content .token.prolog,
+        .theme-dark #collector-content .token.doctype,
+        .theme-dark #collector-content .token.cdata { color: #8b949e !important; }
+        .theme-dark #collector-content .token.keyword,
+        .theme-dark #collector-content .token.atrule,
+        .theme-dark #collector-content .token.important { color: #ff7b72 !important; }
+        .theme-dark #collector-content .token.function { color: #d2a8ff !important; }
+        .theme-dark #collector-content .token.class-name { color: #ffa657 !important; }
+        .theme-dark #collector-content .token.variable,
+        .theme-dark #collector-content .token.property,
+        .theme-dark #collector-content .token.boolean,
+        .theme-dark #collector-content .token.number,
+        .theme-dark #collector-content .token.constant,
+        .theme-dark #collector-content .token.symbol { color: #79c0ff !important; }
+        .theme-dark #collector-content .token.string,
+        .theme-dark #collector-content .token.char,
+        .theme-dark #collector-content .token.regex,
+        .theme-dark #collector-content .token.attr-value { color: #a5d6ff !important; }
+        .theme-dark #collector-content .token.attribute,
+        .theme-dark #collector-content .token.attr-name,
+        .theme-dark #collector-content .token.tag,
+        .theme-dark #collector-content .token.selector,
+        .theme-dark #collector-content .token.builtin { color: #7ee787 !important; }
+        .theme-dark #collector-content pre.line-numbers .line-numbers-rows > span::before { color: #6e7681 !important; }
+
+        /* Inline code in the text: a soft rounded chip, no border. */
+        #collector-content .issue-description code:not(.dd-num),
+        #collector-content .suggestion-content code:not([class*="language-"]) {
+            padding: 1px 5px !important;
+            border: 0 !important;
+            border-radius: 4px !important;
+            background: rgba(175, 184, 193, 0.22) !important;
+            box-shadow: none !important;
+            color: #1f2328 !important;
+            font-size: 0.88em !important;
+        }
+
+        .theme-dark #collector-content .issue-description code:not(.dd-num),
+        .theme-dark #collector-content .suggestion-content code:not([class*="language-"]) {
+            background: rgba(110, 118, 129, 0.35) !important;
+            color: #e6edf3 !important;
+        }
+
+        /* Before/After toggle: compact. */
+        #collector-content .dd-cmp-toggle { padding: 1px !important; gap: 1px !important; border-radius: 5px !important; }
+        #collector-content .dd-cmp-btn { padding: 0 8px !important; font-size: 11.5px !important; line-height: 19px !important; }
+
+        /* Fix header: rounder dashed frame, the tag fills its left end. */
+        #collector-content .issue-card .suggestion-container > .suggestion-header,
+        #collector-content .suggestion-container .suggestion-header {
+            border-radius: 7px !important;
+            overflow: hidden !important;
+            align-items: stretch !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header .dd-suggestion-actionability {
+            align-self: stretch !important;
+            display: flex !important;
+            align-items: center !important;
+            margin: 0 !important;
+            padding: 0 9px !important;
+            border-radius: 6px 0 0 6px !important;
+        }
+
+        #collector-content .suggestion-container .suggestion-header h4 {
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        /* Shorter arrow towards the fix. */
+        #collector-content .issue-card .suggestion-container.dd-arrow-target { margin-top: 14px !important; }
+        #collector-content .issue-card .suggestion-container.dd-arrow-target::before {
+            top: -29px !important;
+            width: 30px !important;
+            height: 28px !important;
+            background-size: 100% 100% !important;
+        }
+
+        /* Setup hint above the tabs (missing call traces). */
+        #collector-content .dd-setup-hint {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 0 0 14px !important;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #f9fafb;
+            color: #4b5563;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+        #collector-content .dd-setup-hint svg { flex: none; margin-top: 2px; color: #6b7280; }
+        #collector-content .dd-setup-hint code { padding: 1px 5px; border-radius: 4px; background: rgba(175, 184, 193, 0.22); font-size: 0.92em; }
+        .theme-dark #collector-content .dd-setup-hint { border-color: #36363b; background: rgba(255, 255, 255, 0.03); color: #c9d1d9; }
+        .theme-dark #collector-content .dd-setup-hint code { background: rgba(110, 118, 129, 0.35); }
+
+        /* The type badge sits in the card's corner: only that corner is rounded. */
+        #collector-content .issue-card .issue-badge {
+            border-radius: 3px 0 0 0 !important;
+        }
+
+        /* The rail starts under the header's rounded corner, not beside it. */
+        #collector-content .issue-card .suggestion-container,
+        .theme-dark #collector-content .issue-card .suggestion-container {
+            background-position: 0 var(--dd-rail-top, 28px) !important;
+            background-size: 1px calc(100% - var(--dd-rail-top, 28px)) !important;
         }

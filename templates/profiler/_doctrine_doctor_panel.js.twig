@@ -73,6 +73,8 @@
                 panel.classList.add('dd-arrow-target');
                 var x = open.getBoundingClientRect().right - panel.getBoundingClientRect().left;
                 panel.style.setProperty('--dd-arrow-x', Math.round(x + 2) + 'px');
+                var header = panel.querySelector(':scope > .suggestion-header');
+                if (header && header.offsetHeight) panel.style.setProperty('--dd-rail-top', header.offsetHeight + 'px');
             }
 
                 function setExpanded(targetElement, expanded) {
@@ -395,24 +397,48 @@
                 });
             }
 
-            function stackWideComparisons(root) {
-                if (typeof ResizeObserver === 'undefined') return;
-                root.querySelectorAll('.code-comparison:not([data-dd-fit])').forEach(function(comparison) {
-                    comparison.setAttribute('data-dd-fit', '1');
-                    var longest = 0;
-                    comparison.querySelectorAll('pre code').forEach(function(code) {
-                        (code.textContent || '').split('\n').forEach(function(line) {
-                            longest = Math.max(longest, line.replace(/\t/g, '    ').length);
+            // One code surface for Before/After: two buttons pick the side, its caption sits next to them.
+            function addComparisonToggles(root) {
+                root.querySelectorAll('.code-comparison:not([data-view])').forEach(function(comparison) {
+                    var sides = {
+                        bad: comparison.querySelector(':scope > .comparison-bad'),
+                        good: comparison.querySelector(':scope > .comparison-good')
+                    };
+                    if (!sides.bad || !sides.good) return;
+                    var caption = function(side) {
+                        var note = side.querySelector(':scope > .code-label + .comparison-note');
+                        return note ? note.textContent.replace(/ /g, '').trim() : '';
+                    };
+                    var bar = document.createElement('div');
+                    bar.className = 'dd-cmp-bar';
+                    var group = document.createElement('div');
+                    group.className = 'dd-cmp-toggle';
+                    group.setAttribute('role', 'tablist');
+                    var note = document.createElement('span');
+                    note.className = 'dd-cmp-note';
+                    var buttons = {};
+                    var show = function(kind) {
+                        comparison.setAttribute('data-view', kind);
+                        Object.keys(buttons).forEach(function(k) {
+                            buttons[k].setAttribute('aria-selected', k === kind ? 'true' : 'false');
                         });
+                        note.textContent = caption(sides[kind]);
+                    };
+                    ['bad', 'good'].forEach(function(kind) {
+                        var label = sides[kind].querySelector(':scope > .code-label');
+                        var button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'dd-cmp-btn dd-cmp-' + kind;
+                        button.setAttribute('role', 'tab');
+                        button.textContent = label ? label.textContent.replace(/\s*:\s*$/, '') : kind;
+                        button.addEventListener('click', function() { show(kind); });
+                        buttons[kind] = button;
+                        group.appendChild(button);
                     });
-                    var code = comparison.querySelector('pre code');
-                    new ResizeObserver(function() {
-                        var width = comparison.clientWidth;
-                        if (!width || !code) return;
-                        var size = parseFloat(window.getComputedStyle(code).fontSize) || 12.5;
-                        var column = (width - 33) / 2 - 3.6 * size - 14;
-                        comparison.classList.toggle('dd-stacked', column < 240);
-                    }).observe(comparison);
+                    bar.appendChild(group);
+                    bar.appendChild(note);
+                    comparison.parentNode.insertBefore(bar, comparison);
+                    show('good');
                 });
             }
 
@@ -443,7 +469,7 @@
                 }
 
                 ensureLineNumberText(root);
-                stackWideComparisons(root);
+                addComparisonToggles(root);
 
                 root.querySelectorAll('.query-item').forEach(function(item) {
                     if (item.querySelector('.dd-copy-btn')) return;

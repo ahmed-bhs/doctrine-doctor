@@ -31,7 +31,7 @@ ob_start();
 <?php echo suggestionHeader('Load each collection in its own query'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning">
-    <?php echo t('The query fetch-joins %d collections (%s), so their rows multiply:', (int) $joinCount, implode(', ', array_map($e, $tables))); ?>
+    <?php echo t('The query fetch-joins %d collections (%s), so their rows multiply:', (int) $joinCount, implode(', ', array_map(static fn (mixed $table): string => '<code>' . $e((string) $table) . '</code>', $tables))); ?>
     <?php echo t('1 user with 3 accounts and 2 sessions returns 6 rows. One query per collection returns 3 + 2 rows instead.'); ?>
     <?php echo t('An INNER JOIN multiplies the rows the same way as a LEFT JOIN once the collection is selected.'); ?>
 </div>

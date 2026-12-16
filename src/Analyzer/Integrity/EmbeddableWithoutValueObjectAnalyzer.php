@@ -18,6 +18,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -171,10 +172,13 @@ class EmbeddableWithoutValueObjectAnalyzer implements MetadataAnalyzerInterface
         $shortClassName   = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Embeddable %s lacks Value Object methods: %s. ' .
+            'Embeddable <code>%s</code> lacks Value Object methods: %s. ' .
             'Without them, two equal values cannot be compared and invalid values can be constructed.',
-            $shortClassName,
-            implode(', ', $missingMethods),
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            implode(', ', array_map(
+                static fn (string $method): string => str_ends_with($method, '()') ? DescriptionHighlighter::code($method) : $method,
+                $missingMethods,
+            )),
         );
 
         return $this->issueFactory->createFromArray([

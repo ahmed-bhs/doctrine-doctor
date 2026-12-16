@@ -188,9 +188,9 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
             title: 'Incorrect NULL Comparison',
             // Translated here: a quoted SQL value such as "= ? (bound to NULL)" would split the sentence later.
             description: sprintf(
-                Translator::format("The query uses '%s', which SQL never evaluates to true (only '%s' tests for NULL). The condition matches no rows, whatever the data."),
-                $fullMatch,
-                $correctSyntax,
+                Translator::format('The query uses <code>%s</code>, which SQL never evaluates to true (only <code>%s</code> tests for NULL). The condition matches no rows, whatever the data.'),
+                htmlspecialchars($fullMatch, ENT_NOQUOTES),
+                htmlspecialchars($correctSyntax, ENT_NOQUOTES),
             ),
             severity: Severity::critical(),
             suggestion: $this->createNullComparisonSuggestion($field, $operator, $fullMatch, $correctSyntax),

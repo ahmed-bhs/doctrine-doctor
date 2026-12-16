@@ -242,19 +242,19 @@ class RedundantIndexAnalyzer implements MetadataAnalyzerInterface
     private function createIssue(ClassMetadata $metadata, string $table, Index $redundant, Index $covering): PerformanceIssue
     {
         $short           = $this->shortClassName($metadata->getName());
-        $redundantLabel  = sprintf('%s (%s)', $this->indexName($redundant), implode(', ', $this->columns($redundant)));
+        $redundantLabel  = sprintf('<code>%s</code> (<code>%s</code>)', htmlspecialchars($this->indexName($redundant), ENT_NOQUOTES), htmlspecialchars(implode(', ', $this->columns($redundant)), ENT_NOQUOTES));
         $coveringLabel   = $covering->isPrimary()
-            ? sprintf(Translator::format('the primary key (%s)'), implode(', ', $this->columns($covering)))
-            : sprintf('%s (%s)', $this->indexName($covering), implode(', ', $this->columns($covering)));
+            ? sprintf(Translator::format('the primary key (<code>%s</code>)'), htmlspecialchars(implode(', ', $this->columns($covering)), ENT_NOQUOTES))
+            : sprintf('<code>%s</code> (<code>%s</code>)', htmlspecialchars($this->indexName($covering), ENT_NOQUOTES), htmlspecialchars(implode(', ', $this->columns($covering)), ENT_NOQUOTES));
 
         return new PerformanceIssue(new IssueData(
             type: IssueType::REDUNDANT_INDEX->value,
             title: sprintf('Redundant Index: %s.%s', $table, $this->indexName($redundant)),
             description: sprintf(
-                Translator::format('%s declares the index %s on %s, but %s already starts with the same columns. Every lookup can use it, while both are written on each INSERT, UPDATE and DELETE.'),
-                $short,
+                Translator::format('<code>%s</code> declares the index %s on <code>%s</code>, but %s already starts with the same columns. Every lookup can use it, while both are written on each INSERT, UPDATE and DELETE.'),
+                htmlspecialchars($short, ENT_NOQUOTES),
                 $redundantLabel,
-                $table,
+                htmlspecialchars($table, ENT_NOQUOTES),
                 $coveringLabel,
             ),
             severity: Severity::info(),

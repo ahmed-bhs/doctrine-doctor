@@ -16,6 +16,7 @@ use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\ConfigurationIssue;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -259,7 +260,7 @@ class DoctrineCacheAnalyzer implements MetadataAnalyzerInterface
         $configurationIssue->setSeverity($severity);
         $configurationIssue->setTitle($title);
         $configurationIssue->setMessage(
-            $message . ' Configuration file: ' . basename($configFile) . '.',
+            $message . ' Configuration file: ' . DescriptionHighlighter::code(basename($configFile)) . '.',
         );
 
         $cacheLabel = match ($cacheType) {

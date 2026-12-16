@@ -26,7 +26,7 @@ ob_start();
 <?php echo suggestionHeader('Add a surrogate primary key'); ?>
 <div class="suggestion-content">
 <p><?php echo [] !== $referencedBy
-    ? t('<code>%s</code> has a %s-column primary key (<code>%s</code>), and %s must repeat all of it in their foreign keys. Composite keys also rule out <code>#[ORM\\GeneratedValue]</code> and need an array in <code>find()</code>.', $e($shortName), $columnCount, $e(implode(', ', $identifierFields)), $e(implode(', ', array_map(strval(...), $referencedBy))))
+    ? t('<code>%s</code> has a %s-column primary key (<code>%s</code>), and <code>%s</code> must repeat all of it in their foreign keys. Composite keys also rule out <code>#[ORM\\GeneratedValue]</code> and need an array in <code>find()</code>.', $e($shortName), $columnCount, $e(implode(', ', $identifierFields)), $e(implode(', ', array_map(strval(...), $referencedBy))))
     : t('<code>%s</code> has a %s-column primary key (<code>%s</code>). Composite keys also rule out <code>#[ORM\\GeneratedValue]</code> and need an array in <code>find()</code>.', $e($shortName), $columnCount, $e(implode(', ', $identifierFields))); ?></p>
 
 <div class="query-item"><pre><code class="language-php">#[ORM\Entity]

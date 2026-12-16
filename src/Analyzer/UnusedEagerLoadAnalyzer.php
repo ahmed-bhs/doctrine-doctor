@@ -228,8 +228,10 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
             )
             : DescriptionHighlighter::highlight(
                 'The query loads {count} {type} at once. Each extra JOIN widens the result set and the objects Doctrine has to hydrate.',
-                ['count' => $joinCount, 'type' => Translator::trans($joinType)],
+                ['count' => $joinCount],
             );
+        // The join kind is a plain word, not code.
+        $description = str_replace('{type}', htmlspecialchars(Translator::trans($joinType), ENT_NOQUOTES), $description);
 
         return new IssueData(
             type: self::ISSUE_TYPE,

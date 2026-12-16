@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\CollationAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -92,10 +93,10 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
         return new DatabaseConfigIssue([
             'title'       => sprintf('Database using "%s" collation (byte-order, not locale-aware)', $collation),
             'description' => sprintf(
-                'Database "%s" uses "%s" collation, which sorts by byte value instead of linguistic rules. ' .
+                'Database <code>%s</code> uses <code>%s</code> collation, which sorts by byte value instead of linguistic rules. ' .
                 'Non-ASCII characters sort in the wrong place (for example "ä" after "z").',
-                $databaseName,
-                $collation,
+                htmlspecialchars($databaseName, ENT_NOQUOTES),
+                htmlspecialchars($collation, ENT_NOQUOTES),
             ),
             'severity'   => 'warning',
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -134,10 +135,10 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
         return new DatabaseConfigIssue([
             'title'       => 'Database collation and ctype mismatch',
             'description' => sprintf(
-                'Database has collation "%s" but ctype "%s". ' .
+                'Database has collation <code>%s</code> but ctype <code>%s</code>. ' .
                 'Sorting follows one locale and case conversion another, so ORDER BY and LOWER() disagree.',
-                $collation,
-                $ctype,
+                htmlspecialchars($collation, ENT_NOQUOTES),
+                htmlspecialchars($ctype, ENT_NOQUOTES),
             ),
             'severity'   => 'info',
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -205,22 +206,19 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
     private function createForeignKeyCollationIssue(array $mismatches): DatabaseConfigIssue
     {
         $mismatchList = array_slice($mismatches, 0, 3);
-        $descriptions = array_map(
+        $chipList = implode('; ', array_map(
             fn (array $mismatch): string => sprintf(
-                '%s.%s (%s) -> %s.%s (%s)',
-                $mismatch['child_table'],
-                $mismatch['child_column'],
-                $mismatch['child_collation'] ?? 'default',
-                $mismatch['parent_table'],
-                $mismatch['parent_column'],
-                $mismatch['parent_collation'] ?? 'default',
+                '%s (%s) -> %s (%s)',
+                DescriptionHighlighter::code($mismatch['child_table'] . '.' . $mismatch['child_column']),
+                DescriptionHighlighter::code((string) ($mismatch['child_collation'] ?? 'default')),
+                DescriptionHighlighter::code($mismatch['parent_table'] . '.' . $mismatch['parent_column']),
+                DescriptionHighlighter::code((string) ($mismatch['parent_collation'] ?? 'default')),
             ),
             $mismatchList,
-        );
-        $descriptionStr = implode("\n- ", $descriptions);
+        ));
 
         if (count($mismatches) > 3) {
-            $descriptionStr .= sprintf("\n- ... and %d more", count($mismatches) - 3);
+            $chipList .= sprintf('; ... and %d more', count($mismatches) - 3);
         }
 
         return new DatabaseConfigIssue([
@@ -229,7 +227,7 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
                 '%d foreign keys join columns with different collations: %s. ' .
                 'Comparisons on these keys need a conversion, which prevents index use and can fail.',
                 count($mismatches),
-                str_replace("\n- ", '; ', $descriptionStr),
+                $chipList,
             ),
             'severity'   => 'warning',
             'suggestion' => $this->suggestionFactory->createFromTemplate(

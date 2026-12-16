@@ -138,9 +138,9 @@ class UnusedInverseSideAnalyzer implements MetadataAnalyzerInterface
             type: IssueType::UNUSED_INVERSE_SIDE->value,
             title: sprintf('Unused Inverse Side: %s::$%s', $shortName, $field),
             description: DescriptionHighlighter::highlight(
-                '{class}::${field} is the inverse side of {target}::${mappedBy}, and nothing outside the entity reads it. '
+                '{class}::{field} is the inverse side of {target}::{mappedBy}, and nothing outside the entity reads it. '
                 . 'Doctrine only writes the owning side, so this collection only adds code that must keep both sides in sync.',
-                ['class' => $shortName, 'field' => $field, 'target' => $shortTarget, 'mappedBy' => $mappedBy],
+                ['class' => $shortName, 'field' => '$' . $field, 'target' => $shortTarget, 'mappedBy' => '$' . $mappedBy],
             ),
             severity: Severity::info(),
             suggestion: $this->suggestionFactory->createFromTemplate(

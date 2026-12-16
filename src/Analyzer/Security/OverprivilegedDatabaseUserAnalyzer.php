@@ -76,9 +76,9 @@ class OverprivilegedDatabaseUserAnalyzer implements MetadataAnalyzerInterface
         return new SecurityIssue([
             'title' => sprintf('Overprivileged Database User: %s', $user),
             'description' => sprintf(
-                'The database connection uses the privileged user "%s". '
+                'The database connection uses the privileged user <code>%s</code>. '
                 . 'A compromised application could drop tables, create users or read other databases.',
-                $user,
+                htmlspecialchars($user, ENT_NOQUOTES),
             ),
             'severity' => 'warning',
             'suggestion' => $this->createLeastPrivilegeSuggestion($user),
@@ -103,9 +103,9 @@ class OverprivilegedDatabaseUserAnalyzer implements MetadataAnalyzerInterface
         return new SecurityIssue([
             'title' => sprintf('Empty Database Password for User: %s', $user),
             'description' => sprintf(
-                'The database user "%s" has an empty password. '
+                'The database user <code>%s</code> has an empty password. '
                 . 'Anyone with network access to the database server can connect as this user.',
-                $user,
+                htmlspecialchars($user, ENT_NOQUOTES),
             ),
             'severity' => 'critical',
             'suggestion' => $this->createLeastPrivilegeSuggestion($user),

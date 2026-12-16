@@ -156,10 +156,10 @@ class FunctionOnPredicateColumnAnalyzer implements \AhmedBhs\DoctrineDoctor\Anal
         $severity = $executionTime > 100 ? Severity::critical() : Severity::warning();
 
         $description = sprintf(
-            'The WHERE clause wraps column %s in %s() (%.2fms). ' .
+            'The WHERE clause wraps column <code>%s</code> in <code>%s()</code> (%.2fms). ' .
             'The database cannot use a plain index on that column and evaluates the function on every row.',
-            $column,
-            $function,
+            htmlspecialchars($column, ENT_NOQUOTES),
+            htmlspecialchars($function, ENT_NOQUOTES),
             $executionTime,
         );
 

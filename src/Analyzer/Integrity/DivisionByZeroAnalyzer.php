@@ -203,11 +203,11 @@ class DivisionByZeroAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
             type: 'division_by_zero',
             title: 'Possible Division by Zero',
             description: sprintf(
-                "The query divides '%s' with no NULLIF or CASE guard on '%s'. " .
-                "When '%s' is zero, the database raises an error or returns NULL, depending on the platform and SQL mode.",
-                $fullMatch,
-                $divisor,
-                $divisor,
+                'The query divides <code>%s</code> with no NULLIF or CASE guard on <code>%s</code>. ' .
+                'When <code>%s</code> is zero, the database raises an error or returns NULL, depending on the platform and SQL mode.',
+                htmlspecialchars($fullMatch, ENT_QUOTES),
+                htmlspecialchars($divisor, ENT_QUOTES),
+                htmlspecialchars($divisor, ENT_QUOTES),
             ),
             severity: Severity::critical(),
             suggestion: $this->createDivisionByZeroSuggestion($dividend, $divisor, $fullMatch),

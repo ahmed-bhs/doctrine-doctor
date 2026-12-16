@@ -459,9 +459,9 @@ class QueryCachingOpportunityAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyz
             type: 'static_table_caching_opportunity',
             title: sprintf("Query on Static Table '%s'", $tableName),
             description: sprintf(
-                "The query reads table '%s', which usually holds static reference data. " .
+                "The query reads table <code>%s</code>, which usually holds static reference data. " .
                 "It hits the database on every request although its content seldom changes.",
-                $tableName,
+                htmlspecialchars($tableName, ENT_NOQUOTES),
             ),
             severity: Severity::info(),
             suggestion: $this->createStaticTableSuggestion($sql, $tableName),

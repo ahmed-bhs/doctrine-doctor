@@ -223,11 +223,11 @@ class DuplicatePrivateFieldInHierarchyAnalyzer implements MetadataAnalyzerInterf
         $shortParent = $this->shortClassName($parentClass);
 
         $description = sprintf(
-            'Entity "%s" and its parent "%s" both declare a private field named "$%s". '
+            'Entity <code>%s</code> and its parent <code>%s</code> both declare a private field named <code>$%s</code>. '
             . 'Doctrine metadata identifies fields by name only, which leads to a MappingException or wrong results with Criteria filtering.',
-            $shortChild,
-            $shortParent,
-            $fieldName,
+            htmlspecialchars($shortChild, ENT_QUOTES),
+            htmlspecialchars($shortParent, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
         );
 
         $suggestion = $this->suggestionFactory->createFromTemplate(

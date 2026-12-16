@@ -219,11 +219,11 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
         // Adjust severity and message for vendor entities
         $severity = $typeInfo['severity'];
         $description = sprintf(
-            'Field "%s::$%s" uses deprecated type "%s" instead of "%s". %s.',
-            $shortClassName,
-            $fieldName,
-            $type,
-            $typeInfo['replacement'],
+            'Field <code>%s::$%s</code> uses deprecated type <code>%s</code> instead of <code>%s</code>. %s.',
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
+            htmlspecialchars($type, ENT_QUOTES),
+            htmlspecialchars($typeInfo['replacement'], ENT_QUOTES),
             $typeInfo['reason'],
         );
 
@@ -295,10 +295,10 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
             $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
                 'title'       => sprintf('simple_array type with limited length in %s::$%s', $shortClassName, $fieldName),
                 'description' => sprintf(
-                    'Field "%s::$%s" uses "simple_array" type with length=%d instead of "json". ' .
+                    'Field <code>%s::$%s</code> uses <code>simple_array</code> type with length=%d instead of <code>json</code>. ' .
                     'Items cannot contain commas, are always read back as strings, and the list is cut at the column length.',
-                    $shortClassName,
-                    $fieldName,
+                    htmlspecialchars($shortClassName, ENT_QUOTES),
+                    htmlspecialchars($fieldName, ENT_QUOTES),
                     $length,
                 ),
                 'severity'   => 'info',
@@ -368,10 +368,10 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
         $issue = $this->issueFactory->createFromArray(['type' => IssueType::INTEGRITY_GENERIC->value,
             'title'       => sprintf('String field with enum-like values: %s::$%s', $shortClassName, $fieldName),
             'description' => sprintf(
-                'Field "%s::$%s" has only %d distinct values across %d rows (%.1f%% uniqueness). ' .
+                'Field <code>%s::$%s</code> has only %d distinct values across %d rows (%.1f%% uniqueness). ' .
                 'It looks like a fixed set stored as free strings instead of a native enum, so nothing stops an invalid value.',
-                $shortClassName,
-                $fieldName,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
                 $analysis['distinct'],
                 $analysis['total'],
                 $analysis['ratio'] * 100,
@@ -768,12 +768,12 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
                 $fieldName,
             ),
             'description' => sprintf(
-                'Field "%s::$%s" uses mutable type "%s" instead of "%s". '
+                'Field <code>%s::$%s</code> uses mutable type <code>%s</code> instead of <code>%s</code>. '
                 . 'Modifying the DateTime returned by a getter changes the entity without Doctrine detecting it, so the change is not saved.',
-                $shortClassName,
-                $fieldName,
-                $type,
-                $immutableType,
+                htmlspecialchars($shortClassName, ENT_QUOTES),
+                htmlspecialchars($fieldName, ENT_QUOTES),
+                htmlspecialchars($type, ENT_QUOTES),
+                htmlspecialchars($immutableType, ENT_QUOTES),
             ),
             'severity'   => 'info',
             'suggestion' => $this->suggestionFactory->createFromTemplate(

@@ -104,11 +104,11 @@ class WritableEntityOnViewAnalyzer implements DatabaseAuditAnalyzerInterface
             type: IssueType::WRITABLE_ENTITY_ON_VIEW->value,
             title: sprintf('Entity on a View Without readOnly: %s', $short),
             description: sprintf(
-                '%s is mapped on %s, which is a view in the database, but the entity is not read-only. '
+                '<code>%s</code> is mapped on <code>%s</code>, which is a view in the database, but the entity is not read-only. '
                 . 'The unit of work still tracks its changes and sends an UPDATE at the next flush: the database rejects it, '
                 . 'or, for a simple updatable view, writes it into the tables behind the view.',
-                $short,
-                $view,
+                htmlspecialchars($short, ENT_NOQUOTES),
+                htmlspecialchars($view, ENT_NOQUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->suggestionFactory->createFromTemplate(

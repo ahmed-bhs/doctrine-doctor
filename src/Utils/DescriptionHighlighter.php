@@ -52,7 +52,8 @@ final class DescriptionHighlighter
             $description = str_replace('{' . $key . '}', $highlighted, $description);
         }
 
-        return $description;
+        // One chip per member: {class}::{field} and {method}() read as Class::$field and method().
+        return str_replace(['</code>::<code>', '</code>()'], ['::', '()</code>'], $description);
     }
 
     /**
@@ -109,6 +110,11 @@ final class DescriptionHighlighter
     private static function highlightValue(mixed $value): string
     {
         $str = (string) $value;
+
+        // A count is text, not code.
+        if (is_int($value) || is_float($value) || 1 === preg_match('/^\d+(?:[.,]\d+)?$/', $str)) {
+            return $str;
+        }
 
         // Class names (contains backslashes)
         if (str_contains($str, '\\')) {

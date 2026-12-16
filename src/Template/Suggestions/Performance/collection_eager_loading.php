@@ -21,7 +21,7 @@ ob_start();
 <?php echo suggestionHeader('Fetch-join the collection'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning">
-    <?php echo t('%d queries loaded <code>%s::$%s</code> (%s) one parent at a time%s.', $queryCount, $e($parentEntity), $e($collectionField), $e($childEntity), '' === $triggerLocation ? '' : t(', triggered at <code>%s</code>', $e($triggerLocation))); ?>
+    <?php echo t('%d queries loaded <code>%s::$%s</code> (<code>%s</code>) one parent at a time%s.', $queryCount, $e($parentEntity), $e($collectionField), $e($childEntity), '' === $triggerLocation ? '' : t(', triggered at <code>%s</code>', $e($triggerLocation))); ?>
     <?php echo t('Selecting the joined collection loads it with the parents.'); ?>
 </div>
 

@@ -20,6 +20,7 @@ use AhmedBhs\DoctrineDoctor\DTO\IssueData;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -161,15 +162,15 @@ class JoinColumnNonPrimaryKeyAnalyzer implements MetadataAnalyzerInterface
         $invalidColumnsStr = implode(', ', $invalidColumns);
 
         $description = sprintf(
-            'Association "%s::%s" references column(s) "%s" on target entity "%s", '
+            'Association <code>%s::%s</code> references column(s) %s on target entity %s, '
             . 'but %s not part of the primary key (primary key: %s). '
             . 'Doctrine uses that value as the identifier of lazy-loading proxies, so the wrong row can be loaded.',
-            $shortEntity,
-            $fieldName,
-            $invalidColumnsStr,
-            $shortTarget,
+            htmlspecialchars($shortEntity, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
+            implode(', ', array_map(DescriptionHighlighter::code(...), $invalidColumns)),
+            DescriptionHighlighter::class($shortTarget),
             count($invalidColumns) > 1 ? 'these are' : 'this is',
-            implode(', ', $primaryKeyColumns),
+            implode(', ', array_map(DescriptionHighlighter::code(...), $primaryKeyColumns)),
         );
 
         $suggestion = $this->suggestionFactory->createFromTemplate(

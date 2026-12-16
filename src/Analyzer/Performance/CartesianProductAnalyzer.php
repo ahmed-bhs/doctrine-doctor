@@ -23,6 +23,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -191,7 +192,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
                 'The query joins %d collections (%s), so the database returns one row for every combination of their rows. '
                 . 'Row count and hydration cost grow with the product of the collection sizes, not their sum.',
                 $joinCount,
-                implode(', ', $tables),
+                implode(', ', array_map(DescriptionHighlighter::code(...), $tables)),
             ),
             severity: Severity::critical(),
             suggestion: $this->createSuggestion($joinCount, $tables, $sql, $this->rootRelations($queryData->sql, $tables, $metadataMap)),
@@ -362,11 +363,11 @@ class CartesianProductAnalyzer implements AnalyzerInterface
             type: IssueType::CARTESIAN_PRODUCT_RISK->value,
             title: sprintf('Cartesian Product Risk: %d Collections on %s', $collectionCount, $sourceEntity),
             description: sprintf(
-                '%d collections (%s) of entity "%s" are each lazy-loaded in a loop. '
+                '%d collections (%s) of entity <code>%s</code> are each lazy-loaded in a loop. '
                 . 'Fetch-joining them all in one query to fix the N+1 would return the product of their rows.',
                 $collectionCount,
-                implode(', ', $tables),
-                $sourceEntity,
+                implode(', ', array_map(DescriptionHighlighter::code(...), $tables)),
+                htmlspecialchars($sourceEntity, ENT_NOQUOTES),
             ),
             severity: Severity::warning(),
             suggestion: $this->createRiskSuggestion($collectionCount, $tables, $sourceEntity),

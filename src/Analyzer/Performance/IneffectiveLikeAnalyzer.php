@@ -266,18 +266,18 @@ class IneffectiveLikeAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analy
         if ($severity->isCritical()) {
             $title = sprintf('LIKE Pattern Causing Slow Query (%.2fms)', $executionTime);
             $description = sprintf(
-                "The query uses LIKE '%s' (%s with a leading wildcard) and already takes %.2fms. " .
+                "The query uses <code>LIKE '%s'</code> (%s with a leading wildcard) and already takes %.2fms. " .
                 "A leading wildcard prevents index usage, so every row is scanned and the time grows with the table.",
-                $pattern,
+                htmlspecialchars($pattern, ENT_NOQUOTES),
                 $likeType,
                 $executionTime,
             );
         } else {
             $title = sprintf('LIKE Pattern Prevents Index Usage (%.2fms)', $executionTime);
             $description = sprintf(
-                "The query uses LIKE '%s' (%s with a leading wildcard) and takes %.2fms today. " .
+                "The query uses <code>LIKE '%s'</code> (%s with a leading wildcard) and takes %.2fms today. " .
                 "A leading wildcard prevents index usage, so every row is scanned and the time grows with the table.",
-                $pattern,
+                htmlspecialchars($pattern, ENT_NOQUOTES),
                 $likeType,
                 $executionTime,
             );

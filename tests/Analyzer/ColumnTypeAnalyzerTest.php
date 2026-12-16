@@ -103,7 +103,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
 
         foreach ($objectIssues as $issue) {
             self::assertEquals(Severity::CRITICAL, $issue->getSeverity());
-            self::assertStringContainsString('deprecated type "object"', $issue->getDescription());
+            self::assertStringContainsString('deprecated type <code>object</code>', $issue->getDescription());
             self::assertStringContainsString('insecure and fragile', $issue->getDescription());
             self::assertStringContainsString('json', $issue->getDescription());
         }
@@ -125,7 +125,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
 
         foreach ($arrayIssues as $issue) {
             self::assertEquals(Severity::WARNING, $issue->getSeverity());
-            self::assertStringContainsString('deprecated type "array"', $issue->getDescription());
+            self::assertStringContainsString('deprecated type <code>array</code>', $issue->getDescription());
             self::assertStringContainsString('serialize()', $issue->getDescription());
             self::assertStringContainsString('json', $issue->getDescription());
         }
@@ -347,7 +347,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
 
         $objectTypeIssues = array_filter(
             $issues,
-            fn ($issue) => str_contains((string) $issue->getDescription(), 'type "object"'),
+            fn ($issue) => str_contains((string) $issue->getDescription(), 'type <code>object</code>'),
         );
 
         self::assertNotEmpty($objectTypeIssues, 'Should detect object type issues');
@@ -366,7 +366,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
 
         $arrayTypeIssues = array_filter(
             $issues,
-            fn ($issue) => str_contains((string) $issue->getDescription(), 'type "array"'),
+            fn ($issue) => str_contains((string) $issue->getDescription(), 'type <code>array</code>'),
         );
 
         self::assertNotEmpty($arrayTypeIssues, 'Should detect array type issues');
@@ -624,7 +624,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
             $severity = $issue->getSeverity();
 
             // Object type should be CRITICAL (security risk)
-            if (str_contains($description, 'type "object"')) {
+            if (str_contains($description, 'type <code>object</code>')) {
                 self::assertEquals(
                     Severity::CRITICAL,
                     $severity,
@@ -633,7 +633,7 @@ final class ColumnTypeAnalyzerTest extends TestCase
             }
 
             // Array type should be WARNING (maintenance risk)
-            if (str_contains($description, 'type "array"')) {
+            if (str_contains($description, 'type <code>array</code>')) {
                 self::assertEquals(
                     Severity::WARNING,
                     $severity,

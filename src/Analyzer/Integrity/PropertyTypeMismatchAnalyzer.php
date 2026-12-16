@@ -329,10 +329,10 @@ class PropertyTypeMismatchAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = $this->shortClassName($entityClass);
 
         $description = sprintf(
-            'Property %s::$%s is typed %s but the mapping expects %s. '
+            'Property <code>%s::$%s</code> is typed %s but the mapping expects %s. '
             . 'Doctrine can see a change on every flush and issue needless UPDATEs, and values can differ from what the code expects.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
             $actualType,
             $expectedType,
         );

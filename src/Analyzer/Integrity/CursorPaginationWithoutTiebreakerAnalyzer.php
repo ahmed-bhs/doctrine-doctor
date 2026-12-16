@@ -20,6 +20,7 @@ use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -208,11 +209,11 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
             type: IssueType::CURSOR_PAGINATION_WITHOUT_TIEBREAKER->value,
             title: sprintf('Cursor Pagination on Non-Unique Column %s.%s', $table, $cursor),
             description: sprintf(
-                'The page starts after a value of %s.%s and is sorted on (%s), which does not identify a row. '
+                'The page starts after a value of <code>%s.%s</code> and is sorted on (%s), which does not identify a row. '
                 . 'Rows sharing the same value at a page boundary are skipped by the next page, or shown twice.',
-                $table,
-                $cursor,
-                implode(', ', $sortColumns),
+                htmlspecialchars($table, ENT_QUOTES),
+                htmlspecialchars($cursor, ENT_QUOTES),
+                implode(', ', array_map(DescriptionHighlighter::code(...), $sortColumns)),
             ),
             severity: Severity::warning(),
             suggestion: $this->createSuggestion($metadata, $sortColumns, $identifier),

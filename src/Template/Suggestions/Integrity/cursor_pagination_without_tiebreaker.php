@@ -48,7 +48,7 @@ $qb-&gt;andWhere('<?= $e($alias) ?>.<?= $e($cursor) ?> &lt; :last<?= $e(ucfirst(
 $page = (new CursorPaginator(50))-&gt;paginate($qb, $request-&gt;query-&gt;get('cursor'));</code></pre></div>
 <?php } ?>
 
-<p><?= t('An index on (%s, %s) serves both the filter and the sort.', $e($cursor), $e($id)) ?></p>
+<p><?= t('An index on (<code>%s</code>, <code>%s</code>) serves both the filter and the sort.', $e($cursor), $e($id)) ?></p>
 
 <?php echo suggestionDocLink('https://use-the-index-luke.com/sql/partial-results/fetch-next-page', 'Use The Index, Luke! Fetching the next page'); ?>
 </div>

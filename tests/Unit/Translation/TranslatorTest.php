@@ -100,8 +100,8 @@ final class TranslatorTest extends TestCase
     {
         Translator::setLocale('fr');
 
-        $html = 'A query on table &quot;sylius_taxon&quot; filters by &quot;enabled&quot;, which leads no index. It is cheap on a small table and becomes a full scan as the table grows.';
-        self::assertStringStartsWith('Une requête sur la table « sylius_taxon »', TwigTranslationExtension::transHtml($html));
+        $html = 'A query on table <code>sylius_taxon</code> filters by <code>enabled</code>, which leads no index. It is cheap on a small table and becomes a full scan as the table grows.';
+        self::assertStringStartsWith('Une requête sur la table <code>sylius_taxon</code> filtre sur <code>enabled</code>', TwigTranslationExtension::transHtml($html));
 
         // A quote entity inside a tag stays encoded, so the attribute is not broken.
         self::assertSame('<a title="x &quot; y">z</a>', TwigTranslationExtension::transHtml('<a title="x &quot; y">z</a>'));

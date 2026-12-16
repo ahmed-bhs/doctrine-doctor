@@ -143,10 +143,10 @@ final readonly class MySQLTimezoneAnalyzer implements TimezoneAnalyzerInterface
         return new DatabaseConfigIssue([
             'title'       => 'MySQL using SYSTEM timezone',
             'description' => sprintf(
-                'MySQL uses the SYSTEM timezone, which resolves to "%s", while PHP uses "%s". ' .
+                'MySQL uses the SYSTEM timezone, which resolves to <code>%s</code>, while PHP uses <code>%s</code>. ' .
                 'Stored dates shift if the server timezone changes.',
-                $systemTimezone,
-                $phpTimezone,
+                htmlspecialchars($systemTimezone, ENT_NOQUOTES),
+                htmlspecialchars($phpTimezone, ENT_NOQUOTES),
             ),
             'severity'   => Severity::warning(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(
@@ -175,10 +175,10 @@ final readonly class MySQLTimezoneAnalyzer implements TimezoneAnalyzerInterface
         return new DatabaseConfigIssue([
             'title'       => 'Timezone mismatch between MySQL and PHP',
             'description' => sprintf(
-                'MySQL timezone is "%s" but PHP timezone is "%s". ' .
+                'MySQL timezone is <code>%s</code> but PHP timezone is <code>%s</code>. ' .
                 'NOW() and CURDATE() in SQL return a different time than PHP, so date filters and comparisons are off by the offset.',
-                $mysqlTz,
-                $phpTz,
+                htmlspecialchars($mysqlTz, ENT_NOQUOTES),
+                htmlspecialchars($phpTz, ENT_NOQUOTES),
             ),
             'severity'   => Severity::critical(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(

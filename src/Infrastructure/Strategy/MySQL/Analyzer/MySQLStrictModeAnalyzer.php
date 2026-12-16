@@ -15,6 +15,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\StrictModeAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
 use AhmedBhs\DoctrineDoctor\Utils\DatabasePlatformDetector;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -52,7 +53,7 @@ final readonly class MySQLStrictModeAnalyzer implements StrictModeAnalyzerInterf
                 'description' => sprintf(
                     'sql_mode is missing %s. ' .
                     'Without them, MySQL silently truncates values and accepts invalid data instead of raising an error.',
-                    implode(', ', $missingModes),
+                    implode(', ', array_map(DescriptionHighlighter::code(...), $missingModes)),
                 ),
                 'severity'   => count($missingModes) >= 3 ? Severity::critical() : Severity::warning(),
                 'suggestion' => $this->suggestionFactory->createFromTemplate(

@@ -169,9 +169,9 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
             'type' => IssueType::MISSING_VERSION_FIELD_FOR_CONCURRENCY->value,
             'title' => sprintf('%s entity has no version field for concurrency control', $shortClassName),
             'description' => sprintf(
-                '%s is written in this request (repeated UPDATEs, SELECT ... FOR UPDATE or an explicit transaction) but has no #[ORM\Version] field. '
+                '<code>%s</code> is written in this request (repeated UPDATEs, SELECT ... FOR UPDATE or an explicit transaction) but has no #[ORM\Version] field. '
                 . 'Two concurrent requests can overwrite each other\'s changes without any error (lost update).',
-                $entityClass,
+                htmlspecialchars($entityClass, ENT_NOQUOTES),
             ),
             'severity' => Severity::warning(),
             'suggestion' => $this->suggestionFactory->createFromTemplate(

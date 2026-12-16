@@ -21,7 +21,7 @@ ob_start();
 <?php echo suggestionHeader('Hydrate aggregation results into a DTO'); ?>
 <div class="suggestion-content">
 <div class="alert alert-warning">
-    <?php $aggregationList = [] === $aggregations ? '' : ' (' . implode(', ', array_map(static fn (mixed $aggregation): string => $e((string) $aggregation), $aggregations)) . ')'; ?>
+    <?php $aggregationList = [] === $aggregations ? '' : ' (' . implode(', ', array_map(static fn (mixed $aggregation): string => '<code>' . $e((string) $aggregation) . '</code>', $aggregations)) . ')'; ?>
     <?php echo $queryCount > 1 ? t('%d aggregation queries%s return untyped arrays.', $queryCount, $aggregationList) : t('%d aggregation query%s returns untyped arrays.', $queryCount, $aggregationList); ?>
     <?php echo t('<code>SELECT NEW</code> builds a typed, read-only object per row, without the unit of work.'); ?>
 </div>

@@ -19,7 +19,7 @@ ob_start();
 ?>
 <?php echo suggestionHeader('Use a cryptographically secure generator'); ?>
 <div class="suggestion-content">
-<div class="alert alert-danger"><?php echo t('%s::%s() calls <code>%s()</code>, whose output can be predicted. Tokens, passwords and session IDs need <code>random_bytes()</code> or <code>random_int()</code>.', $e($shortClass), $e($methodName), $e($insecureFunction)); ?></div>
+<div class="alert alert-danger"><?php echo t('<code>%s::%s()</code> calls <code>%s()</code>, whose output can be predicted. Tokens, passwords and session IDs need <code>random_bytes()</code> or <code>random_int()</code>.', $e($shortClass), $e($methodName), $e($insecureFunction)); ?></div>
 
 <div class="query-item"><pre><code class="language-php">// Before
 $token = bin2hex(<?php echo $e($insecureFunction); ?>(16));

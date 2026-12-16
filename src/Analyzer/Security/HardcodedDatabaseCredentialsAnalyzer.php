@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\SecurityIssue;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
@@ -263,9 +264,9 @@ class HardcodedDatabaseCredentialsAnalyzer implements MetadataAnalyzerInterface
         return new SecurityIssue([
             'title' => 'Hardcoded Database URL',
             'description' => sprintf(
-                'The database URL is hardcoded in configuration instead of read from an environment variable: "%s". '
+                'The database URL is hardcoded in configuration instead of read from an environment variable: <code>%s</code>. '
                 . 'The credentials end up in version control, error pages and config dumps.',
-                $maskedUrl,
+                htmlspecialchars((string) $maskedUrl, ENT_NOQUOTES),
             ),
             'severity' => 'critical',
             'suggestion' => $this->createEnvVarSuggestion(),
@@ -280,7 +281,7 @@ class HardcodedDatabaseCredentialsAnalyzer implements MetadataAnalyzerInterface
             'description' => sprintf(
                 'Database connection parameters are hardcoded instead of read from environment variables: %s. '
                 . 'The credentials end up in version control, error pages and config dumps.',
-                implode(', ', $fields),
+                implode(', ', array_map(static fn (mixed $field): string => DescriptionHighlighter::code((string) $field), $fields)),
             ),
             'severity' => 'critical',
             'suggestion' => $this->createEnvVarSuggestion(),

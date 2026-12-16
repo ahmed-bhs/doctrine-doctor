@@ -142,12 +142,12 @@ class EntityStateConsistencyAnalyzer implements MetadataAnalyzerInterface
             type: IssueType::ENTITY_NEW_IN_ASSOCIATION->value,
             title: sprintf('New Entity in Required Association: %s::$%s', $owner, $field),
             description: sprintf(
-                '%s() attaches a new %s to %s::$%s, which does not cascade persist. Unless the code persists it before '
+                '<code>%s()</code> attaches a new <code>%s</code> to <code>%s::$%s</code>, which does not cascade persist. Unless the code persists it before '
                 . 'flush(), Doctrine refuses the flush: "A new entity was found through the relationship".',
-                $caller,
-                $target,
-                $owner,
-                $field,
+                htmlspecialchars($caller, ENT_QUOTES),
+                htmlspecialchars($target, ENT_QUOTES),
+                htmlspecialchars($owner, ENT_QUOTES),
+                htmlspecialchars($field, ENT_QUOTES),
             ),
             severity: Severity::warning(),
             suggestion: null,

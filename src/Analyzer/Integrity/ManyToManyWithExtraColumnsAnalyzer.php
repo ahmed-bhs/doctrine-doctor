@@ -209,7 +209,7 @@ class ManyToManyWithExtraColumnsAnalyzer implements DatabaseAuditAnalyzerInterfa
         array $extraColumns,
     ): IntegrityIssue {
         $shortClassName = $this->shortClassName($entityClass);
-        $columnsList = implode(', ', array_map(fn ($col) => "`{$col}`", $extraColumns));
+        $columnsList = implode(", ", $extraColumns);
 
         $description = DescriptionHighlighter::highlight(
             '{entity}::{field} is a {many_to_many} whose join table has extra columns: {columns}. '

@@ -34,9 +34,9 @@ $connection-&gt;transactional(function () use ($connection, $rows): void {
 
 <?php if (null !== $entity) { ?>
 <?php if ([] === $bypassed) { ?>
-<p><?= t('DBAL bypasses the ORM: %s maps no lifecycle callback, entity listener or generated identifier, but check the Doctrine event subscribers before switching.', $e($entity)) ?></p>
+<p><?= t('DBAL bypasses the ORM: <code>%s</code> maps no lifecycle callback, entity listener or generated identifier, but check the Doctrine event subscribers before switching.', $e($entity)) ?></p>
 <?php } else { ?>
-<p><?= t('DBAL bypasses what %s relies on: %s. Move that logic into the import first.', $e($entity), $e(implode(', ', array_map(static fn (mixed $item): string => is_string($item) ? $item : '', $bypassed)))) ?></p>
+<p><?= t('DBAL bypasses what <code>%s</code> relies on: %s. Move that logic into the import first.', $e($entity), $e(implode(', ', array_map(static fn (mixed $item): string => is_string($item) ? $item : '', $bypassed)))) ?></p>
 <?php } ?>
 <?php } ?>
 <p><?= t('Below a few hundred rows, or when the import needs the persisted objects, keep the ORM and flush and clear in batches.') ?></p>

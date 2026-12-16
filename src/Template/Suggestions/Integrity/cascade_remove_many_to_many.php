@@ -21,7 +21,7 @@ ob_start();
 ?>
 <?php echo suggestionHeader('Remove cascade remove from the ManyToMany'); ?>
 <div class="suggestion-content">
-<p><?php echo t('<code>%s::$%s</code> uses <code>cascade: [\'remove\']</code> on a ManyToMany association. Deleting a %s also deletes every linked %s, even those still linked to other rows.', $e($shortClass), $e($fieldName), $e($shortClass), $e($shortTarget)); ?></p>
+<p><?php echo t('<code>%s::$%s</code> uses <code>cascade: [\'remove\']</code> on a ManyToMany association. Deleting a <code>%s</code> also deletes every linked <code>%s</code>, even those still linked to other rows.', $e($shortClass), $e($fieldName), $e($shortClass), $e($shortTarget)); ?></p>
 
 <div class="query-item"><pre><code class="language-php">// Before
 #[ORM\ManyToMany(targetEntity: <?= $e($shortTarget) ?>::class, cascade: ['remove'])]

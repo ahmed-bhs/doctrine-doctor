@@ -360,10 +360,10 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Timestamp field %s::$%s uses mutable DateTime instead of DateTimeImmutable. ' .
+            'Timestamp field <code>%s::$%s</code> uses mutable DateTime instead of DateTimeImmutable. ' .
             'Code that modifies the returned date changes the timestamp without Doctrine noticing.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -394,7 +394,7 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         $datetimetzSamples = array_slice(array_values($datetimetzFields), 0, 3);
 
         $datetimeList = implode(', ', array_map(
-            fn (array $field): string => sprintf('%s::$%s', $field['entity'], $field['field']),
+            fn (array $field): string => sprintf('<code>%s::$%s</code>', htmlspecialchars((string) $field['entity'], ENT_NOQUOTES), htmlspecialchars((string) $field['field'], ENT_NOQUOTES)),
             $datetimeSamples,
         ));
         if ($datetimeCount > 3) {
@@ -402,7 +402,7 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         }
 
         $datetimetzList = implode(', ', array_map(
-            fn (array $field): string => sprintf('%s::$%s', $field['entity'], $field['field']),
+            fn (array $field): string => sprintf('<code>%s::$%s</code>', htmlspecialchars((string) $field['entity'], ENT_NOQUOTES), htmlspecialchars((string) $field['field'], ENT_NOQUOTES)),
             $datetimetzSamples,
         ));
         if ($datetimetzCount > 3) {
@@ -444,10 +444,10 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Field %s::$%s (creation timestamp) is nullable, with no NOT NULL constraint. ' .
+            'Field <code>%s::$%s</code> (creation timestamp) is nullable, with no NOT NULL constraint. ' .
             'Rows can be saved without a creation time, which breaks sorting and auditing by date.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -474,10 +474,10 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Timestamp field %s::$%s has a public setter. ' .
+            'Timestamp field <code>%s::$%s</code> has a public setter. ' .
             'Any code can overwrite a timestamp that lifecycle callbacks are meant to manage.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_NOQUOTES),
+            htmlspecialchars($fieldName, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([

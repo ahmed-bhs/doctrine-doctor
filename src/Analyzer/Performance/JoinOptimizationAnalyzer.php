@@ -384,7 +384,7 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
         $performanceIssue->setSeverity('critical');
         $performanceIssue->setTitle('Suboptimal LEFT JOIN on NOT NULL Relation');
         $performanceIssue->setMessage(
-            sprintf("The query uses LEFT JOIN on table '%s' although the foreign key is NOT NULL. ", $tableName) .
+            sprintf('The query uses LEFT JOIN on table <code>%s</code> although the foreign key is NOT NULL. ', htmlspecialchars((string) $tableName, ENT_NOQUOTES)) .
             'LEFT JOIN limits the join orders the database can choose, with no row it could add.',
         );
         $performanceIssue->setSuggestion($this->createLeftJoinSuggestion($join, $entityClass, $tableName));
@@ -419,7 +419,7 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
             $performanceIssue->setSeverity('warning');
             $performanceIssue->setTitle('Unused JOIN Detected');
             $performanceIssue->setMessage(
-                sprintf("The query performs %s JOIN on table '%s' (alias '%s') but never reads from it. ", $join['type'], $join['table'], $alias) .
+                sprintf('The query performs %s JOIN on table <code>%s</code> (alias <code>%s</code>) but never reads from it. ', $join['type'], htmlspecialchars((string) $join['table'], ENT_NOQUOTES), htmlspecialchars((string) $alias, ENT_NOQUOTES)) .
                 'The database still executes the join for every row.',
             );
             $performanceIssue->setSuggestion($this->createUnusedJoinSuggestion($join));

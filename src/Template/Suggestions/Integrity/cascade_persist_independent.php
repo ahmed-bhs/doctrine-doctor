@@ -19,8 +19,8 @@ ob_start();
 <?php echo suggestionHeader('Load the existing entity instead of cascading'); ?>
 <div class="suggestion-content">
 <p><?php echo null !== $referenceCount
-    ? t('<code>%s::$%s</code> cascades persist to <code>%s</code>, which %s entities reference. A new or detached %s passed here is inserted again instead of being linked to the existing row.', $e($entityClass), $e($fieldName), $e($targetEntity), $e((string) $referenceCount), $e($targetEntity))
-    : t('<code>%s::$%s</code> cascades persist to <code>%s</code>, which other entities reference. A new or detached %s passed here is inserted again instead of being linked to the existing row.', $e($entityClass), $e($fieldName), $e($targetEntity), $e($targetEntity)); ?></p>
+    ? t('<code>%s::$%s</code> cascades persist to <code>%s</code>, which %s entities reference. A new or detached <code>%s</code> passed here is inserted again instead of being linked to the existing row.', $e($entityClass), $e($fieldName), $e($targetEntity), $e((string) $referenceCount), $e($targetEntity))
+    : t('<code>%s::$%s</code> cascades persist to <code>%s</code>, which other entities reference. A new or detached <code>%s</code> passed here is inserted again instead of being linked to the existing row.', $e($entityClass), $e($fieldName), $e($targetEntity), $e($targetEntity)); ?></p>
 
 <div class="query-item"><pre><code class="language-php">// Remove the persist cascade from the mapping
 #[ORM\<?php echo $e($mapping); ?>(targetEntity: <?php echo $e($targetEntity); ?>::class)]

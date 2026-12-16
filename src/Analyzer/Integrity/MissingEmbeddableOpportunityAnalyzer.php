@@ -18,6 +18,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -205,12 +206,12 @@ class MissingEmbeddableOpportunityAnalyzer implements MetadataAnalyzerInterface
         $lastBackslashPos = strrpos($className, '\\');
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
-        $fieldsList = implode(', ', array_map(fn (string $field): string => '$' . $field, $fields));
+        $fieldsList = implode(', ', array_map(fn (string $field): string => DescriptionHighlighter::code('$' . $field), $fields));
 
         $description = sprintf(
             'Entity %s has properties (%s) that together form %s %s value. ' .
             'Kept as separate scalars, their validation and behavior are repeated wherever they are used.',
-            $shortClassName,
+            DescriptionHighlighter::class($shortClassName),
             $fieldsList,
             1 === preg_match('/^[AEIOU]/i', $embeddableName) ? 'an' : 'a',
             $embeddableName,

@@ -461,6 +461,6 @@ final class JoinTypeConsistencyAnalyzerTest extends TestCase
 
         self::assertNotNull($issue);
         self::assertSame('SUM with INNER JOIN May Cause Incorrect Results', $issue->getTitle());
-        self::assertStringContainsString('SUM(o.total) reads orders, and the join with order_items', $issue->getDescription());
+        self::assertStringContainsString('<code>SUM(o.total)</code> reads <code>orders</code>, and the join with <code>order_items</code>', $issue->getDescription());
     }
 }

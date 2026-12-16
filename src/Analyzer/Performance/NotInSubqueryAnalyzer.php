@@ -99,9 +99,9 @@ class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
     private function createIssue(string $column, string $sql, array|object $query): PerformanceIssue
     {
         $description = sprintf(
-            'The query filters on %s NOT IN (SELECT ...). As soon as the subquery returns one NULL, the predicate ' .
+            'The query filters on <code>%s NOT IN (SELECT ...)</code>. As soon as the subquery returns one NULL, the predicate ' .
             'is UNKNOWN for every row and the query silently returns zero rows.',
-            $column,
+            htmlspecialchars($column, ENT_NOQUOTES),
         );
 
         $issueData = new IssueData(

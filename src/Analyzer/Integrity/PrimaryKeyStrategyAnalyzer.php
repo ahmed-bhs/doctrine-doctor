@@ -218,9 +218,9 @@ class PrimaryKeyStrategyAnalyzer implements MetadataAnalyzerInterface
             type: IssueType::AUTO_INCREMENT_EDUCATIONAL->value,
             title: sprintf('%s Uses Auto-Increment ID', $shortName),
             description: sprintf(
-                "Entity '%s' uses an auto-increment ID, like %d of the %d entities in the codebase. " .
-                "Sequential IDs are guessable in public URLs and collide when data from several databases is merged.",
-                $entityName,
+                'Entity <code>%s</code> uses an auto-increment ID, like %d of the %d entities in the codebase. ' .
+                'Sequential IDs are guessable in public URLs and collide when data from several databases is merged.',
+                htmlspecialchars($entityName, ENT_NOQUOTES),
                 $statistics['autoIncrement'],
                 $statistics['total'],
             ),
@@ -247,9 +247,9 @@ class PrimaryKeyStrategyAnalyzer implements MetadataAnalyzerInterface
             type: IssueType::UUID_V4_PERFORMANCE->value,
             title: sprintf('%s Uses UUID v4 (Random)', $shortName),
             description: sprintf(
-                "Entity '%s' uses random UUID v4 identifiers, unlike time-ordered v7. " .
-                "Each insert lands at a random place in the primary key index, which fragments it and slows inserts as the table grows.",
-                $entityName,
+                'Entity <code>%s</code> uses random UUID v4 identifiers, unlike time-ordered v7. ' .
+                'Each insert lands at a random place in the primary key index, which fragments it and slows inserts as the table grows.',
+                htmlspecialchars($entityName, ENT_NOQUOTES),
             ),
             severity: Severity::info(),
             suggestion: $this->createUuidV7Suggestion($entityName, $shortName),

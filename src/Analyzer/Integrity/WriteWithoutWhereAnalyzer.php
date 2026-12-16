@@ -20,6 +20,7 @@ use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Cache\SqlParserCache;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
 use AhmedBhs\DoctrineDoctor\Translation\Translator;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -128,8 +129,8 @@ class WriteWithoutWhereAnalyzer implements AnalyzerInterface
         $severity = $isDelete ? Severity::critical() : Severity::warning();
 
         $description = $isDelete
-            ? sprintf(Translator::format('A DELETE without WHERE removed every row of %s.'), $table)
-            : sprintf(Translator::format('An UPDATE without WHERE changed every row of %s.'), $table);
+            ? sprintf(Translator::format('A DELETE without WHERE removed every row of %s.'), DescriptionHighlighter::code($table))
+            : sprintf(Translator::format('An UPDATE without WHERE changed every row of %s.'), DescriptionHighlighter::code($table));
         $description .= ' ' . Translator::trans('In a request this is rarely meant: it usually comes from a QueryBuilder that adds its WHERE only when a filter is set, or from a bulk query written for a script.');
 
         $issueData = new IssueData(

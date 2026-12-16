@@ -19,6 +19,7 @@ use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
+use AhmedBhs\DoctrineDoctor\Utils\DescriptionHighlighter;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
@@ -204,11 +205,11 @@ class BlameableTraitAnalyzer implements MetadataAnalyzerInterface
         }
 
         $description = sprintf(
-            'Entity %s has timestamp field(s) (%s) but no blameable field (missing: %s). ' .
+            'Entity <code>%s</code> has timestamp field(s) (%s) but no blameable field (missing: %s). ' .
             'The audit trail records when a row changed but not who changed it.',
-            $shortClassName,
-            implode(', ', array_keys($timestampFields)),
-            count($missingFields) > 0 ? implode(', ', $missingFields) . ', createdBy, updatedBy' : 'createdBy, updatedBy',
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            implode(', ', array_map(DescriptionHighlighter::code(...), array_map('strval', array_keys($timestampFields)))),
+            implode(', ', array_map(DescriptionHighlighter::code(...), [...$missingFields, 'createdBy', 'updatedBy'])),
         );
 
         return $this->issueFactory->createFromArray([
@@ -438,10 +439,10 @@ class BlameableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Blameable field %s::$%s (creator) is nullable, with no NOT NULL constraint. ' .
+            'Blameable field <code>%s::$%s</code> (creator) is nullable, with no NOT NULL constraint. ' .
             'Rows can be saved with a NULL creator, which leaves gaps in the audit trail.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -468,10 +469,10 @@ class BlameableTraitAnalyzer implements MetadataAnalyzerInterface
         $shortClassName = substr($className, false !== $lastBackslashPos ? $lastBackslashPos + 1 : 0);
 
         $description = sprintf(
-            'Blameable field %s::$%s has a public setter. ' .
+            'Blameable field <code>%s::$%s</code> has a public setter. ' .
             'Any code can overwrite who created or changed the record, so the audit trail cannot be trusted.',
-            $shortClassName,
-            $fieldName,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
         );
 
         return $this->issueFactory->createFromArray([
@@ -503,11 +504,11 @@ class BlameableTraitAnalyzer implements MetadataAnalyzerInterface
         $targetEntity = MappingHelper::getString($mapping, 'targetEntity');
 
         $description = sprintf(
-            'Blameable field %s::$%s points to %s, which does not look like a user entity. ' .
+            'Blameable field <code>%s::$%s</code> points to <code>%s</code>, which does not look like a user entity. ' .
             'The audit trail would record that entity instead of the user who made the change.',
-            $shortClassName,
-            $fieldName,
-            $targetEntity,
+            htmlspecialchars($shortClassName, ENT_QUOTES),
+            htmlspecialchars($fieldName, ENT_QUOTES),
+            htmlspecialchars($targetEntity ?? '', ENT_QUOTES),
         );
 
         return $this->issueFactory->createFromArray([

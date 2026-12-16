@@ -82,7 +82,7 @@ final class NullComparisonAnalyzerTest extends TestCase
         self::assertCount(1, $issueCollection);
         $issue = $issueCollection->first();
         self::assertInstanceOf(IssueInterface::class, $issue);
-        self::assertStringContainsString('bonus <> NULL', $issue->getDescription());
+        self::assertStringContainsString('<code>bonus &lt;&gt; NULL</code>', $issue->getDescription());
     }
 
     public function test_detects_null_comparison_with_field_alias(): void
