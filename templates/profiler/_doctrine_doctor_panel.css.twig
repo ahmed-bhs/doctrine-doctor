@@ -5579,7 +5579,7 @@
 
         #collector-content .issue-card .suggestion-container {
             --dd-fix-inset: 14px;
-            background: linear-gradient(#d1d5db, #d1d5db) no-repeat 0 0 / 1px 100% !important;
+            background: repeating-linear-gradient(to bottom, #c4cad3 0 2px, transparent 2px 5px) no-repeat 100% 0 / 1px 100% !important;
             padding-bottom: 2px !important;
         }
 
@@ -5599,7 +5599,7 @@
             margin-top: 12px !important;
         }
 
-        .theme-dark #collector-content .issue-card .suggestion-container { background-image: linear-gradient(#4b5563, #4b5563) !important; }
+        .theme-dark #collector-content .issue-card .suggestion-container { background-image: repeating-linear-gradient(to bottom, #4b5563 0 2px, transparent 2px 5px) !important; }
 
         #collector-content .issue-card .suggestion-container > ul:not(.dd-x),
         #collector-content .issue-card .suggestion-container > ol:not(.dd-x) {
@@ -5981,7 +5981,7 @@
         /* The rail starts under the header's rounded corner, not beside it. */
         #collector-content .issue-card .suggestion-container,
         .theme-dark #collector-content .issue-card .suggestion-container {
-            background-position: 0 var(--dd-rail-top, 28px) !important;
+            background-position: 100% var(--dd-rail-top, 28px) !important;
             background-size: 1px calc(100% - var(--dd-rail-top, 28px)) !important;
         }
 
@@ -5994,3 +5994,7 @@
         }
         #collector-content .dd-duplicate-badge svg.dd-btn-chevron { opacity: .6; }
         #collector-content .dd-duplicate-badge svg.dd-dup-icon { fill: none !important; stroke: currentColor; width: 13px; height: 13px; }
+
+        #collector-content .issue-card .suggestion-container > :not(.suggestion-header) {
+            padding-right: var(--dd-fix-inset, 14px) !important;
+        }
