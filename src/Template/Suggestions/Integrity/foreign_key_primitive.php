@@ -33,7 +33,7 @@ ob_start();
 private int $<?php echo $e($fieldName); ?>;
 
 // After: same column, now with a foreign key the database checks
-#[ORM\<?php echo $e($association); ?>(targetEntity: <?php echo $e($targetShort); ?>::class)]
+#[ORM\<?php echo $e($association); ?>(targetEntity: <?php echo $e($targetShort); ?>::class)] //!
 #[ORM\JoinColumn(name: '<?php echo $e($columnName); ?>', nullable: false)]
 private <?php echo $e($targetShort); ?> $<?php echo $e($propertyName); ?>;</code></pre></div>
 

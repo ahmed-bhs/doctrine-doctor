@@ -22,7 +22,7 @@ ob_start();
 $qb-&gt;orderBy('u.id', 'ASC')-&gt;setFirstResult(<?= (int) $offset ?>)-&gt;setMaxResults(20);
 
 // After: keyset pagination on the last seen id
-$qb-&gt;where('u.id &gt; :lastId')
+$qb-&gt;where('u.id &gt; :lastId') //!
    -&gt;setParameter('lastId', $lastSeenId)
    -&gt;orderBy('u.id', 'ASC')
    -&gt;setMaxResults(20);</code></pre></div>

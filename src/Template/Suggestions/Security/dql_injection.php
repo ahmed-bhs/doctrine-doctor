@@ -37,7 +37,7 @@ $query = $em-&gt;createQuery(
 
 // After: the value is sent separately from the DQL
 $query = $em-&gt;createQuery('SELECT u FROM User u WHERE u.name = :username');
-$query-&gt;setParameter('username', $username);
+$query-&gt;setParameter('username', $username); //!
 $result = $query-&gt;getResult();</code></pre>
     </div>
 

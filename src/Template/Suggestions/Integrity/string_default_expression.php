@@ -24,7 +24,7 @@ ob_start();
 // After: same DDL, no migration needed
 use Doctrine\DBAL\Schema\DefaultExpression\<?php echo $e($expressionName); ?>;
 
-#[ORM\Column(options: ['default' => new <?php echo $e($expressionName); ?>()])]
+#[ORM\Column(options: ['default' => new <?php echo $e($expressionName); ?>()])] //!
 private \DateTimeImmutable $<?php echo $e($fieldName); ?>;</code></pre>
     </div>
 

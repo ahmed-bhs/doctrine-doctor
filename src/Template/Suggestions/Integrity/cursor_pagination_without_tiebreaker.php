@@ -36,7 +36,7 @@ $qb-&gt;andWhere('<?= $e($alias) ?>.<?= $e($cursor) ?> &lt; :last<?= $e(ucfirst(
 
 // After: the date, then a unique column to break ties
 $qb-&gt;andWhere('<?= $e($alias) ?>.<?= $e($cursor) ?> &lt; :last<?= $e(ucfirst((string) $cursor)) ?>
-       OR (<?= $e($alias) ?>.<?= $e($cursor) ?> = :last<?= $e(ucfirst((string) $cursor)) ?> AND <?= $e($alias) ?>.<?= $e($id) ?> &lt; :last<?= $e(ucfirst((string) $id)) ?>)')
+       OR (<?= $e($alias) ?>.<?= $e($cursor) ?> = :last<?= $e(ucfirst((string) $cursor)) ?> AND <?= $e($alias) ?>.<?= $e($id) ?> &lt; :last<?= $e(ucfirst((string) $id)) ?>)') //!
    -&gt;orderBy('<?= $e($alias) ?>.<?= $e($cursor) ?>', 'DESC')
    -&gt;addOrderBy('<?= $e($alias) ?>.<?= $e($id) ?>', 'DESC')
    -&gt;setParameter('last<?= $e(ucfirst((string) $cursor)) ?>', $last-&gt;get<?= $e(ucfirst((string) $cursor)) ?>())

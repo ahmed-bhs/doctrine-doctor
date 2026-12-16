@@ -33,7 +33,7 @@ $conn-&gt;executeQuery('SELECT * FROM users WHERE id = ' . $userId);
 
 // After: the value travels separately from the SQL
 $result = $conn-&gt;executeQuery(
-    'SELECT * FROM users WHERE id = ?',
+    'SELECT * FROM users WHERE id = ?', //!
     [$userId],
     [ParameterType::INTEGER],
 );</code></pre>
@@ -46,7 +46,7 @@ $qb-&gt;where('u.email = \'' . $email . '\'');
 // After: the value travels separately from the DQL
 $qb-&gt;select('u')
    -&gt;from(User::class, 'u')
-   -&gt;where('u.email = :email')
+   -&gt;where('u.email = :email') //!
    -&gt;setParameter('email', $email);</code></pre>
     </div>
 <?php } ?>

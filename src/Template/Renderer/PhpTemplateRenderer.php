@@ -169,6 +169,9 @@ final readonly class PhpTemplateRenderer implements TemplateRendererInterface, S
                 $normalizedCode,
             );
 
+            // A line ending in //! (or --!, #!) is the one the profiler circles: keep the mark as an empty tag.
+            $normalizedCode = preg_replace('/[ \t]*(?:\/\/|--|#)!(?=[ \t]*(?:\R|$))/', '<i data-dd-fix></i>', $normalizedCode) ?? $normalizedCode;
+
             return $matches[1] . $normalizedCode . $matches[3];
         }, $html);
     }

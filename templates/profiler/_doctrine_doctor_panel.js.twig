@@ -306,6 +306,7 @@
                 var BEFORE = /^\s*(?:\/\/|#|--)\s*Before\b\s*(?:[:,]\s*(.*))?$/i;
                 var AFTER = /^\s*(?:\/\/|#|--)\s*After\b(?=\s*(?:$|:|,|\())\s*[:,]?\s*(.*)$/i;
                 var USE = /^\s*use\s+[^;]+;\s*$/;
+                var FIX_MARK = /\s*(?:\/\/|--|#)!\s*$/;
                 var trim = function(list) {
                     while (list.length && list[0].trim() === '') list.shift();
                     while (list.length && list[list.length - 1].trim() === '') list.pop();
@@ -344,6 +345,11 @@
                         var newPre = document.createElement('pre');
                         var newCode = document.createElement('code');
                         newCode.className = lang;
+                        seg.lines = seg.lines.map(function(line, n) {
+                            if (!FIX_MARK.test(line)) return line;
+                            newPre.setAttribute('data-dd-fix-line', String(n));
+                            return line.replace(FIX_MARK, '');
+                        });
                         newCode.textContent = seg.lines.join('\n');
                         newPre.appendChild(newCode);
                         div.appendChild(newPre);
@@ -353,6 +359,7 @@
                 root.querySelectorAll('.suggestion-content pre > code, .suggestion-container pre > code').forEach(function(code) {
                     var pre = code.parentElement;
                     if (pre.closest('.code-comparison') || code.classList.contains('prism-highlighted')) return;
+                    code.querySelectorAll('i[data-dd-fix]').forEach(function(mark) { mark.replaceWith(' //!'); });
                     var lines = (code.textContent || '').replace(/\r\n?/g, '\n').split('\n');
                     var befores = [], afters = [];
                     lines.forEach(function(l, i) {
@@ -454,6 +461,8 @@
             // Index of the line in `code` that `other` lacks and that brings the most new words (and, with byRisk, risky patterns), or -1.
             function pickFixLine(code, other, byRisk) {
                 var lines = code.textContent.replace(/\n$/, '').split('\n');
+                var marked = code.parentElement.getAttribute('data-dd-fix-line');
+                if (marked !== null) return { lines: lines, main: parseInt(marked, 10) };
                 var present = {}, known = {};
                 other.textContent.split('\n').forEach(function(line) { present[line.trim()] = true; });
                 (other.textContent.match(/[A-Za-z_]\w*/g) || []).forEach(function(word) { known[word.toLowerCase()] = true; });
@@ -470,12 +479,14 @@
                 var risky = function(line) {
                     return (line.match(/\b(?:join|foreach|for|while|flush|persist|find\w*|or|like|count|select|having|order\s+by|group\s+by)\b/gi) || []).length;
                 };
-                var best = -1, bestScore = 0;
+                var best = -1, bestScore = 0, firstChanged = -1;
                 lines.forEach(function(line, i) {
-                    if (!/[A-Za-z]/.test(line) || present[line.trim()] || /^\s*(?:\/\/|#|\/?\*|--)/.test(line)) return;
+                    if (!/[A-Za-z]/.test(line) || present[line.trim()] || /^\s*(?:\/\/|#(?!\[)|\/?\*|--)/.test(line)) return;
+                    if (firstChanged < 0) firstChanged = i;
                     var value = score(line) * 2 + (byRisk ? risky(line) : 0);
                     if (value > bestScore) { best = i; bestScore = value; }
                 });
+                if (best < 0) best = firstChanged;
                 return { lines: lines, main: best };
             }
 
