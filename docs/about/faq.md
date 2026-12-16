@@ -26,7 +26,7 @@ That's it! Auto-configured via Symfony Flex.
 Yes! Doctrine Doctor supports:
 - **Symfony**: 6.x, 7.x, 8.x
 - **PHP**: 8.4+
-- **Doctrine ORM**: 3.x, 4.x
+- **Doctrine ORM**: 3.x
 
 ### Do I need to configure anything?
 
