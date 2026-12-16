@@ -5611,3 +5611,46 @@
         }
 
         .theme-dark #collector-content .issue-card .suggestion-container > .suggestion-header { border-color: #4b5563 !important; }
+
+        #collector-content .issue-title,
+        #collector-content .suggestion-container .suggestion-header h4,
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control.active,
+        #collector-content .sf-tabs.dd-panel-typography .tab-navigation .tab-control[aria-selected="true"],
+        #collector-content .metrics .metric .value {
+            font-weight: 500 !important;
+        }
+
+        #collector-content .issue-title,
+        #collector-content .suggestion-container .suggestion-header h4 {
+            color: #1f2937 !important;
+        }
+
+        .theme-dark #collector-content .issue-title,
+        .theme-dark #collector-content .suggestion-container .suggestion-header h4 { color: #f3f4f6 !important; }
+
+        #collector-content .dd-issue-controls .dd-chip.is-active,
+        #collector-content .dd-issue-meta,
+        #collector-content .dd-code-note,
+        #collector-content .issue-actions .dd-btn,
+        #collector-content .issue-actions .dd-btn-text,
+        #collector-content .dd-btn-text {
+            font-weight: 500 !important;
+        }
+
+        #collector-content .dd-code-notes > pre + .dd-code-note-end {
+            position: relative;
+        }
+
+        #collector-content .dd-code-notes > pre + .dd-code-note-end::before {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            width: 13px;
+            height: 13px;
+            transform: translateY(-50%);
+            background-color: currentColor;
+            opacity: 0.75;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 17 13.5 8.5 8.5 13.5 2 7'/%3E%3Cpolyline points='16 17 22 17 22 11'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 17 13.5 8.5 8.5 13.5 2 7'/%3E%3Cpolyline points='16 17 22 17 22 11'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
