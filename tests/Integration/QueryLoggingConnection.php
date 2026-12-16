@@ -12,77 +12,57 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Tests\Integration;
 
 use Doctrine\DBAL\Driver\Connection as DriverConnection;
+use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
-use Webmozart\Assert\Assert;
 
 /**
- * Connection wrapper to intercept and log SQL queries.
+ * Connection wrapper to intercept and log SQL queries. Works with DBAL 3 and 4.
  */
-class QueryLoggingConnection implements DriverConnection
+class QueryLoggingConnection extends AbstractConnectionMiddleware
 {
     public function __construct(
-        private readonly DriverConnection $driverConnection,
+        DriverConnection $driverConnection,
         private readonly SimpleQueryLogger $simpleQueryLogger,
     ) {
+        parent::__construct($driverConnection);
     }
 
     public function prepare(string $sql): Statement
     {
-        $statement = $this->driverConnection->prepare($sql);
-        return new QueryLoggingStatement($statement, $sql, $this->simpleQueryLogger);
+        return new QueryLoggingStatement(parent::prepare($sql), $sql, $this->simpleQueryLogger);
     }
 
     public function query(string $sql): Result
     {
         $this->simpleQueryLogger->log($sql);
-        return $this->driverConnection->query($sql);
+
+        return parent::query($sql);
     }
 
     public function exec(string $sql): int
     {
         $this->simpleQueryLogger->log($sql);
-        $result = $this->driverConnection->exec($sql);
-        return is_int($result) ? $result : 0;
-    }
+        $result = parent::exec($sql);
 
-    public function lastInsertId(): string|int
-    {
-        return $this->driverConnection->lastInsertId();
+        return is_int($result) ? $result : 0;
     }
 
     public function beginTransaction(): void
     {
         $this->simpleQueryLogger->log('BEGIN TRANSACTION');
-        $this->driverConnection->beginTransaction();
+        parent::beginTransaction();
     }
 
     public function commit(): void
     {
         $this->simpleQueryLogger->log('COMMIT');
-        $this->driverConnection->commit();
+        parent::commit();
     }
 
     public function rollBack(): void
     {
         $this->simpleQueryLogger->log('ROLLBACK');
-        $this->driverConnection->rollBack();
-    }
-
-    public function getNativeConnection(): object
-    {
-        $connection = $this->driverConnection->getNativeConnection();
-        Assert::object($connection);
-        return $connection;
-    }
-
-    public function getServerVersion(): string
-    {
-        return $this->driverConnection->getServerVersion();
-    }
-
-    public function quote(string $value): string
-    {
-        return $this->driverConnection->quote($value);
+        parent::rollBack();
     }
 }

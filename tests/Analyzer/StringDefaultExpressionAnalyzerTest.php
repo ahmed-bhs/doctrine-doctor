@@ -24,6 +24,10 @@ final class StringDefaultExpressionAnalyzerTest extends TestCase
 
     protected function setUp(): void
     {
+        if (!interface_exists(\Doctrine\DBAL\Schema\DefaultExpression::class)) {
+            self::markTestSkipped('DefaultExpression needs doctrine/dbal 4.3+.');
+        }
+
         $entityManager = PlatformAnalyzerTestHelper::createTestEntityManager([
             __DIR__ . '/../Fixtures/Entity/MappingDeprecationTest',
         ]);

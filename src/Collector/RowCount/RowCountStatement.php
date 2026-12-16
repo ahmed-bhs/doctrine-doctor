@@ -29,7 +29,12 @@ final class RowCountStatement extends AbstractStatementMiddleware
         parent::__construct($statement);
     }
 
-    public function execute(): Result
+    /**
+     * DBAL 3 declares execute($params = null); its Connection never passes them, so they are not forwarded.
+     *
+     * @param array<int|string, mixed>|null $params
+     */
+    public function execute($params = null): Result
     {
         $result = parent::execute();
         $entry = $this->recorder->start($this->connectionName, $this->sql);

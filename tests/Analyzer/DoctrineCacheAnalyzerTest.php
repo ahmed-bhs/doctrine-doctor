@@ -213,6 +213,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration->setQueryCache($this->createMockRedisCache());
         $configuration->setResultCache($this->createMockRedisCache());
         $configuration->setAutoGenerateProxyClasses(true);
+        if (!method_exists($configuration, 'enableNativeLazyObjects')) {
+            self::markTestSkipped('Native lazy objects need doctrine/orm 3.4+.');
+        }
         $configuration->enableNativeLazyObjects(true);
 
         $issues = $this->analyzer->analyze(QueryDataBuilder::create()->build());
@@ -234,7 +237,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration->setQueryCache($this->createMockRedisCache());
         $configuration->setResultCache($this->createMockRedisCache());
         $configuration->setAutoGenerateProxyClasses(true);
-        $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        if (method_exists($configuration, 'enableNativeLazyObjects')) {
+            $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        }
 
         $queries = QueryDataBuilder::create()->build();
 
@@ -267,7 +272,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration->setQueryCache(new ArrayAdapter()); // ArrayCache (high)
         $configuration->setResultCache(new ArrayAdapter()); // ArrayCache (medium)
         $configuration->setAutoGenerateProxyClasses(true); // Enabled (critical)
-        $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        if (method_exists($configuration, 'enableNativeLazyObjects')) {
+            $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        }
 
         $queries = QueryDataBuilder::create()->build();
 
@@ -346,7 +353,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration = $this->entityManager->getConfiguration();
         $configuration->setMetadataCache(new ArrayAdapter());
         $configuration->setAutoGenerateProxyClasses(true);
-        $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        if (method_exists($configuration, 'enableNativeLazyObjects')) {
+            $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        }
 
         $queries = QueryDataBuilder::create()->build();
 
@@ -513,7 +522,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration->setQueryCache($this->createMockRedisCache());
         $configuration->setResultCache($this->createMockRedisCache());
         $configuration->setAutoGenerateProxyClasses(1);
-        $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        if (method_exists($configuration, 'enableNativeLazyObjects')) {
+            $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        }
 
         $queries = QueryDataBuilder::create()->build();
 
@@ -539,7 +550,9 @@ final class DoctrineCacheAnalyzerTest extends DatabaseTestCase
         $configuration->setQueryCache($this->createMockRedisCache());
         $configuration->setResultCache($this->createMockRedisCache());
         $configuration->setAutoGenerateProxyClasses(2);
-        $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        if (method_exists($configuration, 'enableNativeLazyObjects')) {
+            $configuration->enableNativeLazyObjects(false); // generated proxies: the only mode the setting applies to
+        }
 
         $queries = QueryDataBuilder::create()->build();
 

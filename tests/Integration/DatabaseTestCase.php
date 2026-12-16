@@ -83,12 +83,17 @@ abstract class DatabaseTestCase extends TestCase
      */
     protected function createEntityManager(): EntityManagerInterface
     {
-        $configuration = ORMSetup::createAttributeMetadataConfig(
+        $configuration = (method_exists(ORMSetup::class, 'createAttributeMetadataConfig') ? ORMSetup::createAttributeMetadataConfig(...) : ORMSetup::createAttributeMetadataConfiguration(...))(
             paths: [__DIR__ . '/../Fixtures/Entity'],
             isDevMode: true,
         );
         if (method_exists($configuration, 'enableNativeLazyObjects')) {
             $configuration->enableNativeLazyObjects(true);
+        }
+
+        // DBAL 3 only logs nested transactions as savepoints when asked; DBAL 4 always does.
+        if (method_exists($this->connection, 'setNestTransactionsWithSavepoints')) {
+            $this->connection->setNestTransactionsWithSavepoints(true);
         }
 
         return new EntityManager($this->connection, $configuration);

@@ -52,7 +52,7 @@
   },
   "require": {
     "php": "^8.4",
-    "doctrine/doctrine-bundle": "^3.0",
+    "doctrine/doctrine-bundle": "^2.14|^3.0",
     "nikic/php-parser": "^5.6",
     "phpmyadmin/sql-parser": "^6.0",
     "symfony/framework-bundle": "^6.0|^7.0|^8.0",

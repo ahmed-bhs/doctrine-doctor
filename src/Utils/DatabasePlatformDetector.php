@@ -98,7 +98,8 @@ class DatabasePlatformDetector
         }
 
         // MariaDB detection (Doctrine 3.2+) - use string comparison to avoid class_notFound
-        if (str_contains($platformClass, 'MariaDB')) {
+        // DBAL 3 names them MariaDb1010Platform, DBAL 4 MariaDB1010Platform.
+        if (false !== stripos($platformClass, 'MariaDB')) {
             return 'mariadb';
         }
 
@@ -118,7 +119,7 @@ class DatabasePlatformDetector
     {
         try {
             // Try getServerVersion() first (available in both DBAL 2.x and 3.x)
-            if (method_exists($this->connection, 'getServerVersion')) {
+            if (is_callable([$this->connection, 'getServerVersion'])) {
                 return $this->connection->getServerVersion();
             }
 
@@ -260,7 +261,7 @@ class DatabasePlatformDetector
     {
         try {
             // Try getServerVersion() first (available in both DBAL 2.x and 3.x)
-            if (method_exists($this->connection, 'getServerVersion')) {
+            if (is_callable([$this->connection, 'getServerVersion'])) {
                 $version = $this->connection->getServerVersion();
                 return false !== stripos($version, 'mariadb');
             }

@@ -205,7 +205,7 @@ class PlatformAnalyzerTestHelper
 
     public static function createTestConfiguration(?array $entityPaths = null): \Doctrine\ORM\Configuration
     {
-        $configuration = ORMSetup::createAttributeMetadataConfig(
+        $configuration = (method_exists(ORMSetup::class, 'createAttributeMetadataConfig') ? ORMSetup::createAttributeMetadataConfig(...) : ORMSetup::createAttributeMetadataConfiguration(...))(
             paths: $entityPaths ?? [__DIR__ . '/../Fixtures/Entity'],
             isDevMode: true,
         );

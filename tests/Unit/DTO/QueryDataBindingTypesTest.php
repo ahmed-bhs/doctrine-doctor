@@ -26,6 +26,10 @@ final class QueryDataBindingTypesTest extends TestCase
     #[Test]
     public function it_keeps_binding_types_as_json_serializable_values(): void
     {
+        if (!ParameterType::STRING instanceof \UnitEnum) {
+            self::markTestSkipped('ParameterType is an enum from doctrine/dbal 4.');
+        }
+
         $queryData = QueryData::fromArray([
             'sql'   => 'SELECT * FROM users WHERE email = ? AND id = ?',
             'types' => [ParameterType::STRING, ParameterType::INTEGER],

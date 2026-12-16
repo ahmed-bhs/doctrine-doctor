@@ -12,41 +12,23 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Tests\Integration;
 
 use Doctrine\DBAL\Driver;
-use Doctrine\DBAL\Driver\API\ExceptionConverter;
 use Doctrine\DBAL\Driver\Connection as DriverConnection;
-use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Doctrine\DBAL\Schema\AbstractSchemaManager;
-use Doctrine\DBAL\ServerVersionProvider;
+use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 
 /**
- * Driver wrapper to intercept connection creation.
+ * Driver wrapper to intercept connection creation. Works with DBAL 3 and 4.
  */
-class QueryLoggingDriver implements Driver
+class QueryLoggingDriver extends AbstractDriverMiddleware
 {
     public function __construct(
-        private readonly Driver $wrappedDriver,
+        Driver $wrappedDriver,
         private readonly SimpleQueryLogger $simpleQueryLogger,
     ) {
+        parent::__construct($wrappedDriver);
     }
 
     public function connect(array $params): DriverConnection
     {
-        $connection = $this->wrappedDriver->connect($params);
-        return new QueryLoggingConnection($connection, $this->simpleQueryLogger);
-    }
-
-    public function getDatabasePlatform(ServerVersionProvider $versionProvider): AbstractPlatform
-    {
-        return $this->wrappedDriver->getDatabasePlatform($versionProvider);
-    }
-
-    public function getSchemaManager(\Doctrine\DBAL\Connection $connection, AbstractPlatform $platform): AbstractSchemaManager
-    {
-        return $this->wrappedDriver->getSchemaManager($connection, $platform); // @phpstan-ignore-line method.notFound
-    }
-
-    public function getExceptionConverter(): ExceptionConverter
-    {
-        return $this->wrappedDriver->getExceptionConverter();
+        return new QueryLoggingConnection(parent::connect($params), $this->simpleQueryLogger);
     }
 }

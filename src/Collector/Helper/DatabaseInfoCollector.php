@@ -219,9 +219,10 @@ final class DatabaseInfoCollector
             $info['driver'] = match (true) {
                 $platform instanceof PostgreSQLPlatform => 'postgresql',
                 $platform instanceof SQLServerPlatform  => 'sqlserver',
+                // Before MySQL: on DBAL 3, MariaDBPlatform extends MySQLPlatform.
+                $platform instanceof MariaDBPlatform => 'mariadb',
                 $platform instanceof MySQLPlatform,
                 $platform instanceof MySQL80Platform => 'mysql',
-                $platform instanceof MariaDBPlatform => 'mariadb',
                 $platform instanceof SQLitePlatform  => 'sqlite',
                 $platform instanceof OraclePlatform  => 'oracle',
                 default                              => 'unknown',
