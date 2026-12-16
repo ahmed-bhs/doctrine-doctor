@@ -5984,3 +5984,13 @@
             background-position: 0 var(--dd-rail-top, 28px) !important;
             background-size: 1px calc(100% - var(--dd-rail-top, 28px)) !important;
         }
+
+        /* "N similar" badge: its icon takes the text colour (it was white from the old filled badge). */
+        #collector-content .dd-duplicate-badge svg,
+        .theme-dark #collector-content .dd-duplicate-badge svg {
+            color: inherit !important;
+            fill: currentColor !important;
+            opacity: .8;
+        }
+        #collector-content .dd-duplicate-badge svg.dd-btn-chevron { opacity: .6; }
+        #collector-content .dd-duplicate-badge svg.dd-dup-icon { fill: none !important; stroke: currentColor; width: 13px; height: 13px; }

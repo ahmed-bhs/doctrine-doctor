@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Collection;
 
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
+use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 
 /**
  * Type-safe collection for IssueInterface objects.
@@ -68,7 +69,10 @@ final class IssueCollection extends AbstractCollection
      */
     public function filterBySeverity(string $severity): self
     {
-        return $this->filtering()->bySeverity($severity);
+        $level = Severity::tryFrom($severity)
+            ?? throw new \InvalidArgumentException(sprintf('Invalid severity "%s". Must be one of: critical, warning, info', $severity));
+
+        return $this->filtering()->bySeverityEnum($level);
     }
 
     /**

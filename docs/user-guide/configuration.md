@@ -438,7 +438,7 @@ doctrine_doctor:
 |-----------|------|---------|-------------|
 | `enabled` | boolean | `true` | Enable/disable analyzer |
 
-#### Ugly OR Across Joined Tables Analyzer
+#### OR Across Joined Tables Analyzer
 
 ```yaml
 doctrine_doctor:

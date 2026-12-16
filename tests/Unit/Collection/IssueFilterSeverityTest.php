@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for IssueFilter Severity enum refactoring.
  * Ensures backward compatibility and type-safe filtering.
  */
+// Exercises the deprecated string API on purpose.
+#[\PHPUnit\Framework\Attributes\IgnoreDeprecations]
 final class IssueFilterSeverityTest extends TestCase
 {
     private IssueCollection $collection;

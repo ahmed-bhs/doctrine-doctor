@@ -176,6 +176,7 @@ final class QueryDataCollectionTest extends TestCase
         self::assertEqualsWithDelta(50.0, $fastest->executionTime->inMilliseconds(), PHP_FLOAT_EPSILON);
     }
 
+    #[\PHPUnit\Framework\Attributes\IgnoreDeprecations]
     public function test_sort_by_execution_time(): void
     {
         $queries = [

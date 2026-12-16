@@ -22,9 +22,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Class::$field` and `method()` form one chip, and counts stay plain text.
 - Rounder fix header, the type badge rounds only the card's corner, a neutral grey for cards in dark mode, a
   shorter arrow from the button to the fix.
+- The "Ugly OR Across Joined Tables" issue is now "OR Across Joined Tables".
+- French texts say "hydratation" instead of the anglicism "hydration".
+- README screenshot shows the current panel.
 
 ### Fixed
 
+- **The "N similar" badge icon was invisible** (white on white). It now takes the text colour and shows two
+  stacked copies instead of a question mark.
+- Two naming-convention descriptions (foreign key, index) had no French translation; a dead key and two duplicated
+  keys were removed from the French catalogue.
+- The bundle no longer calls its own deprecated `IssueFilter::bySeverity()`; the test suite runs without
+  deprecations.
+- Docs site: `addressable` 2.10.0 fixes 14 Dependabot alerts in `docs/Gemfile.lock`.
 - **Database version showed N/A** when the analysis runs on profile view: the version is now read during the
   request, while the connection is open. Long versions (`12.0.2-MariaDB-ubu2404`) are shortened, the full string
   is in the tooltip.
