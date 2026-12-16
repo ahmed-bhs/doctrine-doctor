@@ -15,7 +15,7 @@ Detailed installation guide for Doctrine Doctor.
 
 - **PHP**: 8.4 or higher
 - **Symfony**: 6.x, 7.x, or 8.x
-- **Doctrine ORM**: 3.x or 4.x
+- **Doctrine ORM**: 3.x
 
 ---
 
