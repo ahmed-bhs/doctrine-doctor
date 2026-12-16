@@ -274,6 +274,16 @@
 {% endblock %}
 
 {% block panel %}
+    {% if not collector.isEnabled %}
+        <h2>Doctrine Doctor</h2>
+        <div class="empty">
+            {% if collector.missingActivationCookie %}
+                <p>{{ 'Doctrine Doctor was off for this request: it only runs when the request carries the <code>%s</code> cookie. Turn it on with the browser extension, then reload the page.'|dd_format(collector.missingActivationCookie|e)|raw }}</p>
+            {% else %}
+                <p>{{ 'Doctrine Doctor did not run for this request.'|dd_trans }}</p>
+            {% endif %}
+        </div>
+    {% else %}
     <h2 style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
         <span>Doctrine Doctor</span>
         <button type="button" class="btn btn-sm" id="dd-export-button">{{ 'Export JSON'|dd_trans }}</button>
@@ -819,4 +829,5 @@
     <script type="text/javascript">//<![CDATA[
 {% include '@DoctrineDoctor/profiler/_doctrine_doctor_panel.js.twig' %}
     //]]></script>
+    {% endif %}
 {% endblock %}

@@ -1792,6 +1792,8 @@ return [
     '%d shown / %d total' => '%d affichés / %d au total',
     '%d similar' => '%d similaires',
     'Call traces are off, so issues cannot show the code that ran each query. Enable them in dev with <code>doctrine.dbal.profiling_collect_backtrace: true</code>.' => 'Les traces d\'appel sont désactivées : les problèmes ne peuvent pas montrer le code qui a lancé chaque requête. Activez-les en dev avec <code>doctrine.dbal.profiling_collect_backtrace: true</code>.',
+    'Doctrine Doctor was off for this request: it only runs when the request carries the <code>%s</code> cookie. Turn it on with the browser extension, then reload the page.' => 'Doctrine Doctor était coupé pour cette requête : il ne tourne que si la requête porte le cookie <code>%s</code>. Activez-le avec l\'extension du navigateur, puis rechargez la page.',
+    'Doctrine Doctor did not run for this request.' => 'Doctrine Doctor n\'a pas tourné pour cette requête.',
     '1 similar' => '1 similaire',
     '%d unique related finding (%d total, grouped for readability)' => '%d problème lié unique (%d au total, regroupés pour la lisibilité)',
     '%d unique related findings (%d total, grouped for readability)' => '%d problèmes liés uniques (%d au total, regroupés pour la lisibilité)',

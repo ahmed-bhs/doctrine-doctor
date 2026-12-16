@@ -44,6 +44,9 @@ doctrine_doctor:
     # Master switch
     enabled: true|false
 
+    # Only run for requests carrying this cookie (browser extension); null: every request
+    activation_cookie: null|string
+
     analysis:
         exclude_third_party_entities: true|false
         exclude_paths: ['vendor/', 'var/cache/']
@@ -141,6 +144,17 @@ doctrine_doctor:
 when@dev:
     doctrine_doctor:
         enabled: '%env(bool:DOCTRINE_DOCTOR_ENABLED)%'
+```
+
+**Per-request switch with a cookie**: with `activation_cookie` set, Doctrine Doctor only records and analyzes the
+requests that carry that cookie. The others cost nothing: no row counting, no panel, no toolbar icon. The browser
+extension in [`browser-extension/`](../../browser-extension/README.md) adds a toolbar button that sets or removes the
+cookie for the current site.
+
+```yaml
+when@dev:
+    doctrine_doctor:
+        activation_cookie: DOCTRINE_DOCTOR
 ```
 
 ### 3.2 Language

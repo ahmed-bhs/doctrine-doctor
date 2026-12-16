@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **On only when you ask for it.** `activation_cookie: DOCTRINE_DOCTOR` limits Doctrine Doctor to requests that
+  carry that cookie; the others are not recorded or analyzed. A browser extension (Firefox and Chrome, in
+  `browser-extension/`) toggles the cookie for the current site from the toolbar.
+- **Can be loaded from outside `vendor/`.** The Twig templates are found next to the bundle, not at
+  `vendor/ahmed-bhs/doctrine-doctor`.
+
 - **Hint when call traces are off.** The panel says when no query carries a backtrace and names the option to
   turn on (`doctrine.dbal.profiling_collect_backtrace: true`), instead of silently hiding the Trace button.
 
@@ -31,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The panel crashed with a 500** when Doctrine Doctor was off for a request (`enabled: false` or no activation
+  cookie). It now says it did not run, and which cookie was missing.
 - **The "N similar" badge icon was invisible** (white on white). It now takes the text colour and shows two
   stacked copies instead of a question mark.
 - Two naming-convention descriptions (foreign key, index) had no French translation; a dead key and two duplicated

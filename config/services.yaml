@@ -84,12 +84,28 @@ services:
             $dataCollectorHelpers: '@AhmedBhs\DoctrineDoctor\Collector\DataCollectorHelpers'
             $excludePaths: '%doctrine_doctor.analysis.exclude_paths%'
             $rowCounts: '@AhmedBhs\DoctrineDoctor\Collector\RowCount\RowCountRecorder'
+            $activation: '@AhmedBhs\DoctrineDoctor\Activation\RequestActivation'
         tags:
             - { name: data_collector, id: doctrine_doctor, template: '@doctrine_doctor/profiler/doctrine_doctor.html.twig', priority: 249 }
             - { name: kernel.reset, method: reset }
 
     # Rows returned by each SELECT: the profiler records the SQL, not the result size
+    # Per-request switch: with doctrine_doctor.activation_cookie set, only requests carrying that cookie run
+    AhmedBhs\DoctrineDoctor\Activation\RequestActivation:
+        arguments:
+            $cookie: '%doctrine_doctor.activation_cookie%'
+        tags:
+            - { name: kernel.reset, method: reset }
+
+    AhmedBhs\DoctrineDoctor\EventSubscriber\ActivationSubscriber:
+        arguments:
+            $activation: '@AhmedBhs\DoctrineDoctor\Activation\RequestActivation'
+        tags:
+            - { name: kernel.event_subscriber }
+
     AhmedBhs\DoctrineDoctor\Collector\RowCount\RowCountRecorder:
+        arguments:
+            $activation: '@AhmedBhs\DoctrineDoctor\Activation\RequestActivation'
         tags:
             - { name: kernel.reset, method: reset }
 

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Collector\RowCount;
 
+use AhmedBhs\DoctrineDoctor\Activation\RequestActivation;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -29,9 +30,14 @@ final class RowCountRecorder implements ResetInterface
     /** @var array<string, int> */
     private array $hydrated = [];
 
+    public function __construct(
+        private readonly ?RequestActivation $activation = null,
+    ) {
+    }
+
     public function start(string $connection, string $sql): ?RowCountEntry
     {
-        if ($this->total >= self::MAX_ENTRIES || 1 !== preg_match('/^\s*(\(\s*)*(SELECT|WITH)\b/i', $sql)) {
+        if (false === $this->activation?->isActive() || $this->total >= self::MAX_ENTRIES || 1 !== preg_match('/^\s*(\(\s*)*(SELECT|WITH)\b/i', $sql)) {
             return null;
         }
 
@@ -52,6 +58,10 @@ final class RowCountRecorder implements ResetInterface
 
     public function entityHydrated(string $table): void
     {
+        if (false === $this->activation?->isActive()) {
+            return;
+        }
+
         $table = strtolower($table);
         $this->hydrated[$table] = ($this->hydrated[$table] ?? 0) + 1;
     }

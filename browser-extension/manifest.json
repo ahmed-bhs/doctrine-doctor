@@ -1,0 +1,44 @@
+{
+    "manifest_version": 3,
+    "name": "Doctrine Doctor",
+    "version": "1.0.0",
+    "description": "Turns Doctrine Doctor on or off for the current site, with the activation cookie.",
+    "permissions": [
+        "cookies",
+        "tabs"
+    ],
+    "host_permissions": [
+        "http://*/*",
+        "https://*/*"
+    ],
+    "action": {
+        "default_title": "Doctrine Doctor: off",
+        "default_icon": {
+            "16": "icons/off-16.png",
+            "32": "icons/off-32.png",
+            "48": "icons/off-48.png"
+        }
+    },
+    "icons": {
+        "48": "icons/on-48.png",
+        "96": "icons/on-96.png",
+        "128": "icons/on-128.png"
+    },
+    "background": {
+        "scripts": [
+            "background.js"
+        ],
+        "service_worker": "background.js"
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "doctrine-doctor@ahmed-bhs.github.io",
+            "strict_min_version": "142.0",
+            "data_collection_permissions": {
+                "required": [
+                    "none"
+                ]
+            }
+        }
+    }
+}

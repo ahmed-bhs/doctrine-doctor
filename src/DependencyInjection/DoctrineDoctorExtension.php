@@ -38,7 +38,8 @@ class DoctrineDoctorExtension extends Extension implements PrependExtensionInter
         if ($container->hasExtension('twig')) {
             $container->prependExtensionConfig('twig', [
                 'paths' => [
-                    '%kernel.project_dir%/vendor/ahmed-bhs/doctrine-doctor/templates' => 'doctrine_doctor',
+                    // Where the bundle is, not where Composer would put it: it may be loaded from another directory.
+                    \dirname(__DIR__, 2) . '/templates' => 'doctrine_doctor',
                 ],
             ]);
         }
@@ -93,6 +94,7 @@ class DoctrineDoctorExtension extends Extension implements PrependExtensionInter
     {
         $containerBuilder->setParameter('doctrine_doctor.enabled', $config['enabled']);
         $containerBuilder->setParameter('doctrine_doctor.locale', $config['locale']);
+        $containerBuilder->setParameter('doctrine_doctor.activation_cookie', $config['activation_cookie']);
         $containerBuilder->setParameter('doctrine_doctor.profiler.show_debug_info', $config['profiler']['show_debug_info']);
         $containerBuilder->setParameter('doctrine_doctor.analysis.exclude_third_party_entities', $config['analysis']['exclude_third_party_entities']);
         $containerBuilder->setParameter('doctrine_doctor.analysis.exclude_paths', $config['analysis']['exclude_paths']);

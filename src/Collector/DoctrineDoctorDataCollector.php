@@ -95,6 +95,8 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
          */
         private readonly bool $enabled = true,
         private readonly ?RowCount\RowCountRecorder $rowCounts = null,
+        // Off for requests without the activation cookie, when one is configured
+        private readonly ?\AhmedBhs\DoctrineDoctor\Activation\RequestActivation $activation = null,
     ) {
         $this->analysisTiming = ($analysisTiming ?? AnalysisTiming::Auto)->resolve();
     }
@@ -119,8 +121,9 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
             ],
         ];
 
-        if (!$this->enabled) {
+        if (!$this->enabled || false === $this->activation?->isActive()) {
             $this->data['enabled'] = false;
+            $this->data['off_without_cookie'] = $this->enabled ? $this->activation?->cookieName() : null;
 
             return;
         }
@@ -393,6 +396,21 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
      * Returns queries stored during collect().
      *  OPTIMIZED: Returns generator to avoid memory copies
      */
+    public function isEnabled(): bool
+    {
+        return (bool) ($this->data['enabled'] ?? false);
+    }
+
+    /**
+     * The activation cookie the request lacked, when Doctrine Doctor was off only because of it.
+     */
+    public function getMissingActivationCookie(): ?string
+    {
+        $cookie = $this->data['off_without_cookie'] ?? null;
+
+        return is_string($cookie) ? $cookie : null;
+    }
+
     /**
      * False when queries were logged without a call stack: doctrine.dbal.profiling_collect_backtrace is off.
      */
