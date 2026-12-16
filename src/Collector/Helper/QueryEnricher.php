@@ -86,4 +86,17 @@ final readonly class QueryEnricher
 
         return $queries;
     }
+
+    /**
+     * True when at least one query carries a call stack, or when there is no query to tell:
+     * doctrine.dbal.profiling_collect_backtrace is on.
+     * @param array<mixed> $queries
+     */
+    public function backtracesCollected(array $queries): bool
+    {
+        if ([] === $queries) {
+            return true;
+        }
+        return array_any($queries, fn ($query) => is_array($query) && is_array($query['backtrace'] ?? null) && [] !== $query['backtrace']);
+    }
 }

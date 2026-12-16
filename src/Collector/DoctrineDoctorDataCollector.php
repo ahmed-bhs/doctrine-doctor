@@ -144,14 +144,7 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
             }
         }
 
-        $this->data['backtraces_collected'] = [] === $this->data['timeline_queries'];
-        foreach ($this->data['timeline_queries'] as $timelineQuery) {
-            if (is_array($timelineQuery) && is_array($timelineQuery['backtrace'] ?? null) && [] !== $timelineQuery['backtrace']) {
-                $this->data['backtraces_collected'] = true;
-
-                break;
-            }
-        }
+        $this->data['backtraces_collected'] = $enricher->backtracesCollected($this->data['timeline_queries']);
 
         if (AnalysisTiming::Request === $this->analysisTiming) {
             $this->analyze();

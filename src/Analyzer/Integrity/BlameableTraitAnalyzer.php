@@ -208,7 +208,7 @@ class BlameableTraitAnalyzer implements MetadataAnalyzerInterface
             'Entity <code>%s</code> has timestamp field(s) (%s) but no blameable field (missing: %s). ' .
             'The audit trail records when a row changed but not who changed it.',
             htmlspecialchars($shortClassName, ENT_QUOTES),
-            implode(', ', array_map(DescriptionHighlighter::code(...), array_map('strval', array_keys($timestampFields)))),
+            implode(', ', array_map(DescriptionHighlighter::code(...), array_map(strval(...), array_keys($timestampFields)))),
             implode(', ', array_map(DescriptionHighlighter::code(...), [...$missingFields, 'createdBy', 'updatedBy'])),
         );
 

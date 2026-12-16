@@ -802,9 +802,8 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
             $values['table'] = $table;
         }
 
-        if ('lookup' === $detectedType['type']) {
-            $values['column'] = $this->sqlExtractor->detectRepeatedLookupPattern($sql)['column'] ?? 'a column';
-        }
+        // Only the "lookup" origin names {column}; the others ignore it.
+        $values['column'] = $this->sqlExtractor->detectRepeatedLookupPattern($sql)['column'] ?? 'a column';
 
         // Each piece is translated on its own: the pieces are put together after translation.
         $description = DescriptionHighlighter::highlight(

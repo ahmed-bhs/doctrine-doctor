@@ -22,6 +22,9 @@ doctrine_doctor:
     # Enable or disable Doctrine Doctor
     enabled:              true
 
+    # Only record and analyze requests that carry this cookie, e.g. DOCTRINE_DOCTOR (set by the browser extension). Null: every request.
+    activation_cookie:    null
+
     # Language of titles, descriptions and suggestions: en or fr. Missing translations fall back to English.
     locale:               en
     analysis:

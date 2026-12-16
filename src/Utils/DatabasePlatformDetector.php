@@ -119,7 +119,7 @@ class DatabasePlatformDetector
     {
         try {
             // Try getServerVersion() first (available in both DBAL 2.x and 3.x)
-            if (is_callable([$this->connection, 'getServerVersion'])) {
+            if ($this->hasPublicServerVersion()) {
                 return $this->connection->getServerVersion();
             }
 
@@ -261,7 +261,7 @@ class DatabasePlatformDetector
     {
         try {
             // Try getServerVersion() first (available in both DBAL 2.x and 3.x)
-            if (is_callable([$this->connection, 'getServerVersion'])) {
+            if ($this->hasPublicServerVersion()) {
                 $version = $this->connection->getServerVersion();
                 return false !== stripos($version, 'mariadb');
             }
@@ -277,5 +277,14 @@ class DatabasePlatformDetector
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * DBAL 4 exposes getServerVersion(); in DBAL 3 it is private, and calling it throws.
+     */
+    private function hasPublicServerVersion(): bool
+    {
+        return method_exists($this->connection, 'getServerVersion')
+            && new \ReflectionMethod($this->connection, 'getServerVersion')->isPublic();
     }
 }
