@@ -266,7 +266,7 @@ class OrAcrossJoinedTablesAnalyzer implements AnalyzerInterface
 
         $issueData = new IssueData(
             type: IssueType::OR_ACROSS_JOINED_TABLES->value,
-            title: sprintf('OR Across Joined Tables (%s)', $tableList),
+            title: sprintf('Ugly OR Across Joined Tables (%s)', $tableList),
             description: sprintf(
                 'The WHERE combines with OR conditions on different joined tables (%s). '
                 . 'The database can only test it once the rows are joined, so no index on these tables narrows the join first.',

@@ -1095,7 +1095,7 @@ return [
     '<code>%s::$%s</code> is a boolean that also accepts NULL, so it has three states. Nothing says what NULL means (not answered yet, unknown, not applicable), and a check such as <code>if (!$%s)</code> reads it as false.' => '<code>%s::$%s</code> est un booléen qui accepte aussi NULL : il a donc trois états. Rien ne dit ce que NULL veut dire (pas encore répondu, inconnu, sans objet), et un test comme <code>if (!$%s)</code> le lit comme false.',
     'Entity on a View Without readOnly: %s' => 'Entité sur une vue sans readOnly : %s',
     '<code>%s</code> is mapped on <code>%s</code>, which is a view in the database, but the entity is not read-only. The unit of work still tracks its changes and sends an UPDATE at the next flush: the database rejects it, or, for a simple updatable view, writes it into the tables behind the view.' => '<code>%s</code> est mappée sur <code>%s</code>, qui est une vue dans la base, mais l\'entité n\'est pas en lecture seule. L\'unit of work suit quand même ses modifications et envoie un UPDATE au prochain flush : la base le refuse ou, pour une vue simple modifiable, l\'écrit dans les tables derrière la vue.',
-    'OR Across Joined Tables (%s)' => 'OR sur des tables jointes différentes (%s)',
+    'Ugly OR Across Joined Tables (%s)' => 'Ugly OR sur des tables jointes différentes (%s)',
     'Index %s on %s keeps %s%% of the rows it reads' => 'L\'index %s sur %s ne garde que %s %% des lignes qu\'il lit',
     'Cover the filtered columns of %s in one index' => 'Couvrir les colonnes filtrées de %s dans un seul index',
     'The WHERE combines with OR conditions on different joined tables (%s).' => 'Le WHERE combine avec OR des conditions sur des tables jointes différentes (%s).',

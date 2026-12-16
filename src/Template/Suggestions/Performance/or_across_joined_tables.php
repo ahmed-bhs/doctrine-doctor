@@ -19,7 +19,7 @@ ob_start();
 $qb-&gt;select('d')-&gt;from(Document::class, 'd')
    -&gt;leftJoin('d.shares', 's')
    -&gt;leftJoin('d.team', 't')-&gt;leftJoin('t.members', 'm')
-   -&gt;where('s.user = :user OR m.id = :user');
+   -&gt;where('s.user = :user OR m.id = :user'); //!
 
 // After
 $sharedWithUser = $em-&gt;createQueryBuilder()
