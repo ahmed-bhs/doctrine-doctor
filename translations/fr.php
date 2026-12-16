@@ -2269,4 +2269,5 @@ return [
     'Entity methods on a few fields: `SELECT PARTIAL e.{id, name}`. With native lazy objects (ORM 3.4+ on PHP 8.4), reading another field then costs one extra query per entity.' => 'Des méthodes de l\'entité sur quelques champs : `SELECT PARTIAL e.{id, name}`. Avec les native lazy objects (ORM 3.4+ sur PHP 8.4), lire un autre champ coûte alors une requête de plus par entité.',
     'Table <code>%s</code> uses collation <code>%s</code>.' => 'La table <code>%s</code> utilise la collation <code>%s</code>.',
     '<code>%s</code> calls %s.' => '<code>%s</code> appelle %s.',
+    'this line does the fix' => 'cette ligne fait la correction',
 ];
