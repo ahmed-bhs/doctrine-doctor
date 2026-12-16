@@ -2270,4 +2270,5 @@ return [
     'Table <code>%s</code> uses collation <code>%s</code>.' => 'La table <code>%s</code> utilise la collation <code>%s</code>.',
     '<code>%s</code> calls %s.' => '<code>%s</code> appelle %s.',
     'this line does the fix' => 'cette ligne fait la correction',
+    'this line causes it' => 'cette ligne pose problème',
 ];

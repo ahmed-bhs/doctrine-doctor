@@ -442,7 +442,93 @@
                 });
             }
 
-            // Hand-drawn note on the line After adds most: circle it, with a short note when there is room.
+            // Hand-drawn notes: on After, circle in green the line the fix adds most; on Before, circle in red the line it replaces.
+            var fixNotes = {
+                good: {{ 'this line does the fix'|dd_trans|json_encode|raw }},
+                bad: {{ 'this line causes it'|dd_trans|json_encode|raw }}
+            };
+            var ringPath = '<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M50 2C90 1 99 8 98 15S80 29 50 28 2 24 2 15 20 2 56 3"/></svg>';
+            var arrowPath = '<svg viewBox="0 0 28 14"><path d="M27 7C19 3 10 3 3 7"/><path d="M8 2L3 7l6 3"/></svg>';
+            var measureCanvas = null;
+
+            // Index of the line in `code` that `other` lacks and that brings the most new words (and, with byRisk, risky patterns), or -1.
+            function pickFixLine(code, other, byRisk) {
+                var lines = code.textContent.replace(/\n$/, '').split('\n');
+                var present = {}, known = {};
+                other.textContent.split('\n').forEach(function(line) { present[line.trim()] = true; });
+                (other.textContent.match(/[A-Za-z_]\w*/g) || []).forEach(function(word) { known[word.toLowerCase()] = true; });
+                var score = function(line) {
+                    var seen = {}, total = 0;
+                    (line.match(/[A-Za-z_]\w*\s*\(?/g) || []).forEach(function(token) {
+                        var word = token.replace(/[\s(]+$/, '').toLowerCase();
+                        if (known[word] || seen[word]) return;
+                        seen[word] = true;
+                        total += /\($/.test(token) || /^(?:in|join|where|index|limit|exists|select|find\w*|get\w*)$/.test(word) ? 2 : 1;
+                    });
+                    return total;
+                };
+                var risky = function(line) {
+                    return (line.match(/\b(?:join|foreach|for|while|flush|persist|find\w*|or|like|count|select|having|order\s+by|group\s+by)\b/gi) || []).length;
+                };
+                var best = -1, bestScore = 0;
+                lines.forEach(function(line, i) {
+                    if (!/[A-Za-z]/.test(line) || present[line.trim()] || /^\s*(?:\/\/|#|\/?\*|--)/.test(line)) return;
+                    var value = score(line) * 2 + (byRisk ? risky(line) : 0);
+                    if (value > bestScore) { best = i; bestScore = value; }
+                });
+                return { lines: lines, main: best };
+            }
+
+            function ringLine(code, pick, kind) {
+                var pre = code.parentElement;
+                var side = pre.parentElement;
+                var layer = document.createElement('div');
+                layer.className = 'dd-fix-layer dd-fix-' + kind;
+                layer.setAttribute('aria-hidden', 'true');
+                side.appendChild(layer);
+                var lines = pick.lines, main = pick.main;
+                var layout = function() {
+                    layer.textContent = '';
+                    if (!pre.clientWidth) return;
+                    var codeBox = code.getBoundingClientRect();
+                    var sideBox = side.getBoundingClientRect();
+                    var preBox = pre.getBoundingClientRect();
+                    var lh = codeBox.height / lines.length;
+                    var top = codeBox.top - sideBox.top;
+                    var left = codeBox.left - sideBox.left;
+                    var cs = window.getComputedStyle(code);
+                    measureCanvas = measureCanvas || document.createElement('canvas').getContext('2d');
+                    measureCanvas.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+                    var width = function(text) { return measureCanvas.measureText(text.replace(/\t/g, '    ')).width; };
+                    var place = function(el, x, y, w, h) {
+                        el.style.left = Math.round(x) + 'px';
+                        el.style.top = Math.round(y) + 'px';
+                        if (w) el.style.width = Math.round(w) + 'px';
+                        if (h) el.style.height = Math.round(h) + 'px';
+                        layer.appendChild(el);
+                    };
+                    var line = lines[main];
+                    var x = left + width(line.match(/^\s*/)[0]) - 10;
+                    var w = width(line.trim()) + 20;
+                    var visibleLeft = preBox.left - sideBox.left;
+                    var visibleRight = preBox.right - sideBox.left - 8;
+                    if (x < visibleLeft || x + w > visibleRight + 8) return;
+                    var ring = document.createElement('span');
+                    ring.className = 'dd-fix-ring';
+                    ring.innerHTML = ringPath;
+                    place(ring, x, top + main * lh - 3, w, lh + 6);
+                    var note = document.createElement('span');
+                    note.className = 'dd-fix-note';
+                    note.innerHTML = arrowPath;
+                    note.appendChild(document.createTextNode(fixNotes[kind]));
+                    place(note, x + w + 6, top + main * lh);
+                    if (x + w + 6 + note.offsetWidth > visibleRight) { note.remove(); return; }
+                    note.style.top = Math.round(top + main * lh + (lh - note.offsetHeight) / 2) + 'px';
+                };
+                new ResizeObserver(layout).observe(pre);
+                pre.addEventListener('scroll', layout, { passive: true });
+            }
+
             function annotateFixLines(root) {
                 if (typeof ResizeObserver === 'undefined') return;
                 root.querySelectorAll('.code-comparison:not([data-dd-fix])').forEach(function(comparison) {
@@ -450,75 +536,11 @@
                     var bad = comparison.querySelector(':scope > .comparison-bad pre code');
                     var good = comparison.querySelector(':scope > .comparison-good pre code');
                     if (!bad || !good) return;
-                    var before = {};
-                    bad.textContent.split('\n').forEach(function(line) { before[line.trim()] = true; });
-                    var lines = good.textContent.replace(/\n$/, '').split('\n');
-                    var added = [];
-                    lines.forEach(function(line, i) {
-                        if (/[A-Za-z]/.test(line) && !before[line.trim()]) added.push(i);
-                    });
-                    if (!added.length) return;
-                    var known = {};
-                    (bad.textContent.match(/[A-Za-z_]\w*/g) || []).forEach(function(word) { known[word.toLowerCase()] = true; });
-                    var score = function(line) {
-                        var seen = {}, total = 0;
-                        (line.match(/[A-Za-z_]\w*\s*\(?/g) || []).forEach(function(token) {
-                            var word = token.replace(/[\s(]+$/, '').toLowerCase();
-                            if (known[word] || seen[word]) return;
-                            seen[word] = true;
-                            total += /\($/.test(token) || /^(?:in|join|where|index|limit|exists)$/.test(word) ? 2 : 1;
-                        });
-                        return total;
-                    };
-                    var main = added.reduce(function(best, i) { return score(lines[i]) > score(lines[best]) ? i : best; }, added[0]);
-                    if (score(lines[main]) === 0) main = -1;
-
-                    var pre = good.parentElement;
-                    var side = pre.parentElement;
-                    var layer = document.createElement('div');
-                    layer.className = 'dd-fix-layer';
-                    layer.setAttribute('aria-hidden', 'true');
-                    side.appendChild(layer);
-                    var canvas = document.createElement('canvas').getContext('2d');
-
-                    var layout = function() {
-                        layer.innerHTML = '';
-                        if (!pre.clientWidth) return;
-                        var codeBox = good.getBoundingClientRect();
-                        var sideBox = side.getBoundingClientRect();
-                        var preBox = pre.getBoundingClientRect();
-                        var lh = codeBox.height / lines.length;
-                        var top = codeBox.top - sideBox.top;
-                        var left = codeBox.left - sideBox.left;
-                        var cs = window.getComputedStyle(good);
-                        canvas.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-                        var width = function(text) { return canvas.measureText(text.replace(/\t/g, '    ')).width; };
-                        var place = function(el, x, y, w, h) {
-                            el.style.left = Math.round(x) + 'px';
-                            el.style.top = Math.round(y) + 'px';
-                            if (w) el.style.width = Math.round(w) + 'px';
-                            if (h) el.style.height = Math.round(h) + 'px';
-                            layer.appendChild(el);
-                        };
-                        if (main < 0) return;
-                        var line = lines[main];
-                        var indent = width(line.match(/^\s*/)[0]);
-                        var x = left + indent - 10;
-                        var w = width(line.trim()) + 20;
-                        var ring = document.createElement('span');
-                        ring.className = 'dd-fix-ring';
-                        ring.innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M50 2C90 1 99 8 98 15S80 29 50 28 2 24 2 15 20 2 56 3"/></svg>';
-                        place(ring, x, top + main * lh - 4, w, lh + 8);
-                        var note = document.createElement('span');
-                        note.className = 'dd-fix-note';
-                        note.innerHTML = '<svg viewBox="0 0 28 14"><path d="M27 7C19 3 10 3 3 7"/><path d="M8 2L3 7l6 3"/></svg>' + {{ 'this line does the fix'|dd_trans|json_encode|raw }};
-                        place(note, x + w + 6, top + main * lh - 2);
-                        var visibleRight = preBox.right - sideBox.left - 8;
-                        if (x + w + 6 + note.offsetWidth > visibleRight || x < preBox.left - sideBox.left) note.remove();
-                        if (x + w > visibleRight + 8 || x < preBox.left - sideBox.left) ring.remove();
-                    };
-                    new ResizeObserver(layout).observe(pre);
-                    pre.addEventListener('scroll', layout, { passive: true });
+                    var fix = pickFixLine(good, bad);
+                    if (fix.main < 0) return;
+                    ringLine(good, fix, 'good');
+                    var cause = pickFixLine(bad, good, true);
+                    if (cause.main >= 0) ringLine(bad, cause, 'bad');
                 });
             }
 

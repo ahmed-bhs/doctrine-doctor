@@ -6024,16 +6024,22 @@
         #collector-content .code-comparison .comparison-side { position: relative; }
         #collector-content .dd-fix-layer { position: absolute; inset: 0; pointer-events: none; }
         #collector-content .code-comparison[data-view="bad"] .comparison-good .dd-fix-layer { display: none; }
+        #collector-content .code-comparison[data-view="good"] .comparison-bad .dd-fix-layer { display: none; }
+        #collector-content .dd-fix-bad .dd-fix-note { color: #b91c1c; }
+        #collector-content .dd-fix-bad .dd-fix-ring svg { stroke: #dc2626; }
+        .theme-dark #collector-content .dd-fix-bad .dd-fix-note { color: #f87171; }
+        .theme-dark #collector-content .dd-fix-bad .dd-fix-ring svg { stroke: #f87171; }
         #collector-content .dd-fix-layer > * { position: absolute; }
         #collector-content .dd-fix-ring svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #16a34a; stroke-width: 1.6px; stroke-linecap: round; }
         #collector-content .dd-fix-note {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             white-space: nowrap;
-            font: 15px/1.2 Caveat, "Comic Neue", "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive;
-            color: #16a34a;
+            font: 500 15px/1 "DD Hand", Caveat, cursive;
+            letter-spacing: .01em;
+            color: #15803d;
         }
-        #collector-content .dd-fix-note svg { width: 24px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; }
+        #collector-content .dd-fix-note svg { width: 18px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; }
         .theme-dark #collector-content .dd-fix-note,
         .theme-dark #collector-content .dd-fix-ring svg { color: #4ade80; stroke: #4ade80; }
