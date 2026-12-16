@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.24.1] - 2026-12-16
+
+### Fixed
+
+- **CI back to green.** The DBAL 3 check for a public `getServerVersion()` uses reflection, two classes are back
+  under the complexity limit, and the configuration reference lists `activation_cookie`. No behaviour change.
+
 ## [2.24.0] - 2026-12-16
 
 ### Added
