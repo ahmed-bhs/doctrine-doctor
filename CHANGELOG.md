@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-12-16
+
+### Added
+
+- **Hand-written notes in the suggestions.** The Before tab circles in red the line that causes the problem, the
+  After tab circles in green the line that does the fix. A template can name that line with a trailing `//!`,
+  which never shows in the panel, the CLI or copied code.
+
+### Changed
+
+- **A calmer suggestion panel.** A curved arrow leads from the fix button to the open suggestion, a dotted rail
+  runs along it, and Export JSON is a flat button with an icon.
+
 ## [2.24.1] - 2026-12-16
 
 ### Fixed
