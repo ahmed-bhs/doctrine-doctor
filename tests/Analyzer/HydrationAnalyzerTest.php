@@ -248,7 +248,7 @@ final class HydrationAnalyzerTest extends TestCase
         // Assert
         $issue = $issues->toArray()[0];
         self::assertStringContainsString('99', $issue->getDescription());
-        self::assertStringContainsString('threshold', $issue->getDescription());
+        self::assertStringContainsString('flagged above', $issue->getDescription());
     }
 
     #[Test]

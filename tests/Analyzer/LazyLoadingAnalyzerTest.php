@@ -297,7 +297,7 @@ final class LazyLoadingAnalyzerTest extends TestCase
         $issuesArray = $issues->toArray();
         $description = $issuesArray[0]->getDescription();
 
-        self::assertStringContainsString('threshold', strtolower($description));
+        self::assertStringContainsString('flagged from', strtolower($description));
         self::assertStringContainsString('10', $description);
     }
 

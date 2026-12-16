@@ -74,7 +74,7 @@ class HydrationAnalyzer implements AnalyzerInterface
                             title: sprintf('Excessive Hydration: %d rows', $rowCount),
                             description: DescriptionHighlighter::highlight(
                                 // Whole sentences per branch, so each one has its translation.
-                                (null === $queryData->rowCount ? 'The query fetches up to {count} rows (threshold: {threshold}). ' : 'The query returned {count} rows (threshold: {threshold}). ')
+                                (null === $queryData->rowCount ? 'The query fetches up to {count} rows (flagged above {threshold}). ' : 'The query returned {count} rows (flagged above {threshold}). ')
                                 . 'Each row becomes an object that Doctrine hydrates and tracks in memory.',
                                 [
                                     'count' => $rowCount,

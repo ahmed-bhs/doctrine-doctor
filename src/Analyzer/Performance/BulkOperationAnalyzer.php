@@ -71,7 +71,7 @@ class BulkOperationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
                             type: IssueType::BULK_OPERATION->value,
                             title: sprintf('Inefficient Bulk Operations: %d %s on %s', $bulkOperation['count'], $bulkOperation['type'], $bulkOperation['table']),
                             description: DescriptionHighlighter::highlight(
-                                '{count} individual {type} queries ran on table {table} (threshold: {threshold}). ' .
+                                '{count} individual {type} queries ran on table {table} (flagged from {threshold}). ' .
                                 'Each row costs its own statement and round trip, where one batched statement would do.',
                                 [
                                     'count' => $bulkOperation['count'],

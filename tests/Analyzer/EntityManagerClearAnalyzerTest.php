@@ -285,7 +285,7 @@ final class EntityManagerClearAnalyzerTest extends TestCase
         $description = $issuesArray[0]->getDescription();
 
         self::assertStringContainsString('20', $description, 'Should mention threshold value');
-        self::assertStringContainsString('threshold', strtolower($description));
+        self::assertStringContainsString('flagged from', strtolower($description));
     }
 
     #[Test]

@@ -114,7 +114,7 @@ class EntityManagerClearAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\An
                                 type: IssueType::ENTITY_MANAGER_CLEAR->value,
                                 title: sprintf('Memory Leak Risk: %d operations on %s', $count, $table),
                                 description: DescriptionHighlighter::highlight(
-                                    '{count} sequential INSERT/UPDATE/DELETE operations ran on table {table} without {clearMethod} (threshold: {threshold}). ' .
+                                    '{count} sequential INSERT/UPDATE/DELETE operations ran on table {table} without {clearMethod} (flagged from {threshold}). ' .
                                     'Every entity stays managed by the unit of work, so memory and flush time grow with the batch.',
                                     [
                                         'count' => $count,

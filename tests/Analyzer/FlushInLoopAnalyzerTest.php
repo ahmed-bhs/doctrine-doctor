@@ -376,7 +376,7 @@ final class FlushInLoopAnalyzerTest extends TestCase
         $issuesArray = $issues->toArray();
         $description = $issuesArray[0]->getDescription();
 
-        self::assertStringContainsString('threshold', strtolower($description));
+        self::assertStringContainsString('flagged from', strtolower($description));
     }
 
     #[Test]

@@ -72,7 +72,7 @@ class LazyLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerI
                             type: IssueType::LAZY_LOADING->value,
                             title: sprintf('Lazy Loading in Loop: %d queries on %s', $lazyLoadPattern['count'], $lazyLoadPattern['entity']),
                             description: DescriptionHighlighter::highlight(
-                                '{count} lazy-loaded queries ran one after another for entity {entity} (relation: {relation}, threshold: {threshold}). ' .
+                                '{count} lazy-loaded queries ran one after another for entity {entity} (relation: {relation}, flagged from {threshold}). ' .
                                 'Each access to the relation in the loop costs one more query.',
                                 [
                                     'count' => $lazyLoadPattern['count'],

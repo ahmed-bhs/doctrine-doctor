@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "Ugly OR Across Joined Tables" issue is now "OR Across Joined Tables".
 - French texts say "hydratation" instead of the anglicism "hydration".
 - README screenshot shows the current panel.
+- **Thresholds say what they do.** "(threshold: 4)" read as "still fine at 4" while the issue fires at 4. Texts now
+  say "flagged from 4" (`>=`) or "flagged above 100" (`>`), and the eager-loading text explains why it fires early:
+  dev data rarely shows what extra JOINs cost in production.
 
 ### Fixed
 

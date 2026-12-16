@@ -59,7 +59,7 @@ class FindAllAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInter
 
                         $description = $isKnownCount
                             ? DescriptionHighlighter::highlight(
-                                'A query without {where} or {limit} returned {count} rows (threshold: {threshold}). ' .
+                                'A query without {where} or {limit} returned {count} rows (flagged above {threshold}). ' .
                                 'Every row is hydrated into memory, so memory and response time grow with the table.',
                                 [
                                     'where' => 'WHERE',

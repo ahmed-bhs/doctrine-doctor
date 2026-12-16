@@ -67,8 +67,8 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                             type: IssueType::EAGER_LOADING->value,
                             title: sprintf('Excessive Eager Loading: %d JOINs', $joinCount),
                             description: DescriptionHighlighter::highlight(
-                                'The query has {count} JOINs (threshold: {threshold}). '
-                                . 'Each joined collection multiplies the rows returned, which can turn into a cartesian product.',
+                                'The query has {count} JOINs (flagged from {threshold}). '
+                                . 'Each joined collection multiplies the rows returned, and dev data rarely shows what this costs in production.',
                                 [
                                     'count' => $joinCount,
                                     'threshold' => $this->joinThreshold,

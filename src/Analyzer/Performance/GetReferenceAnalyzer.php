@@ -140,7 +140,7 @@ class GetReferenceAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                             type: IssueType::LAZY_LOADING->value,
                             title: sprintf('Lazy Loading Detected: %d queries triggered', $totalCount),
                             description: DescriptionHighlighter::highlight(
-                                '{count} lazy loading queries ran on {tableCount} table(s): {tables} (threshold: {threshold}). ' .
+                                '{count} lazy loading queries ran on {tableCount} table(s): {tables} (flagged from {threshold}). ' .
                                 'Each relation accessed in code or templates triggered its own query instead of being loaded with the parent.',
                                 [
                                     'count' => $totalCount,
@@ -174,7 +174,7 @@ class GetReferenceAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                             type: IssueType::GET_REFERENCE->value,
                             title: sprintf('Inefficient Entity Loading: %d find() queries detected', $totalCount),
                             description: DescriptionHighlighter::highlight(
-                                '{count} {find} calls ran SELECT by ID queries on {tableCount} table(s): {tables} (threshold: {threshold}). ' .
+                                '{count} {find} calls ran SELECT by ID queries on {tableCount} table(s): {tables} (flagged from {threshold}). ' .
                                 'When the entity only sets an association, each query loads a row that {getReference} would not need.',
                                 [
                                     'count' => $totalCount,

@@ -271,7 +271,7 @@ final class GetReferenceAnalyzerTest extends TestCase
         self::assertCount(1, $issues);
         $issue = $issues->toArray()[0];
 
-        self::assertStringContainsString('threshold', $issue->getDescription());
+        self::assertStringContainsString('flagged from', $issue->getDescription());
         self::assertStringContainsString('2', $issue->getDescription());
     }
 

@@ -381,7 +381,7 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
     private function createLongTransactionIssue(QueryData $queryData, float $duration): IssueInterface
     {
         $description = sprintf(
-            'Transaction held open for %.2fs (threshold: %.2fs). '
+            'Transaction held open for %.2fs (flagged above %.2fs). '
             . 'Its locks block concurrent queries for that long, which raises latency and deadlock risk.',
             $duration,
             $this->maxTransactionDuration,

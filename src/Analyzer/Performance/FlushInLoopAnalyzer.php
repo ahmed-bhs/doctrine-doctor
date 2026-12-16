@@ -78,7 +78,7 @@ class FlushInLoopAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerI
                             type: IssueType::FLUSH_IN_LOOP->value,
                             title: sprintf('Flush in Loop: %d flush() calls', $flushCount),
                             description: DescriptionHighlighter::highlight(
-                                '{flushCount} {flushMethod} calls ran in a loop, with {avgOps} operations between flushes on average (threshold: {threshold}). ' .
+                                '{flushCount} {flushMethod} calls ran in a loop, with {avgOps} operations between flushes on average (flagged from {threshold}). ' .
                                 'Each flush computes the change set of every managed entity and opens its own transaction.',
                                 [
                                     'flushCount' => (string) $flushCount,

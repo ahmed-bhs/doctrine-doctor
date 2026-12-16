@@ -256,11 +256,11 @@ final class EagerLoadingAnalyzerTest extends TestCase
         // Act
         $issues = $this->analyzer->analyze($queries);
 
-        // Assert: Description should mention cartesian product
+        // Assert: Description should explain why the rows multiply
         $issuesArray = $issues->toArray();
         $description = $issuesArray[0]->getDescription();
 
-        self::assertStringContainsString('cartesian product', strtolower($description));
+        self::assertStringContainsString('rows returned', strtolower($description));
     }
 
     #[Test]
@@ -285,7 +285,7 @@ final class EagerLoadingAnalyzerTest extends TestCase
         $issuesArray = $issues->toArray();
         $description = $issuesArray[0]->getDescription();
 
-        self::assertStringContainsString('threshold', strtolower($description));
+        self::assertStringContainsString('flagged from', strtolower($description));
         self::assertStringContainsString('4', $description);
     }
 
