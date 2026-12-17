@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `filter()` and the like is marked as the loop, and a form option such as `choice_label` or `choice_attr` as called for
   each choice.
 - **A missing version field points to the code that writes the entity.** The finding had no trace.
+- **A LIKE finding marks the LIKE filter only**, not every condition of the query. All of them are still marked when
+  none is written with LIKE.
 
 ### Fixed
 

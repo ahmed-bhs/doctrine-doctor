@@ -41,6 +41,11 @@ final readonly class CodeExcerpt
     // Form options whose callback Symfony calls once per choice.
     private const array CHOICE_CALLBACKS = ['choice_label', 'choice_attr', 'choice_value', 'choice_filter', 'group_by', 'preferred_choices', 'choice_translation_parameters'];
 
+    // Findings about one kind of condition: the filters that hold it, when one does.
+    private const array NARROWER = [
+        '/LIKE/' => '/\bLIKE\b|->\s*like\(/i',
+    ];
+
     private const string REPEATED = '/N\+1|Lazy Loading|Loop|Frequent Query|Full Entity Loading/i';
 
     private SourceFiles $files;
@@ -118,6 +123,12 @@ final readonly class CodeExcerpt
                     $clauses[$key] ??= ['key' => $key, 'frame' => $range['frame'], 'file' => $range['file'], 'line' => $number, 'text' => $match[0][0], 'at' => $match[0][1]];
                 }
             }
+        }
+
+        $narrower = array_find(self::NARROWER, static fn (string $pattern, string $finding): bool => 1 === preg_match($finding, $title));
+        if (null !== $narrower) {
+            $matching = array_filter($clauses, fn (array $clause): bool => 1 === preg_match($narrower, $this->lines($clause['file'])[$clause['line'] - 1]));
+            $clauses = [] === $matching ? $clauses : $matching;
         }
 
         $causes = [];

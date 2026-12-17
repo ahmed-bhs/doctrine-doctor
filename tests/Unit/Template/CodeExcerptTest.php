@@ -121,6 +121,22 @@ final class CodeExcerptTest extends TestCase
     }
 
     #[Test]
+    public function it_shows_only_the_like_filter_for_a_finding_about_like(): void
+    {
+        $code = <<<'PHP'
+            <?php
+            $users = $this->createQueryBuilder('u')
+                ->where('u.enabled = true')
+                ->andWhere('u.roles LIKE :role')
+                ->andWhere('u.group = :group')
+                ->getQuery()
+                ->getResult();
+            PHP;
+
+        self::assertSame(["->andWhere('u.roles LIKE :role')"], $this->causes($code, '->getResult()', 'getResult', 'LIKE Pattern Prevents Index Usage (5.19ms)'));
+    }
+
+    #[Test]
     public function it_follows_the_variable_that_holds_the_sql(): void
     {
         self::assertSame(["\$sql .= ' LEFT JOIN b ON b.a_id = a.id';"], $this->causes(self::REPOSITORY, 'executeQuery($sql)', 'executeQuery', 'Unused JOIN Detected'));
