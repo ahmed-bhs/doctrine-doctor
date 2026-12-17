@@ -93,9 +93,7 @@ final readonly class IssueDeduplicator
         $type = $issue->getType();
         $title = $issue->getTitle();
         $description = $issue->getDescription();
-        // Grouped by title and table: their SQL would fold them into a "Too Many JOINs" on the same query, which
-        // outranks them and would hide a critical finding.
-        $sql = \in_array($type, self::TYPES_NOT_GROUPED_BY_SQL, true) ? '' : $this->extractSqlFromIssue($issue);
+        $sql = $this->extractSqlFromIssue($issue);
         $entityOrTable = $this->extractEntityOrTable($title, $description, $sql);
 
         // Special handling: Issues that should NEVER be grouped together
@@ -245,6 +243,12 @@ final readonly class IssueDeduplicator
      */
     private function extractSqlFromIssue(IssueInterface $issue): string
     {
+        // Grouped by title and table: their SQL would fold them into a "Too Many JOINs" on the same query, which
+        // outranks them and would hide a critical finding.
+        if (\in_array($issue->getType(), self::TYPES_NOT_GROUPED_BY_SQL, true)) {
+            return '';
+        }
+
         $queries = $issue->getQueries();
 
         if (0 === count($queries)) {
