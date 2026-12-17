@@ -189,4 +189,19 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
             self::assertStringContainsString('ORM\Version', $code);
         }
     }
+
+    #[Test]
+    public function it_points_to_the_code_that_writes_the_entity(): void
+    {
+        $flush = [['file' => '/app/src/Controller/AccountController.php', 'line' => 42, 'class' => \Doctrine\ORM\EntityManager::class, 'function' => 'flush']];
+        $queries = QueryDataBuilder::create()
+            ->addQueryWithBacktrace('UPDATE AccountNoVersion SET email = ? WHERE id = 1', $flush)
+            ->addQueryWithBacktrace('UPDATE AccountNoVersion SET balance = ? WHERE id = 1', $flush)
+            ->build();
+
+        $issues = $this->analyzer->analyze($queries)->toArray();
+
+        self::assertCount(1, $issues);
+        self::assertSame($flush, $issues[0]->getBacktrace());
+    }
 }

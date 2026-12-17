@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The trace underlines the call, not the rest of its line.** `foreach ($query->getResult() as $user) {` underlined
+  everything after `getResult`. A magic finder such as `findOneByToken()` and a `count()` that loads a collection are
+  underlined too; they were not found.
+- **The trace shows what repeats the query when no loop is written.** A callback given to `map()`, `array_map()`,
+  `filter()` and the like is marked as the loop, and a form option such as `choice_label` or `choice_attr` as called for
+  each choice.
+- **A missing version field points to the code that writes the entity.** The finding had no trace.
+
 ### Fixed
 
 False positives found by running the analysis on every request of a real application's Behat suite.
@@ -28,6 +38,8 @@ False positives found by running the analysis on every request of a real applica
   request loads the entities it works on. Only a table loaded by id again and again is reported.
 - **The `doctrine-doctor-issues` tool is found by AI Mate 0.13 and later**, which discover `#[MateTool]` instead of
   `#[McpTool]`. Both are declared.
+- **A large Twig template is found again in the trace.** Its compiled file copies the template source, and reading
+  it exhausted the regex engine: the trace stopped at the controller that renders it.
 
 ## [2.26.0] - 2026-12-17
 

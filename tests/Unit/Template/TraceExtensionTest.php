@@ -65,4 +65,25 @@ final class TraceExtensionTest extends TestCase
         self::assertCount(2, $frames);
         self::assertSame(['file' => '/app/templates/order/index.html.twig', 'line' => 12, 'method' => null, 'call' => 'getCustomer', 'app' => true], $frames[0]);
     }
+
+    #[Test]
+    public function it_points_to_a_large_twig_template(): void
+    {
+        // The template source is copied into the compiled file: a long one must not exhaust the regex engine.
+        $source = str_repeat("{% for order in orders %}<td>{{ order.customer.name }}</td>\\n{% endfor %}\\n", 2000);
+        $compiled = sys_get_temp_dir() . '/dd_twig_' . uniqid() . '.php';
+        file_put_contents($compiled, "<?php\n// line 7\nyield \$order->getCustomer();\nreturn new Source(\"" . $source . "\", \"order/index.html.twig\", \"/app/templates/order/index.html.twig\");\n");
+
+        try {
+            $frames = TraceExtension::frames([
+                ['file' => $compiled, 'line' => 3, 'class' => 'App\Entity\Order', 'function' => 'getCustomer'],
+                ['file' => '/app/src/Controller/OrderController.php', 'line' => 40, 'function' => 'render'],
+            ]);
+        } finally {
+            unlink($compiled);
+        }
+
+        self::assertSame('/app/templates/order/index.html.twig', $frames[0]['file']);
+        self::assertSame(7, $frames[0]['line']);
+    }
 }

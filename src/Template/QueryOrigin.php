@@ -90,12 +90,27 @@ final class QueryOrigin
 
     public function callAt(string $file, int $line, ?string $call): Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|null
     {
+        // A Doctrine magic finder reaches the trace as __call: findOneByToken() is the call written.
+        $magic = \in_array(strtolower((string) $call), ['__call', '__callstatic'], true);
         $node = $this->finder->findFirst($this->files->tree($file), fn (Node $node): bool => $this->isCall($node)
             && $node->name instanceof Node\Identifier
             && $line === $node->name->getStartLine()
-            && 0 === strcasecmp((string) $call, $node->name->toString()));
+            && ($magic ? 1 === preg_match('/^(?:findBy|findOneBy|countBy)\w/i', $node->name->toString()) : 0 === strcasecmp((string) $call, $node->name->toString())));
 
         return $this->isCall($node) ? $node : null;
+    }
+
+    /**
+     * A function such as count() that loads a collection.
+     */
+    public function functionCallAt(string $file, int $line, ?string $function): ?Expr\FuncCall
+    {
+        $node = $this->finder->findFirst($this->files->tree($file), static fn (Node $node): bool => $node instanceof Expr\FuncCall
+            && $node->name instanceof Node\Name
+            && $line === $node->name->getStartLine()
+            && 0 === strcasecmp((string) $function, $node->name->getLast()));
+
+        return $node instanceof Expr\FuncCall ? $node : null;
     }
 
     /**

@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Template;
 
 use AhmedBhs\DoctrineDoctor\Translation\Translator;
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 
 /**
@@ -33,6 +34,12 @@ final readonly class CodeExcerpt
         '/ORDER BY/' => ['/->\s*(?i:(?:add)?orderBy)\(.*|\b(?i:ORDER BY)\b.*/', 'Sorts here'],
         '/JOIN|Eager/' => ['/->\s*(?i:(?!find|get|has|is)\w*join\w*)\(.*|\b(?:JOIN|(?i:(?:left|inner)\s+join))\b.*/', 'Adds a JOIN'],
     ];
+
+    // Calls that run their callback once per element.
+    private const array ITERATING = ['array_map', 'array_filter', 'array_walk', 'array_reduce', 'usort', 'uasort', 'uksort', 'map', 'filter', 'forall', 'foreach', 'each', 'reduce', 'exists', 'partition', 'findfirst'];
+
+    // Form options whose callback Symfony calls once per choice.
+    private const array CHOICE_CALLBACKS = ['choice_label', 'choice_attr', 'choice_value', 'choice_filter', 'group_by', 'preferred_choices', 'choice_translation_parameters'];
 
     private const string REPEATED = '/N\+1|Lazy Loading|Loop|Frequent Query|Full Entity Loading/i';
 
@@ -62,14 +69,16 @@ final readonly class CodeExcerpt
         foreach ($application as $index => $frame) {
             ['file' => $file, 'line' => $line] = $frame;
             $lines = $this->lines($file);
-            $call = $this->origin->callAt($file, $line, $frame['call']);
+            $call = $this->origin->callAt($file, $line, $frame['call']) ?? $this->origin->functionCallAt($file, $line, $frame['call']);
             $start = $call instanceof Node ? $call->name->getStartFilePos() - $this->offset($lines, $line) : null;
+            // The call ends at its closing parenthesis, or goes on below: the line is underlined to its end then.
+            $end = $call instanceof Node ? $call->getEndFilePos() + 1 - $this->offset($lines, $line) : null;
             // line => [start, end, note]: the part to underline, in bytes from the start of the line.
-            $marks = [$line => [...$this->span($lines[$line - 1], $start), $runsQuery && $index === array_key_first($application) ? 'Runs the query' : null]] + ($causes[$index][$file] ?? []);
+            $marks = [$line => [...$this->span($lines[$line - 1], $start, $end), $runsQuery && $index === array_key_first($application) ? 'Runs the query' : null]] + ($causes[$index][$file] ?? []);
 
             $loop = 1 === preg_match(self::REPEATED, $title) ? $this->loop($file, $line) : null;
             if (null !== $loop) {
-                $marks += [$loop => [...$this->span($lines[$loop - 1], null), 'Loop']];
+                $marks += [$loop[0] => [...$this->span($lines[$loop[0] - 1], null), $loop[1]]];
             }
 
             $excerpts[$index] = [['file' => $file, 'line' => $line, 'html' => $this->html($file, $line, $marks)]];
@@ -168,18 +177,53 @@ final readonly class CodeExcerpt
         return explode("\n", $this->files->code($file));
     }
 
-    private function loop(string $file, int $line): ?int
+    /**
+     * The innermost code that repeats this line: a loop statement, a call that runs a callback for each element,
+     * or a form option whose callback runs for each choice.
+     *
+     * @return array{0: int, 1: string}|null line and note
+     */
+    private function loop(string $file, int $line): ?array
     {
         if ([] === $this->files->tree($file)) {
-            return $this->twigLoop($this->lines($file), $line);
+            $twig = $this->twigLoop($this->lines($file), $line);
+
+            return null === $twig ? null : [$twig, 'Loop'];
         }
 
-        $loops = array_filter(
-            $this->files->around($file, $line, Stmt::class),
-            static fn (Stmt $node): bool => ($node instanceof Stmt\Foreach_ || $node instanceof Stmt\For_ || $node instanceof Stmt\While_ || $node instanceof Stmt\Do_) && $node->getStartLine() < $line,
-        );
+        $found = [];
+        foreach ($this->files->around($file, $line, Stmt::class) as $node) {
+            if (($node instanceof Stmt\Foreach_ || $node instanceof Stmt\For_ || $node instanceof Stmt\While_ || $node instanceof Stmt\Do_) && $node->getStartLine() < $line) {
+                $found[] = [$node->getStartLine(), 'Loop'];
+            }
+        }
 
-        return [] === $loops ? null : end($loops)->getStartLine();
+        foreach ($this->files->around($file, $line, Expr\CallLike::class) as $call) {
+            $name = match (true) {
+                $call instanceof Expr\FuncCall && $call->name instanceof Node\Name => $call->name->getLast(),
+                ($call instanceof Expr\MethodCall || $call instanceof Expr\NullsafeMethodCall || $call instanceof Expr\StaticCall) && $call->name instanceof Node\Identifier => $call->name->toString(),
+                default => null,
+            };
+            if (null !== $name && \in_array(strtolower($name), self::ITERATING, true) && !$call->isFirstClassCallable()
+                && [] !== array_filter($call->getArgs(), fn (Node\Arg $argument): bool => $this->wraps($argument->value, $line))) {
+                $found[] = [$call->getStartLine(), 'Loop'];
+            }
+        }
+
+        foreach ($this->files->around($file, $line, Node\ArrayItem::class) as $item) {
+            if ($item->key instanceof Node\Scalar\String_ && \in_array($item->key->value, self::CHOICE_CALLBACKS, true) && $this->wraps($item->value, $line)) {
+                $found[] = [$item->getStartLine(), 'Called for each choice'];
+            }
+        }
+
+        usort($found, static fn (array $first, array $second): int => $second[0] <=> $first[0]);
+
+        return $found[0] ?? null;
+    }
+
+    private function wraps(Node $node, int $line): bool
+    {
+        return ($node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction) && $node->getStartLine() < $line && $line <= $node->getEndLine();
     }
 
     /**
@@ -211,9 +255,11 @@ final readonly class CodeExcerpt
     /**
      * @return array{0: int, 1: int}
      */
-    private function span(string $text, ?int $start): array
+    private function span(string $text, ?int $start, ?int $end = null): array
     {
-        return [$start ?? \strlen($text) - \strlen(ltrim($text)), \strlen(rtrim($text))];
+        $lineEnd = \strlen(rtrim($text));
+
+        return [$start ?? \strlen($text) - \strlen(ltrim($text)), null !== $end && $end > 0 ? min($end, $lineEnd) : $lineEnd];
     }
 
     /**

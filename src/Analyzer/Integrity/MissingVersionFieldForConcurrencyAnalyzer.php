@@ -202,6 +202,8 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
             ),
             severity: Severity::warning(),
             queries: $queries,
+            // The code that writes the entity: where a concurrent request can overwrite it.
+            backtrace: $queries[0]->backtrace ?? null,
             suggestion: $this->suggestionFactory->createFromTemplate(
                 templateName: 'Integrity/missing_version_field_for_concurrency',
                 context: [

@@ -81,7 +81,7 @@ final class CodeExcerptTest extends TestCase
     {
         $html = $this->render(self::REPOSITORY, 'return $query->getResult()', 'getResult', 'Slow Query');
 
-        self::assertMatchesRegularExpression('#<li value="21" class="selected"><code>.*-&gt;<u>getResult\(\);</u></code><small>Runs the query</small></li>#', $html);
+        self::assertMatchesRegularExpression('#<li value="21" class="selected"><code>.*-&gt;<u>getResult\(\)</u>;</code><small>Runs the query</small></li>#', $html);
         self::assertStringNotContainsString('dd-code-cause', $html);
     }
 
@@ -172,6 +172,42 @@ final class CodeExcerptTest extends TestCase
     }
 
     #[Test]
+    public function it_underlines_the_call_only_not_the_rest_of_the_line(): void
+    {
+        $code = "<?php\nforeach (\$query->getQuery()->getResult() as \$user) {\n}\n";
+        $html = $this->render($code, 'foreach', 'getResult', 'Slow Query');
+
+        self::assertStringContainsString('<u>getResult()</u> as', html_entity_decode(strip_tags($html, '<u>'), ENT_QUOTES));
+    }
+
+    #[Test]
+    public function it_underlines_to_the_end_of_the_line_a_call_that_goes_on(): void
+    {
+        $code = "<?php\n\$rows = \$repository->findBy(\n    ['enabled' => true],\n);\n";
+        $html = $this->render($code, '$rows', 'findBy', 'Slow Query');
+
+        self::assertStringContainsString('<u>findBy(</u>', html_entity_decode(strip_tags($html, '<u>'), ENT_QUOTES));
+    }
+
+    #[Test]
+    public function it_underlines_a_magic_finder_reached_through_call(): void
+    {
+        $code = "<?php\n\$report = \$em->getRepository(Report::class)->findOneByToken(\$token);\n";
+        $html = $this->render($code, '$report', '__call', 'Slow Query');
+
+        self::assertStringContainsString('<u>findOneByToken($token)</u>;', html_entity_decode(strip_tags($html, '<u>'), ENT_QUOTES));
+    }
+
+    #[Test]
+    public function it_underlines_a_count_that_loads_a_collection(): void
+    {
+        $code = "<?php\nreturn 0 < count(\$this->acts) ? 'a' : '';\n";
+        $html = $this->render($code, 'return', 'count', 'Lazy Loading');
+
+        self::assertStringContainsString('<u>count($this->acts)</u> ?', html_entity_decode(strip_tags($html, '<u>'), ENT_QUOTES));
+    }
+
+    #[Test]
     public function it_shows_the_loop_that_repeats_a_query(): void
     {
         $code = <<<'PHP'
@@ -188,6 +224,37 @@ final class CodeExcerptTest extends TestCase
             PHP;
 
         self::assertSame(['foreach ($orders as $order) {'], $this->causes($code, 'getCustomer', 'getName', 'N+1 Query Detected: 12 queries'));
+    }
+
+    #[Test]
+    public function it_shows_the_call_that_runs_a_callback_for_each_element(): void
+    {
+        $code = <<<'PHP'
+            <?php
+            return $collection->map(function ($item) use ($user) {
+                $a = 1;
+                return $this->repository->findOneBy(['user' => $user, 'hospital' => $item]);
+            });
+            PHP;
+
+        self::assertSame(['return $collection->map(function ($item) use ($user) {'], $this->causes($code, 'findOneBy', 'findOneBy', 'N+1 Query Detected: 7 queries'));
+    }
+
+    #[Test]
+    public function it_shows_the_form_option_whose_callback_runs_for_each_choice(): void
+    {
+        $code = <<<'PHP'
+            <?php
+            $builder->add('roles', EntityType::class, [
+                'choices' => $roles,
+                'choice_label' => function (Role $role) {
+                    return $role->getAppRole()->getAppName();
+                },
+            ]);
+            PHP;
+        $html = $this->render($code, 'getAppName', 'getAppName', 'N+1 Query Detected: 14 queries');
+
+        self::assertMatchesRegularExpression("#<li value=\"4\" class=\"dd-code-cause\"><code>.*choice_label.*</code><small>Called for each choice</small>#", $html);
     }
 
     #[Test]

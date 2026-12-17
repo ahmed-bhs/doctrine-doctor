@@ -1816,6 +1816,7 @@ return [
     'Filters here' => 'Filtre ici',
     'Sorts here' => 'Trie ici',
     'Loop' => 'Boucle',
+    'Called for each choice' => 'Appelé pour chaque choix',
     'Info' => 'Info',
     'Integrity' => 'Intégrité',
     'Issues Count' => 'Nombre de problèmes',

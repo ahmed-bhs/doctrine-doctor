@@ -78,7 +78,8 @@ final class SourceFiles
         }
 
         $code = (string) file_get_contents($file);
-        if (1 !== preg_match('/new Source\("(?:[^"\\\\]|\\\\.)*", "(?:[^"\\\\]|\\\\.)*", "((?:[^"\\\\]|\\\\.)+)"\)/', $code, $source)) {
+        // Possessive: the template source is copied in, a long one exhausts the JIT stack otherwise.
+        if (1 !== preg_match('/new Source\("(?:[^"\\\\]++|\\\\.)*+", "(?:[^"\\\\]++|\\\\.)*+", "((?:[^"\\\\]++|\\\\.)++)"\)/', $code, $source)) {
             return null;
         }
 
