@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.26.0] - 2026-12-17
+
 ### Changed
 
 - **The trace shows the code in cause.** It listed every call as JSON. It now opens on the line that runs the query,
