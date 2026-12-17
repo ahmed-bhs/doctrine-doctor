@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Collector\Helper;
 
+use Composer\InstalledVersions;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQL80Platform;
@@ -21,21 +22,16 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 
 /**
  * Helper for collecting database information.
  * Extracted from DoctrineDoctorDataCollector to reduce complexity.
  */
-final class DatabaseInfoCollector
+final readonly class DatabaseInfoCollector
 {
-    private static ?string $cachedDoctrineVersion = null;
-
-    private static bool $versionDetected = false;
-
     public function __construct(
-        private readonly LoggerInterface $logger,
-        private readonly DataCollectorConfig $dataCollectorConfig = new DataCollectorConfig(),
+        private LoggerInterface $logger,
+        private DataCollectorConfig $dataCollectorConfig = new DataCollectorConfig(),
     ) {
     }
 
@@ -77,85 +73,9 @@ final class DatabaseInfoCollector
         ];
     }
 
-    /**
-     * Detect Doctrine ORM version using multiple methods.
-     */
     private function detectDoctrineVersion(): ?string
     {
-        if (self::$versionDetected) {
-            return self::$cachedDoctrineVersion;
-        }
-
-        self::$versionDetected = true;
-
-        $doctrineVersion = $this->getVersionFromComposerLock();
-
-        if (null === $doctrineVersion && class_exists('Doctrine\ORM\Version')) {
-            $doctrineVersion = $this->getVersionFromReflection();
-        }
-
-        self::$cachedDoctrineVersion = $doctrineVersion;
-
-        return $doctrineVersion;
-    }
-
-    /**
-     * Get Doctrine version from composer.lock file.
-     */
-    private function getVersionFromComposerLock(): ?string
-    {
-        try {
-            $possiblePaths = [
-                __DIR__ . '/../../../composer.lock', // Inside the bundle itself
-                dirname(__DIR__, 6) . '/composer.lock', // Project root
-            ];
-
-            foreach ($possiblePaths as $possiblePath) {
-                if (file_exists($possiblePath)) {
-                    $contents = file_get_contents($possiblePath);
-                    if (false === $contents) {
-                        continue;
-                    }
-
-                    $composerLock = json_decode($contents, true);
-
-                    if (is_array($composerLock)) {
-                        foreach ($composerLock['packages'] ?? [] as $package) {
-                            if ('doctrine/orm' === $package['name']) {
-                                return $package['version'];
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (\Throwable $throwable) {
-            $this->logDebugIfEnabled('Failed to get Doctrine version from composer.lock', $throwable);
-        }
-
-        return null;
-    }
-
-    /**
-     * Get Doctrine version from Version class reflection.
-     */
-    private function getVersionFromReflection(): ?string
-    {
-        try {
-            if (!class_exists(\Doctrine\ORM\Version::class)) {
-                return null;
-            }
-
-            $reflectionClass = new ReflectionClass(\Doctrine\ORM\Version::class);
-            $constant        = $reflectionClass->getConstant('VERSION');
-
-            if (false !== $constant) {
-                return (string) $constant;
-            }
-        } catch (\Throwable $throwable) {
-            $this->logDebugIfEnabled('Failed to get Doctrine version from reflection', $throwable);
-        }
-
-        return null;
+        return InstalledVersions::isInstalled('doctrine/orm') ? InstalledVersions::getPrettyVersion('doctrine/orm') : null;
     }
 
     /**

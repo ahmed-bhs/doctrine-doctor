@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Tests\Unit\Collector;
 
 use AhmedBhs\DoctrineDoctor\Collector\Helper\DatabaseInfoCollector;
+use Composer\InstalledVersions;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,5 +36,13 @@ final class DatabaseInfoCollectorTest extends TestCase
         self::assertFalse($connection->isConnected());
         self::assertSame('sqlite', $databaseInfo['driver']);
         self::assertSame('N/A', $databaseInfo['database_version']);
+    }
+
+    #[Test]
+    public function it_reads_the_orm_version_from_composer(): void
+    {
+        $info = new DatabaseInfoCollector(new NullLogger())->collectDatabaseInfo(null);
+
+        self::assertSame(InstalledVersions::getPrettyVersion('doctrine/orm'), $info['doctrine_version']);
     }
 }
