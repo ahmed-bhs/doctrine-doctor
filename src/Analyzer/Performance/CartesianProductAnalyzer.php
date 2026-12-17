@@ -14,6 +14,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CollectionJoinDetector;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\InverseOneToOneLoad;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -275,7 +276,28 @@ class CartesianProductAnalyzer implements AnalyzerInterface
      * Short name of the entity a foreign key column of $metadata points to.
      * @param ClassMetadata<object>|null $metadata
      */
+    /**
+     * @param ClassMetadata<object>|null $metadata
+     */
     private function parentEntity(?ClassMetadata $metadata, string $foreignKey): ?string
+    {
+        $field = $this->foreignKeyAssociation($metadata, $foreignKey);
+
+        if (null === $metadata || null === $field) {
+            return null;
+        }
+
+        $target = $metadata->getAssociationTargetClass($field);
+
+        return substr($target, (int) strrpos('\\' . $target, '\\'));
+    }
+
+    /**
+     * The association of $metadata whose join column is $foreignKey.
+     *
+     * @param ClassMetadata<object>|null $metadata
+     */
+    private function foreignKeyAssociation(?ClassMetadata $metadata, string $foreignKey): ?string
     {
         if (null === $metadata) {
             return null;
@@ -285,9 +307,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
         $column = str_ends_with($column, '_id') ? $column : $column . '_id';
         foreach ($metadata->getAssociationNames() as $field) {
             if ($metadata->isAssociationWithSingleJoinColumn($field) && strtolower($metadata->getSingleAssociationJoinColumnName($field)) === $column) {
-                $target = $metadata->getAssociationTargetClass($field);
-
-                return substr($target, (int) strrpos('\\' . $target, '\\'));
+                return $field;
             }
         }
 
@@ -311,14 +331,22 @@ class CartesianProductAnalyzer implements AnalyzerInterface
             $pattern = $this->sqlExtractor->detectNPlusOnePattern($queryData->sql)
                 ?? $this->sqlExtractor->detectNPlusOneFromJoin($queryData->sql);
 
-            if (null === $pattern) {
+            // A single-row fetch (findOneBy in a loop) loads no collection: nothing to multiply.
+            if (null === $pattern || 1 === preg_match('/\bLIMIT\s+1\b(?!\s*,)/i', $queryData->sql)) {
                 continue;
             }
 
             $collectionTable = $pattern['table'];
+            $metadata = $metadataMap[$collectionTable] ?? null;
+            $field = $this->foreignKeyAssociation($metadata, $pattern['foreignKey']);
+
+            if (null !== $metadata && null !== $field && ClassMetadata::ONE_TO_ONE === MappingHelper::getAssociationType($metadata->getAssociationMapping($field))) {
+                continue;
+            }
+
             // translatable_id on two tables means two different parents: group by the entity the key points to.
             // Without mapping, the key name is all there is.
-            $sourceEntity = $this->parentEntity($metadataMap[$collectionTable] ?? null, $pattern['foreignKey']) ?? $pattern['foreignKey'];
+            $sourceEntity = $this->parentEntity($metadata, $pattern['foreignKey']) ?? $pattern['foreignKey'];
 
             $sourceGroups[$sourceEntity][$collectionTable][] = $queryData;
         }

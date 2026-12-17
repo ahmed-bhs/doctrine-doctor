@@ -72,12 +72,18 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
                     }
 
                     $cleaned = $this->stripStringLiterals($this->removeSqlComments($sql));
+                    $assignments = $this->updateSetClauseRange($cleaned);
+                    $fieldsTestedForNull = $this->fieldsTestedWithIsNull($cleaned);
 
-                    if (preg_match_all(self::NULL_COMPARISON_PATTERN, $cleaned, $matches, PREG_SET_ORDER) >= 1) {
+                    if (preg_match_all(self::NULL_COMPARISON_PATTERN, $cleaned, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) >= 1) {
                         foreach ($matches as $match) {
-                            $fullMatch = $match[0];
-                            $field     = $match[1];
-                            $operator  = $match[2];
+                            $fullMatch = $match[0][0];
+                            $field     = $match[1][0];
+                            $operator  = $match[2][0];
+
+                            if ($this->isNotAComparisonBug($field, $operator, $match[0][1], $assignments, $fieldsTestedForNull)) {
+                                continue;
+                            }
 
                             $key = $field . $operator . 'NULL';
                             if (isset($seenComparisons[$key])) {
@@ -90,7 +96,11 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
                         }
                     }
 
-                    foreach ($this->comparisonsBoundToNull($cleaned, $this->extractParams($query)) as [$field, $operator, $fullMatch]) {
+                    foreach ($this->comparisonsBoundToNull($cleaned, $this->extractParams($query)) as [$field, $operator, $fullMatch, $offset]) {
+                        if ($this->isNotAComparisonBug($field, $operator, $offset, $assignments, $fieldsTestedForNull)) {
+                            continue;
+                        }
+
                         $key = $field . $operator . 'NULL';
                         if (isset($seenComparisons[$key])) {
                             continue;
@@ -137,7 +147,7 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
      * ->andWhere('s.shippedAt = :value')->setParameter('value', null).
      *
      * @param array<mixed> $params
-     * @return list<array{0: string, 1: string, 2: string}>
+     * @return list<array{0: string, 1: string, 2: string, 3: int}>
      */
     private function comparisonsBoundToNull(string $sql, array $params): array
     {
@@ -154,11 +164,54 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
         foreach ($matches as $match) {
             $index = array_search($match[3][1], $positions, true);
             if (false !== $index && \array_key_exists($index, $params) && null === $params[$index]) {
-                $found[] = [$match[1][0], $match[2][0], $match[0][0]];
+                $found[] = [$match[1][0], $match[2][0], $match[0][0], $match[0][1]];
             }
         }
 
         return $found;
+    }
+
+    /**
+     * "col = NULL" in the SET of an UPDATE assigns NULL, and "col = NULL" next to
+     * "col IS NULL" (col IS NULL OR col = :value) leaves the NULL case to the IS NULL branch.
+     *
+     * @param array{0: int, 1: int}|null $assignments
+     * @param array<string, true>        $fieldsTestedForNull
+     */
+    private function isNotAComparisonBug(string $field, string $operator, int $offset, ?array $assignments, array $fieldsTestedForNull): bool
+    {
+        if (null !== $assignments && $offset >= $assignments[0] && $offset < $assignments[1]) {
+            return true;
+        }
+
+        return '=' === $operator && isset($fieldsTestedForNull[strtolower($field)]);
+    }
+
+    /**
+     * Offsets of the SET clause of an UPDATE, from SET to WHERE (or the end).
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    private function updateSetClauseRange(string $sql): ?array
+    {
+        if (1 !== preg_match('/^\s*UPDATE\b.*?\bSET\b/is', $sql, $set, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+
+        $start = $set[0][1] + \strlen($set[0][0]);
+        $end = 1 === preg_match('/\bWHERE\b/i', $sql, $where, PREG_OFFSET_CAPTURE, $start) ? $where[0][1] : \strlen($sql);
+
+        return [$start, $end];
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private function fieldsTestedWithIsNull(string $sql): array
+    {
+        preg_match_all('/(\w+(?:\.\w+)?)\s+IS\s+NULL\b/i', $sql, $matches);
+
+        return array_fill_keys(array_map(strtolower(...), $matches[1]), true);
     }
 
     /**

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+False positives found by running the analysis on every request of a real application's Behat suite.
+
+- **A missing index is checked on the right table.** Every WHERE column was taken for a column of the FROM table, so a
+  filter on a joined table reported an index that already existed, or named the wrong table. Each column is now checked
+  against the table its alias points to. Boolean columns are no longer reported: the optimizer scans rather than use an
+  index on two values.
+- **Setting a column to NULL is not a NULL comparison.** `UPDATE ... SET col = NULL` (what Doctrine flushes when an
+  association is removed) was reported, and so was `col IS NULL OR col = :value`, whose NULL case is the `IS NULL`.
+- **`NOT IN (SELECT id ...)` is not reported.** A subquery that selects a NOT NULL column of its own table, a primary
+  key most of the time, never yields NULL. A column read through a LEFT JOIN is still reported.
+- **The bundle's own queries are not analysed.** Schema introspection run while the profiler collects was reported as
+  an N+1, a repeated query or an ORDER BY without LIMIT when a test drove the kernel.
+- **The UniqueEntity lookup is not unordered pagination.** Its `LIMIT 2` only asks whether another row exists.
+- **A cartesian product risk counts collections only.** A OneToOne and a `findOneBy()` in a loop were counted as
+  collections of the parent.
+- **The `doctrine-doctor-issues` tool is found by AI Mate 0.13 and later**, which discover `#[MateTool]` instead of
+  `#[McpTool]`. Both are declared.
+
 ## [2.26.0] - 2026-12-17
 
 ### Changed

@@ -370,6 +370,7 @@ services:
     AhmedBhs\DoctrineDoctor\Analyzer\Performance\NotInSubqueryAnalyzer:
         arguments:
             $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'
+            $connection: '@doctrine.dbal.default_connection'
         tags:
             - { name: doctrine_doctor.analyzer }
 

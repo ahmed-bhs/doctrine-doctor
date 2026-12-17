@@ -125,4 +125,21 @@ final class PaginationWithoutOrderByAnalyzerTest extends TestCase
 
         self::assertCount(0, $issues);
     }
+
+    #[Test]
+    public function it_ignores_the_duplicate_lookup_of_the_unique_entity_validator(): void
+    {
+        // UniqueEntity asks "is there another row with this name?": which rows come back does not matter.
+        $queries = QueryDataBuilder::create()
+            ->addQueryWithBacktrace(
+                'SELECT t0.id, t0.name FROM institution t0 WHERE t0.name = ? LIMIT 2',
+                [
+                    ['file' => '/app/vendor/doctrine/orm/src/EntityRepository.php', 'class' => \Doctrine\ORM\EntityRepository::class, 'function' => 'findBy'],
+                    ['file' => '/app/vendor/symfony/doctrine-bridge/Validator/Constraints/UniqueEntityValidator.php', 'class' => \Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntityValidator::class, 'function' => 'validate'],
+                ],
+            )
+            ->build();
+
+        self::assertCount(0, $this->analyzer->analyze($queries));
+    }
 }

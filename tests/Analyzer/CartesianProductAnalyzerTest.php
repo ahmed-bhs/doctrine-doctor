@@ -515,4 +515,49 @@ final class CartesianProductAnalyzerTest extends TestCase
 
         self::assertContains('Cartesian Product Risk: 2 Collections on Article', $titles);
     }
+
+    #[Test]
+    public function a_one_to_one_loaded_in_a_loop_is_not_a_collection_of_the_parent(): void
+    {
+        $sqlExtractor = new SqlStructureExtractor();
+        $entityManager = PlatformAnalyzerTestHelper::createTestEntityManager([__DIR__ . '/../Fixtures/Entity/OneToOneInverseSideTest']);
+        $analyzer = new CartesianProductAnalyzer(
+            new IssueFactory(),
+            new SuggestionFactory(new InMemoryTemplateRenderer()),
+            $sqlExtractor,
+            new CollectionJoinDetector($entityManager, $sqlExtractor),
+        );
+        $builder = QueryDataBuilder::create();
+        for ($i = 1; $i <= 5; ++$i) {
+            $builder->addQuery('SELECT t0.id FROM oto_provinces t0 WHERE t0.country_id = ?');
+            $builder->addQuery('SELECT t0.id FROM oto_capital_cities t0 WHERE t0.country_id = ?');
+        }
+
+        self::assertSame([], $this->riskTitles($analyzer->analyze($builder->build())->toArray()));
+    }
+
+    #[Test]
+    public function a_single_row_fetch_in_a_loop_is_not_a_collection_load(): void
+    {
+        // findOneBy() in a loop: one row each time, fetch-joining would not multiply anything.
+        $builder = QueryDataBuilder::create();
+        for ($i = 1; $i <= 5; ++$i) {
+            $builder->addQuery('SELECT t0.id FROM dicom_folder t0 WHERE t0.hospital_id = ? AND t0.accession_number = ? LIMIT 1');
+            $builder->addQuery('SELECT t0.id FROM planning_event t0 WHERE t0.hospital_id = ? AND t0.date = ? LIMIT 1');
+        }
+
+        self::assertSame([], $this->riskTitles($this->analyzer->analyze($builder->build())->toArray()));
+    }
+
+    /**
+     * @param array<\AhmedBhs\DoctrineDoctor\Issue\IssueInterface> $issues
+     * @return list<string>
+     */
+    private function riskTitles(array $issues): array
+    {
+        return array_values(array_filter(
+            array_map(static fn ($issue): string => (string) $issue->getTitle(), $issues),
+            static fn (string $title): bool => str_contains($title, 'Cartesian Product Risk'),
+        ));
+    }
 }

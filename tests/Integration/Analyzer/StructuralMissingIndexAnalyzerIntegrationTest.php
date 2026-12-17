@@ -148,6 +148,53 @@ final class StructuralMissingIndexAnalyzerIntegrationTest extends DatabaseTestCa
     }
 
     #[Test]
+    public function it_checks_a_joined_table_column_against_the_joined_table_indexes(): void
+    {
+        // products.category_id has the foreign key index: the filter is not on categories.
+        $issueCollection = $this->structuralMissingIndexAnalyzer->analyze($this->queries(
+            'SELECT c0_.id FROM categories c0_ INNER JOIN products p1_ ON c0_.id = p1_.category_id WHERE p1_.category_id = 1',
+        ));
+
+        self::assertCount(0, $issueCollection);
+    }
+
+    #[Test]
+    public function it_reports_an_unindexed_joined_table_column_on_the_joined_table(): void
+    {
+        $issueCollection = $this->structuralMissingIndexAnalyzer->analyze($this->queries(
+            'SELECT c0_.id FROM categories c0_ INNER JOIN products p1_ ON c0_.id = p1_.category_id WHERE p1_.stock = 1',
+        ));
+
+        self::assertCount(1, $issueCollection);
+        $description = $issueCollection->toArray()[0]->getDescription();
+        self::assertStringContainsString('<code>products</code>', $description);
+        self::assertStringContainsString('<code>stock</code>', $description);
+    }
+
+    #[Test]
+    public function it_resolves_a_joined_table_referenced_by_its_name(): void
+    {
+        $issueCollection = $this->structuralMissingIndexAnalyzer->analyze($this->queries(
+            'SELECT c0_.id FROM categories c0_ INNER JOIN products ON c0_.id = products.category_id WHERE products.category_id = 1',
+        ));
+
+        self::assertCount(0, $issueCollection);
+    }
+
+    #[Test]
+    public function it_does_not_flag_a_boolean_column(): void
+    {
+        // Two values: the optimizer would scan the table rather than use such an index.
+        $this->connection->executeStatement('CREATE TABLE flags (id INTEGER PRIMARY KEY, enabled BOOLEAN NOT NULL)');
+
+        $issueCollection = $this->structuralMissingIndexAnalyzer->analyze($this->queries(
+            'SELECT f0_.id FROM flags f0_ WHERE f0_.enabled = 1',
+        ));
+
+        self::assertCount(0, $issueCollection);
+    }
+
+    #[Test]
     public function it_skips_non_select_queries(): void
     {
         $queryDataCollection = QueryDataCollection::fromArray([
@@ -162,5 +209,17 @@ final class StructuralMissingIndexAnalyzerIntegrationTest extends DatabaseTestCa
         $issueCollection = $this->structuralMissingIndexAnalyzer->analyze($queryDataCollection);
 
         self::assertCount(0, $issueCollection);
+    }
+
+    private function queries(string $sql): QueryDataCollection
+    {
+        return QueryDataCollection::fromArray([
+            new QueryData(
+                sql: $sql,
+                executionTime: \AhmedBhs\DoctrineDoctor\ValueObject\QueryExecutionTime::fromMilliseconds(1),
+                params: [],
+                backtrace: ['file' => __FILE__, 'line' => __LINE__], // @phpstan-ignore-line argument.type
+            ),
+        ]);
     }
 }

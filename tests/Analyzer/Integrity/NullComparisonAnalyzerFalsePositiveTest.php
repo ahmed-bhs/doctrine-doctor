@@ -52,6 +52,42 @@ final class NullComparisonAnalyzerFalsePositiveTest extends TestCase
     }
 
     #[Test]
+    public function it_does_not_flag_a_column_set_to_null_by_an_update(): void
+    {
+        // What Doctrine flushes when an association is removed: an assignment, not a comparison.
+        $collection = QueryDataBuilder::create()
+            ->addQueryWithParams('UPDATE tr_group SET image_id = ? WHERE id = ?', [null, 4])
+            ->addQuery('UPDATE exam SET doctor_id = NULL, updated_at = NOW() WHERE id = 7')
+            ->build();
+
+        self::assertCount(0, $this->analyzer->analyze($collection)->toArray());
+    }
+
+    #[Test]
+    public function it_still_flags_a_null_comparison_in_the_where_of_an_update(): void
+    {
+        $collection = QueryDataBuilder::create()
+            ->addQueryWithParams('UPDATE exam SET status = ? WHERE doctor_id = ?', ['done', null])
+            ->build();
+
+        self::assertCount(1, $this->analyzer->analyze($collection)->toArray());
+    }
+
+    #[Test]
+    public function it_does_not_flag_a_comparison_whose_null_case_is_handled_by_is_null(): void
+    {
+        // (s.institution IS NULL OR s.institution = :institution) with no institution: the IS NULL branch matches.
+        $collection = QueryDataBuilder::create()
+            ->addQueryWithParams(
+                'SELECT s0_.id FROM special_day s0_ WHERE (s0_.institution_id IS NULL OR s0_.institution_id = ?)',
+                [null],
+            )
+            ->build();
+
+        self::assertCount(0, $this->analyzer->analyze($collection)->toArray());
+    }
+
+    #[Test]
     public function it_correctly_flags_real_null_comparison_in_where(): void
     {
         $sql = 'SELECT * FROM users WHERE deleted_at = NULL';

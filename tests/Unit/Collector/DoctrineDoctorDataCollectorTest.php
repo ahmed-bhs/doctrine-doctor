@@ -217,6 +217,29 @@ final class DoctrineDoctorDataCollectorTest extends TestCase
                 'expectedCount' => 1,
                 'description' => 'SMART: Skip vendor frame, first app frame is OrderRepository, include',
             ],
+
+            'query_run_while_the_profiler_collects' => [
+                'queries' => [
+                    [
+                        'sql' => 'SELECT INDEX_NAME FROM information_schema.STATISTICS',
+                        'backtrace' => [
+                            ['file' => '/app/vendor/doctrine/dbal/src/Schema/MySQLSchemaManager.php', 'line' => 99, 'function' => 'doListTableIndexes'],
+                            ['file' => '/app/vendor/symfony/http-kernel/Profiler/Profiler.php', 'line' => 169, 'function' => 'collect'],
+                            [
+                                'file' => '/app/vendor/symfony/http-kernel/EventListener/ProfilerListener.php',
+                                'line' => 108,
+                                'function' => 'collect',
+                                'class' => \Symfony\Component\HttpKernel\Profiler\Profiler::class,
+                            ],
+                            ['file' => '/app/vendor/symfony/framework-bundle/KernelBrowser.php', 'line' => 175, 'function' => 'doRequest'],
+                            ['file' => '/app/tests/Behat/Context/NavigationContext.php', 'line' => 42, 'function' => 'request'],
+                        ],
+                    ],
+                ],
+                'excludePaths' => ['vendor/'],
+                'expectedCount' => 0,
+                'description' => 'A query run by a data collector is not the application\'s, even when a test drives the kernel',
+            ],
         ];
     }
 

@@ -32,6 +32,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 use Symfony\Component\HttpKernel\DataCollector\LateDataCollectorInterface;
+use Symfony\Component\HttpKernel\Profiler\Profiler;
 use Symfony\Component\Stopwatch\Stopwatch;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -912,6 +913,10 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
             return false;
         }
 
+        if ($this->isRunWhileTheProfilerCollects($backtrace)) {
+            return true;
+        }
+
         $firstAppFrame = null;
         $hasValidFrames = false; // Track if we found at least one valid frame
 
@@ -964,5 +969,19 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
         }
 
         return true;
+    }
+
+    /**
+     * A query run by a data collector (schema introspection, this bundle's own checks) after
+     * the response is built: never the application's, even when a test drives the kernel and
+     * its frames would otherwise count as application code.
+     *
+     * @param array<mixed> $backtrace
+     */
+    private function isRunWhileTheProfilerCollects(array $backtrace): bool
+    {
+        return array_any($backtrace, fn ($frame) => is_array($frame)
+            && 'collect' === ($frame['function'] ?? null)
+            && Profiler::class === ($frame['class'] ?? null));
     }
 }

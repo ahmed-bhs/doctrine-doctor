@@ -21,6 +21,8 @@ use AhmedBhs\DoctrineDoctor\Issue\PerformanceIssue;
 use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionMetadata;
 use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception as DbalException;
 
 class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface
 {
@@ -29,6 +31,7 @@ class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
     public function __construct(
         private readonly SuggestionFactoryInterface $suggestionFactory,
         private readonly SqlStructureExtractor $sqlExtractor = new SqlStructureExtractor(),
+        private readonly ?Connection $connection = null,
     ) {
     }
 
@@ -52,7 +55,7 @@ class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
                     }
 
                     $column = $this->extractNotInSubqueryColumn($sql);
-                    if (null === $column) {
+                    if (null === $column || $this->subqueryNeverYieldsNull($sql)) {
                         continue;
                     }
 
@@ -94,6 +97,38 @@ class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
         }
 
         return $matches[1];
+    }
+
+    /**
+     * The subquery selects a NOT NULL column of its own FROM table (a primary key most of the
+     * time): it cannot yield NULL. A column of a joined table can, through a LEFT JOIN.
+     */
+    private function subqueryNeverYieldsNull(string $sql): bool
+    {
+        if (null === $this->connection) {
+            return false;
+        }
+
+        $pattern = '/\bNOT\s+IN\s*\(\s*SELECT\s+(?:DISTINCT\s+)?(\w+)\.(\w+)\s+FROM\s+`?(\w+)`?(?:\s+(?:AS\s+)?(\w+))?/i';
+        if (1 !== preg_match($pattern, $sql, $matches)) {
+            return false;
+        }
+
+        [, $qualifier, $column, $table] = $matches;
+        $alias = $matches[4] ?? '';
+
+        if (0 !== strcasecmp($qualifier, '' !== $alias ? $alias : $table)) {
+            return false;
+        }
+
+        try {
+            $tableColumn = $this->connection->createSchemaManager()->listTableColumns($table)[strtolower($column)] ?? null;
+
+            return null !== $tableColumn && $tableColumn->getNotnull();
+        } catch (DbalException) {
+            // Unknown schema: the issue is kept.
+            return false;
+        }
     }
 
     private function createIssue(string $column, string $sql, array|object $query): PerformanceIssue

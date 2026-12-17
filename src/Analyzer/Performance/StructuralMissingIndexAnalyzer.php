@@ -24,6 +24,7 @@ use AhmedBhs\DoctrineDoctor\ValueObject\SuggestionType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Types\BooleanType;
 
 /**
  * Detects missing indexes by comparing WHERE-equality columns against the
@@ -39,6 +40,9 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
 {
     /** @var array<string, list<Index>> */
     private array $tableIndexesCache = [];
+
+    /** @var array<string, array<string, true>> */
+    private array $booleanColumnsCache = [];
 
     public function __construct(
         private readonly SuggestionFactoryInterface $suggestionFactory,
@@ -76,57 +80,91 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
      */
     private function analyzeQuery(QueryData $queryData): \Generator
     {
-        $table = $this->sqlStructureExtractor->extractMainTable($queryData->sql);
+        foreach ($this->extractEqualityColumnsByTable($queryData->sql) as $tableName => $columns) {
+            $indexes = $this->getTableIndexes($tableName);
 
-        if (null === $table) {
-            return;
-        }
-
-        $tableName = $table['table'];
-
-        if (!is_string($tableName) || '' === $tableName) {
-            return;
-        }
-
-        $equalityColumns = $this->extractEqualityColumns($queryData->sql);
-
-        if ([] === $equalityColumns) {
-            return;
-        }
-
-        $indexes = $this->getTableIndexes($tableName);
-
-        if ([] === $indexes && !$this->tableExists($tableName)) {
-            return;
-        }
-
-        foreach ($equalityColumns as $column) {
-            if ($this->isLeadingColumnOfAnyIndex($column, $indexes)) {
+            if ([] === $indexes && !$this->tableExists($tableName)) {
                 continue;
             }
 
-            yield $this->createIssue($tableName, $column, $queryData);
+            $booleanColumns = $this->getBooleanColumns($tableName);
+
+            foreach ($columns as $column) {
+                // Two values: the optimizer scans the table rather than use such an index.
+                if (isset($booleanColumns[$column]) || $this->isLeadingColumnOfAnyIndex($column, $indexes)) {
+                    continue;
+                }
+
+                yield $this->createIssue($tableName, $column, $queryData);
+            }
         }
     }
 
     /**
-     * @return list<string>
+     * Each WHERE-equality column under the table its qualifier points to: a filter on a
+     * joined table is checked against that table, not against the FROM table.
+     *
+     * @return array<string, list<string>>
      */
-    private function extractEqualityColumns(string $sql): array
+    private function extractEqualityColumnsByTable(string $sql): array
     {
-        $conditions = $this->sqlStructureExtractor->extractWhereConditions($sql);
+        $tables = $this->sqlStructureExtractor->extractAllTables($sql);
+        $tablesByQualifier = [];
 
-        $columns = [];
+        foreach ($tables as $table) {
+            $tablesByQualifier[strtolower($table['table'])] = $table['table'];
 
-        foreach ($conditions as $condition) {
+            if (null !== $table['alias'] && '' !== $table['alias']) {
+                $tablesByQualifier[strtolower($table['alias'])] = $table['table'];
+            }
+        }
+
+        // An unqualified column belongs to the only table, and is ambiguous once there are joins.
+        $unqualifiedTable = 1 === count($tables) ? $tables[0]['table'] : null;
+
+        $columnsByTable = [];
+
+        foreach ($this->sqlStructureExtractor->extractWhereConditions($sql) as $condition) {
             if ('=' !== $condition['operator']) {
                 continue;
             }
 
-            $columns[] = strtolower($condition['column']);
+            $tableName = null === $condition['alias']
+                ? $unqualifiedTable
+                : ($tablesByQualifier[strtolower($condition['alias'])] ?? null);
+
+            if (null === $tableName || '' === $tableName) {
+                continue;
+            }
+
+            $columnsByTable[$tableName][strtolower($condition['column'])] = true;
         }
 
-        return array_values(array_unique($columns));
+        return array_map(array_keys(...), $columnsByTable);
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private function getBooleanColumns(string $tableName): array
+    {
+        if (isset($this->booleanColumnsCache[$tableName])) {
+            return $this->booleanColumnsCache[$tableName];
+        }
+
+        $booleanColumns = [];
+
+        try {
+            foreach ($this->connection->createSchemaManager()->listTableColumns($tableName) as $name => $column) {
+                if ($column->getType() instanceof BooleanType) {
+                    $booleanColumns[strtolower((string) $name)] = true;
+                }
+            }
+        } catch (DbalException) {
+            // Unknown columns: nothing is skipped.
+        }
+
+        return $this->booleanColumnsCache[$tableName] = $booleanColumns;
     }
 
     /**

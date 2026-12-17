@@ -66,7 +66,7 @@ class PaginationWithoutOrderByAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
                         continue;
                     }
 
-                    if ($this->returnsSingleRow($sql)) {
+                    if ($this->returnsSingleRow($sql) || $this->isUniqueEntityLookup($query)) {
                         continue;
                     }
 
@@ -99,6 +99,19 @@ class PaginationWithoutOrderByAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
     private function returnsSingleRow(string $sql): bool
     {
         return 1 === $this->sqlExtractor->getLimitValue($sql);
+    }
+
+    /**
+     * Symfony's UniqueEntity validator looks for any other row with the same values: the rows it gets do not matter.
+     */
+    private function isUniqueEntityLookup(array|object $query): bool
+    {
+        $backtrace = \is_array($query) ? ($query['backtrace'] ?? null) : ($query->backtrace ?? null);
+
+        return \is_array($backtrace) && array_any(
+            $backtrace,
+            static fn ($frame): bool => \is_array($frame) && \Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntityValidator::class === ($frame['class'] ?? null),
+        );
     }
 
     private function createIssue(string $sql, bool $hasOffset, array|object $query): PerformanceIssue

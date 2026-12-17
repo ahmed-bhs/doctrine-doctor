@@ -16,6 +16,7 @@ use AhmedBhs\DoctrineDoctor\AiMate\PendingAnalysisRunnerInterface;
 use AhmedBhs\DoctrineDoctor\Collector\AnalysisResultStore;
 use AhmedBhs\DoctrineDoctor\Collector\DoctrineDoctorDataCollector;
 use Mcp\Capability\Attribute\McpTool;
+use Symfony\AI\Mate\Attribute\MateTool;
 use Symfony\AI\Mate\Bridge\Symfony\Profiler\Service\ProfilerDataProvider;
 use Symfony\Component\HttpKernel\DataCollector\DataCollectorInterface;
 use function implode;
@@ -23,6 +24,14 @@ use function sprintf;
 
 final readonly class DoctrineDoctorIssuesTool
 {
+    private const string DESCRIPTION = 'List Doctrine ORM issues detected by Doctrine Doctor for a single Symfony '
+        . 'Profiler request (one captured HTTP request). Covers runtime performance '
+        . '(N+1 queries, slow queries, missing indexes, excessive hydration), security '
+        . '(DQL/SQL injection, sensitive data exposure), integrity (cascade, mapping, '
+        . 'embeddables, type mismatches), and configuration. If no token is provided, '
+        . 'uses the latest profiler request. Filter by category (performance, security, '
+        . 'integrity, configuration) or severity (critical, warning, info).';
+
     public function __construct(
         private ProfilerDataProvider $dataProvider,
         private DoctrineDoctorMcpSanitizer $sanitizer,
@@ -31,19 +40,16 @@ final readonly class DoctrineDoctorIssuesTool
     ) {
     }
 
+    // MateTool: Mate 0.13 and later. McpTool: Mate 0.12 and earlier (mcp/sdk).
     /**
      * @return array<string, mixed>
      */
-    #[McpTool(
-        'doctrine-doctor-issues',
-        'List Doctrine ORM issues detected by Doctrine Doctor for a single Symfony '
-        . 'Profiler request (one captured HTTP request). Covers runtime performance '
-        . '(N+1 queries, slow queries, missing indexes, excessive hydration), security '
-        . '(DQL/SQL injection, sensitive data exposure), integrity (cascade, mapping, '
-        . 'embeddables, type mismatches), and configuration. If no token is provided, '
-        . 'uses the latest profiler request. Filter by category (performance, security, '
-        . 'integrity, configuration) or severity (critical, warning, info).',
+    #[MateTool(
+        name: 'doctrine-doctor-issues',
+        title: 'Doctrine Doctor issues',
+        description: self::DESCRIPTION,
     )]
+    #[McpTool('doctrine-doctor-issues', self::DESCRIPTION)]
     public function getIssues(
         ?string $token = null,
         ?string $category = null,
