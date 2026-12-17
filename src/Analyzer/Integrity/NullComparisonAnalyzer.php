@@ -194,7 +194,7 @@ class NullComparisonAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
             ),
             severity: Severity::critical(),
             suggestion: $this->createNullComparisonSuggestion($field, $operator, $fullMatch, $correctSyntax),
-            queries: [],
+            queries: [$query], // @phpstan-ignore argument.type
             backtrace: $backtrace,
         );
 

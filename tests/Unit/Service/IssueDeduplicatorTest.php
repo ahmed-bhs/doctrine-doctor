@@ -792,4 +792,34 @@ final class IssueDeduplicatorTest extends TestCase
 
         self::assertContains($title, $titles);
     }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function findingsOnAQueryWithManyJoins(): iterable
+    {
+        yield 'collections fetch-joined together' => [IssueType::UNUSED_EAGER_LOAD->value, 'Over-Eager Loading: 3 collection JOINs in one query'];
+        yield 'LEFT JOIN filtered by IS NOT NULL' => [IssueType::LEFT_JOIN_WITH_NOT_NULL->value, 'LEFT JOIN with IS NOT NULL Check'];
+        yield 'aggregate over repeated rows' => [IssueType::AGGREGATION_WITH_INNER_JOIN->value, 'SUM with INNER JOIN May Cause Incorrect Results'];
+        yield 'division by zero' => ['division_by_zero', 'Possible Division by Zero'];
+        yield 'comparison with NULL' => [IssueType::INTEGRITY_INCORRECT_NULL_COMPARISON->value, 'Incorrect NULL Comparison'];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('findingsOnAQueryWithManyJoins')]
+    public function it_never_hides_a_diagnosis_behind_too_many_joins_on_the_same_sql(string $type, string $title): void
+    {
+        $query = new QueryData(
+            sql: 'SELECT e0_.id FROM exam e0_ LEFT JOIN document d1_ ON d1_.exam_id = e0_.id',
+            executionTime: QueryExecutionTime::fromMilliseconds(4.0),
+        );
+        $issues = IssueCollection::fromArray([
+            new PerformanceIssue(['type' => 'performance', 'title' => 'Too Many JOINs in Single Query (6 tables)', 'description' => 'Many.', 'severity' => 'warning', 'queries' => [$query]]),
+            new PerformanceIssue(['type' => $type, 'title' => $title, 'description' => 'The cause.', 'severity' => 'critical', 'queries' => [$query]]),
+        ]);
+
+        $titles = array_map(static fn (IssueInterface $issue): string => $issue->getTitle(), $this->deduplicator->deduplicate($issues)->toArray());
+
+        self::assertContains($title, $titles);
+    }
 }

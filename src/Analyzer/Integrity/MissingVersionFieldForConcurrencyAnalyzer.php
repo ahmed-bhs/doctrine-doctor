@@ -15,6 +15,8 @@ use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
+use AhmedBhs\DoctrineDoctor\DTO\IssueData;
+use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Issue\IntegrityIssue;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueType;
@@ -50,7 +52,7 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
                         continue;
                     }
 
-                    yield $this->createIssue($metadata->getName());
+                    yield $this->createIssue($metadata->getName(), $this->writesOf($metadata->getTableName(), $queryDataCollection));
                 }
             } catch (\Throwable) {
                 // Swallow exceptions to avoid breaking the profiler
@@ -89,9 +91,9 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
     {
         $tables = [];
         foreach ($queryDataCollection->matchingSql('FOR UPDATE') as $queryData) {
-            $sql = $queryData->sql;
-            if (preg_match('/FROM\s+(\w+)(?:\s+(?:a|AS\s+\w+|WHERE|LIMIT|FOR))?/i', $sql, $matches)) {
-                $tables[] = $matches[1];
+            $table = $this->extractTableFromForUpdate($queryData->sql);
+            if (null !== $table) {
+                $tables[] = $table;
             }
         }
 
@@ -152,6 +154,11 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
         return $tables;
     }
 
+    private function extractTableFromForUpdate(string $sql): ?string
+    {
+        return false !== stripos($sql, 'FOR UPDATE') && 1 === preg_match('/FROM\s+(\w+)/i', $sql, $matches) ? $matches[1] : null;
+    }
+
     private function extractTableFromUpdate(string $sql): ?string
     {
         if (preg_match('/UPDATE\s+(\w+)\s+SET/i', $sql, $matches)) {
@@ -161,20 +168,41 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
         return null;
     }
 
-    private function createIssue(string $entityClass): IntegrityIssue
+    /**
+     * The UPDATE and SELECT ... FOR UPDATE queries on the table.
+     *
+     * @return list<QueryData>
+     */
+    private function writesOf(string $table, QueryDataCollection $queryDataCollection): array
+    {
+        $writes = [];
+        foreach ($queryDataCollection as $queryData) {
+            if ($table === $this->extractTableFromUpdate($queryData->sql) || $table === $this->extractTableFromForUpdate($queryData->sql)) {
+                $writes[] = $queryData;
+            }
+        }
+
+        return $writes;
+    }
+
+    /**
+     * @param list<QueryData> $queries
+     */
+    private function createIssue(string $entityClass, array $queries): IntegrityIssue
     {
         $shortClassName = $this->shortClassName($entityClass);
 
-        return new IntegrityIssue([
-            'type' => IssueType::MISSING_VERSION_FIELD_FOR_CONCURRENCY->value,
-            'title' => sprintf('%s entity has no version field for concurrency control', $shortClassName),
-            'description' => sprintf(
+        return new IntegrityIssue(new IssueData(
+            type: IssueType::MISSING_VERSION_FIELD_FOR_CONCURRENCY->value,
+            title: sprintf('%s entity has no version field for concurrency control', $shortClassName),
+            description: sprintf(
                 '<code>%s</code> is written in this request (repeated UPDATEs, SELECT ... FOR UPDATE or an explicit transaction) but has no #[ORM\Version] field. '
                 . 'Two concurrent requests can overwrite each other\'s changes without any error (lost update).',
                 htmlspecialchars($entityClass, ENT_NOQUOTES),
             ),
-            'severity' => Severity::warning(),
-            'suggestion' => $this->suggestionFactory->createFromTemplate(
+            severity: Severity::warning(),
+            queries: $queries,
+            suggestion: $this->suggestionFactory->createFromTemplate(
                 templateName: 'Integrity/missing_version_field_for_concurrency',
                 context: [
                     'entity_class' => $entityClass,
@@ -186,6 +214,6 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
                     tags: ['concurrency', 'locking', 'integrity'],
                 ),
             ),
-        ]);
+        )->toArray());
     }
 }

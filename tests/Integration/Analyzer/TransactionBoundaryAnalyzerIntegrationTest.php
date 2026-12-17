@@ -105,6 +105,7 @@ final class TransactionBoundaryAnalyzerIntegrationTest extends DatabaseTestCase
         self::assertNotNull($unclosedIssue, 'Should detect unclosed transaction even without flush');
         self::assertSame('critical', $unclosedIssue->getSeverity()->value);
         self::assertStringNotContainsString('flush operation(s) were performed', $unclosedIssue->getDescription());
+        self::assertCount(1, $unclosedIssue->getQueries());
 
         // Cleanup
         try {

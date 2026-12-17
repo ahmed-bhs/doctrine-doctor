@@ -86,6 +86,7 @@ final class NullComparisonAnalyzerTest extends TestCase
         self::assertEquals('critical', $issue->getSeverity()->value);
         self::assertStringContainsString('bonus = NULL', $issue->getDescription());
         self::assertStringContainsString('IS NULL', $issue->getDescription());
+        self::assertNotEmpty($issues->toArray()[0]->getQueries());
     }
 
     #[Test]

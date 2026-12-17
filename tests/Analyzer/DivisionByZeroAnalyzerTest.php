@@ -128,6 +128,7 @@ final class DivisionByZeroAnalyzerTest extends TestCase
         self::assertEquals('security', $issue->getCategory()->value);
         self::assertEquals('critical', $issue->getSeverity()->value);
         self::assertStringContainsString('revenue / quantity', $issue->getDescription());
+        self::assertCount(1, $issues->toArray()[0]->getQueries());
     }
 
     #[Test]

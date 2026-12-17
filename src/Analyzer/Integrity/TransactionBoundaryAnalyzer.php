@@ -89,6 +89,7 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             'transactionStack'            => [],
             'flushesInCurrentTransaction' => [],
             'firstExtraFlush' => [],
+            'startQueries'                => [],
             'transactionStartTime'        => null,
             'lastQueryTime'               => 0,
             'currentTime'                 => 0,
@@ -163,6 +164,7 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
         $transactionId                                         = uniqid('tx_', true);
         $state['transactionStack'][]                           = $transactionId;
         $state['flushesInCurrentTransaction'][$transactionId]  = 0;
+        $state['startQueries'][$transactionId]                 = $queryData;
         $state['transactionStartTime']                         = $state['currentTime'];
     }
 
@@ -263,7 +265,7 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
                 continue;
             }
 
-            yield $this->createUnclosedTransactionIssue($state['flushesInCurrentTransaction'][$txId] ?? 0);
+            yield $this->createUnclosedTransactionIssue($state['startQueries'][$txId], $state['flushesInCurrentTransaction'][$txId] ?? 0);
         }
     }
 
@@ -356,7 +358,7 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
     /**
      * Create issue for unclosed transaction.
      */
-    private function createUnclosedTransactionIssue(int $flushCount): IssueInterface
+    private function createUnclosedTransactionIssue(QueryData $startQuery, int $flushCount): IssueInterface
     {
         $description = $flushCount > 0
             ? sprintf('Transaction started but never committed or rolled back, after %d flush operation(s). ', $flushCount)
@@ -369,7 +371,8 @@ class TransactionBoundaryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             description: $description,
             severity: Severity::critical(),
             suggestion: null,
-            queries: [],
+            queries: [$startQuery],
+            backtrace: $startQuery->backtrace,
         );
 
         return $this->issueFactory->create($issueData);

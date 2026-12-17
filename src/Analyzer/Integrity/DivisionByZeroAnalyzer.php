@@ -211,7 +211,7 @@ class DivisionByZeroAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyz
             ),
             severity: Severity::critical(),
             suggestion: $this->createDivisionByZeroSuggestion($dividend, $divisor, $fullMatch),
-            queries: [],
+            queries: [$query], // @phpstan-ignore argument.type
             backtrace: $backtrace,
         );
 

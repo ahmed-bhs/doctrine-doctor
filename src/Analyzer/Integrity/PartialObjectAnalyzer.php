@@ -199,6 +199,7 @@ class PartialObjectAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             'entity'            => $entityName,
             'avg_time'          => $avgTime,
             'estimated_savings' => $estimatedSavings,
+            'queries'           => [$firstQuery],
         ]);
 
         $performanceIssue->setSeverity($count > 10 ? 'critical' : 'warning');

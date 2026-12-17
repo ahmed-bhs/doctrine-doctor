@@ -28,6 +28,16 @@ use AhmedBhs\DoctrineDoctor\ValueObject\Severity;
  */
 final readonly class IssueDeduplicator
 {
+    private const array TYPES_NOT_GROUPED_BY_SQL = [
+        IssueType::UNUSED_EAGER_LOAD->value,
+        IssueType::LEFT_JOIN_WITH_NOT_NULL->value,
+        IssueType::AGGREGATION_WITH_INNER_JOIN->value,
+        IssueType::INTEGRITY_INCORRECT_NULL_COMPARISON->value,
+        IssueType::TRANSACTION_UNCLOSED->value,
+        IssueType::MISSING_VERSION_FIELD_FOR_CONCURRENCY->value,
+        'division_by_zero',
+    ];
+
     private FindingLocator $findingLocator;
 
     public function __construct()
@@ -83,7 +93,9 @@ final readonly class IssueDeduplicator
         $type = $issue->getType();
         $title = $issue->getTitle();
         $description = $issue->getDescription();
-        $sql = $this->extractSqlFromIssue($issue);
+        // Grouped by title and table: their SQL would fold them into a "Too Many JOINs" on the same query, which
+        // outranks them and would hide a critical finding.
+        $sql = \in_array($type, self::TYPES_NOT_GROUPED_BY_SQL, true) ? '' : $this->extractSqlFromIssue($issue);
         $entityOrTable = $this->extractEntityOrTable($title, $description, $sql);
 
         // Special handling: Issues that should NEVER be grouped together

@@ -56,6 +56,7 @@ final class PartialObjectAnalyzerTest extends TestCase
         $issue = $issues->first();
         self::assertInstanceOf(PerformanceIssue::class, $issue);
         self::assertStringContainsString('6 queries loading full entities', $issue->getDescription());
+        self::assertCount(1, $issues->toArray()[0]->getQueries());
     }
 
     #[Test]

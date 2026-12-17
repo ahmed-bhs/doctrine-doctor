@@ -58,6 +58,7 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
         $issue = $issuesArray[0];
         self::assertInstanceOf(IntegrityIssue::class, $issue);
         self::assertStringContainsString('AccountNoVersion', $issue->getTitle());
+        self::assertCount(1, $issuesArray[0]->getQueries());
     }
 
     #[Test]
@@ -93,6 +94,7 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
 
         $issue = $issuesArray[0];
         self::assertStringContainsString('AccountNoVersion', $issue->getTitle());
+        self::assertStringStartsWith('UPDATE', $issuesArray[0]->getQueries()[0]['sql']);
     }
 
     #[Test]
