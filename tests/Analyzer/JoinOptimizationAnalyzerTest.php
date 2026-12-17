@@ -611,6 +611,19 @@ final class JoinOptimizationAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_traces_a_suboptimal_left_join_to_the_code_that_runs_the_query(): void
+    {
+        $trace = [['file' => '/app/src/Repository/CityRepository.php', 'line' => 42, 'class' => \Doctrine\ORM\AbstractQuery::class, 'function' => 'getResult']];
+        $queries = QueryDataBuilder::create()
+            ->addQueryWithBacktrace('SELECT c0_.id AS id_0, c1_.id AS id_1 FROM oto_capital_cities c0_ LEFT JOIN oto_countries c1_ ON c0_.country_id = c1_.id', $trace)
+            ->build();
+
+        $issue = array_find($this->analyzer->analyze($queries)->toArray(), static fn ($issue): bool => 'Suboptimal LEFT JOIN on NOT NULL Relation' === $issue->getTitle());
+
+        self::assertSame($trace, $issue?->getBacktrace());
+    }
+
+    #[Test]
     public function it_keeps_a_left_join_to_the_inverse_side_whose_foreign_key_is_in_the_joined_table(): void
     {
         // Every capital has a country, but a country may have no capital: the LEFT JOIN keeps those countries.

@@ -31,6 +31,7 @@ final class IssueData
     /**
      * @param QueryData[]                           $queries
      * @param array<int, array<string, mixed>>|null $backtrace
+     * @param list<array{names: list<string>, parent: ?string, alias?: string}> $joins joins the issue is about, see CollectionJoinDetector::joinSources()
      */
     public function __construct(
         /**
@@ -59,6 +60,10 @@ final class IssueData
          * @readonly
          */
         public ?array $backtrace = null,
+        /**
+         * @readonly
+         */
+        public array $joins = [],
     ) {
         Assert::stringNotEmpty($type, 'Issue type cannot be empty');
         Assert::stringNotEmpty($title, 'Issue title cannot be empty');
@@ -104,6 +109,7 @@ final class IssueData
             suggestion: $data['suggestion'] ?? null,
             queries: $queries,
             backtrace: $data['backtrace'] ?? null,
+            joins: $data['joins'] ?? [],
         );
     }
 
@@ -121,6 +127,7 @@ final class IssueData
             'suggestion'  => $this->suggestion, // Keep as object for AbstractIssue
             'queries'     => array_map(fn (QueryData $queryData): array => $queryData->toArray(), $this->queries),
             'backtrace'   => $this->backtrace,
+            'joins'       => $this->joins,
         ];
     }
 

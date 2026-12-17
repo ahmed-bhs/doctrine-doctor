@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
+use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Suggestion\SuggestionInterface;
@@ -85,7 +86,7 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
                         continue;
                     }
 
-                    $issues = $this->detectUnusedEagerLoads($sql, $queryData->backtrace);
+                    $issues = $this->detectUnusedEagerLoads($queryData);
                     foreach ($issues as $issueData) {
                         yield $this->issueFactory->create($issueData);
                     }
@@ -102,22 +103,22 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
     /**
      * Detects unused eager loading patterns.
      *
-     * @param array<int, array<string, mixed>>|null $backtrace
-     *
      * @return array<IssueData>
      */
-    private function detectUnusedEagerLoads(string $sql, ?array $backtrace): array
+    private function detectUnusedEagerLoads(QueryData $queryData): array
     {
+        $sql = $queryData->sql;
+        $backtrace = $queryData->backtrace;
         $issues = [];
 
         // Pattern 1: Detect JOINs with unused aliases
         $unusedJoins = $this->detectUnusedJoinAliases($sql, $backtrace);
         if (\count($unusedJoins) > 0) {
-            $issues[] = $this->createUnusedJoinIssue($unusedJoins, $backtrace);
+            $issues[] = $this->createUnusedJoinIssue($unusedJoins, $queryData);
         }
 
         // Pattern 2: Detect over-eager loading (too many JOINs)
-        $overEagerIssue = $this->detectOverEagerLoading($sql, $backtrace);
+        $overEagerIssue = $this->detectOverEagerLoading($queryData);
         if (null !== $overEagerIssue) {
             $issues[] = $overEagerIssue;
         }
@@ -187,8 +188,9 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
      * - 3 ManyToOne JOINs → OK (1 row per entity)
      * - 2 OneToMany JOINs → PROBLEM (cartesian product!)
      */
-    private function detectOverEagerLoading(string $sql, ?array $backtrace): ?IssueData
+    private function detectOverEagerLoading(QueryData $queryData): ?IssueData
     {
+        $sql = $queryData->sql;
         $metadataMap = $this->getMetadataMap();
 
         // Extract FROM table to determine join direction
@@ -209,13 +211,13 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
             return null; // Not enough collection JOINs to be problematic
         }
 
-        return $this->createOverEagerIssue($collectionJoinCount, $backtrace, isCollection: true);
+        return $this->createOverEagerIssue($collectionJoinCount, $queryData, isCollection: true);
     }
 
     /**
      * Create over-eager loading issue.
      */
-    private function createOverEagerIssue(int $joinCount, ?array $backtrace, ?bool $isCollection): IssueData
+    private function createOverEagerIssue(int $joinCount, QueryData $queryData, ?bool $isCollection): IssueData
     {
         $joinType = true === $isCollection ? 'collection JOINs'
                   : (false === $isCollection ? 'JOINs' : 'JOINs (possibly collections)');
@@ -239,16 +241,15 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
             description: $description,
             severity: $this->calculateOverEagerSeverity($joinCount, true === $isCollection),
             suggestion: $this->createOverEagerSuggestion($joinCount),
-            queries: [],
-            backtrace: $backtrace,
+            queries: [$queryData],
+            backtrace: $queryData->backtrace,
         );
     }
 
     /**
      * @param array<int, array{type: string, table: string, alias: ?string, expr: mixed}> $unusedJoins
-     * @param array<int, array<string, mixed>>|null                          $backtrace
      */
-    private function createUnusedJoinIssue(array $unusedJoins, ?array $backtrace): IssueData
+    private function createUnusedJoinIssue(array $unusedJoins, QueryData $queryData): IssueData
     {
         $joinCount = \count($unusedJoins);
         $tables = array_map(fn ($join) => $join['table'], $unusedJoins);
@@ -270,8 +271,9 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
             description: $description,
             severity: $this->calculateSeverity($joinCount),
             suggestion: $this->createSuggestion($unusedJoins),
-            queries: [],
-            backtrace: $backtrace,
+            queries: [$queryData],
+            backtrace: $queryData->backtrace,
+            joins: $this->collectionJoinDetector()->joinSources($queryData->sql, array_values(array_map(static fn (array $join): string => $join['alias'] ?? $join['table'], $unusedJoins))),
         );
     }
 

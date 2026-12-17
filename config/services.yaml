@@ -33,6 +33,7 @@ services:
             $excludeVendorEntities: '%doctrine_doctor.analysis.exclude_third_party_entities%'
 
     AhmedBhs\DoctrineDoctor\Translation\TwigTranslationExtension: ~
+    AhmedBhs\DoctrineDoctor\Template\TraceExtension: ~
 
     # Tag all analyzers automatically
     AhmedBhs\DoctrineDoctor\Analyzer\:

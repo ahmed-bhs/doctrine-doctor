@@ -99,7 +99,8 @@
                     <div class="dd-duplicates-content">
                         {% for duplicatedIssue in issue.getDuplicatedIssues() %}
                             {% set duplicateBacktrace = duplicatedIssue.getBacktrace() %}
-                            {% set firstFrame = duplicateBacktrace is iterable and duplicateBacktrace|length > 0 ? duplicateBacktrace|first : null %}
+                            {% set duplicateFrames = duplicateBacktrace|dd_trace %}
+                            {% set firstFrame = duplicateFrames|filter(frame => frame.app)|first ?: duplicateFrames|first ?: null %}
                             {% set frameFile = firstFrame is not null ? attribute(firstFrame, 'file')|default(null) : null %}
                             {% set frameLine = firstFrame is not null ? attribute(firstFrame, 'line')|default(null) : null %}
                             {% set duplicateData = duplicatedIssue.getData() %}
@@ -138,11 +139,20 @@
 
             {% if issue.getQueries() %}
                 <div id="{{ prefix }}-queries-{{ loop_index }}" class="dd-collapsible hidden">
-                    <div class="queries-list">
+                    <div class="dd-trace">
                         {% for query in issue.getQueries() %}
-                            <div class="query-item">
-                                {{ query.sql|doctrine_format_sql(highlight = true)|raw }}
-                            </div>
+                            {% set time = query.executionMS is defined ? query.executionMS : (query.executionTime is defined ? query.executionTime.inMilliseconds() : null) %}
+                            <details class="dd-trace-line"{{ loop.first ? ' open' }}>
+                                <summary>
+                                    {% if loop.length > 1 %}<span class="dd-query-number">{{ loop.index }}/{{ loop.length }}</span>{% endif %}
+                                    <span class="dd-trace-method">{{ query.sql|dd_sql_summary }}</span>
+                                    <span class="dd-trace-file">
+                                        {%- if time %}{{ time|round(2) }} ms{% endif %}
+                                        {%- if query.rowCount is defined and query.rowCount is not null %}{{ time ? ' · ' }}{{ (query.rowCount > 1 ? '%d rows' : '%d row')|dd_format(query.rowCount) }}{% endif -%}
+                                    </span>
+                                </summary>
+                                {{ _self.sql(query.sql, issue.getData().joins|default([])) }}
+                            </details>
                         {% endfor %}
                     </div>
                 </div>
@@ -169,12 +179,55 @@
             {% if issue.getBacktrace() %}
                 <div id="{{ prefix }}-backtrace-{{ loop_index }}" class="dd-collapsible hidden">
                     <div class="backtrace-content">
-                        <pre>{{ issue.getBacktrace()|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</pre>
+                        {{ _self.trace(issue) }}
                     </div>
                 </div>
             {% endif %}
         </div>
     </div>
+{% endmacro %}
+
+{% macro sql(sql, joins) %}
+    <div class="dd-sql-body">
+        <button type="button" class="dd-sql-copy hidden" data-clipboard-text="{{ sql|e('html_attr') }}">{{ 'Copy'|dd_trans }}</button>
+        {{ sql|doctrine_format_sql(highlight = true)|dd_sql(joins) }}
+    </div>
+{% endmacro %}
+
+{# The code in cause first and open, then one line per caller; library calls are last and closed. #}
+{% macro trace(issue) %}
+    {% set frames = issue.getBacktrace()|dd_trace %}
+    {% set appFrames = frames|filter(frame => frame.app) %}
+    {% set isQuery = issue.getQueries() is not empty and frames|length > 1 %}
+    {% set code = frames|dd_code(issue.getTitle(), issue.getData().joins|default([]), isQuery) %}
+    <div class="dd-trace">
+        {% for index, frame in appFrames %}
+            {% set excerpts = code[index]|default([]) %}
+            {% if isQuery and loop.index == 2 %}<div class="dd-trace-label">{{ 'Called from'|dd_trans }}</div>{% endif %}
+            <details class="dd-trace-line"{{ loop.first or excerpts|filter(excerpt => 'dd-code-cause' in excerpt.html) ? ' open' }}>
+                <summary>{{ _self.trace_call(frame) }}</summary>
+                {% for excerpt in excerpts %}
+                    {% if not loop.first %}<div class="dd-trace-label">{{ 'Query built in'|dd_trans }} {{ _self.trace_call({file: excerpt.file, line: excerpt.line, method: null}) }}</div>{% endif %}
+                    <div class="dd-trace-code">{{ excerpt.html|raw }}</div>
+                {% endfor %}
+            </details>
+        {% endfor %}
+        {% if frames|length > appFrames|length %}
+            <details class="dd-trace-all"{{ appFrames is empty ? ' open' }}>
+                <summary>{{ 'Full trace (%d calls)'|dd_format(frames|length) }}</summary>
+                <ol>
+                    {% for frame in frames %}<li{{ frame.app ? ' class="dd-trace-app"' }}>{{ _self.trace_call(frame) }}</li>{% endfor %}
+                </ol>
+            </details>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro trace_call(frame) %}
+    {% set parts = (frame.file|file_relative ?: frame.file)|split('/') %}
+    {% set link = frame.file|file_link(frame.line) %}
+    {% if frame.method %}<span class="dd-trace-method">{{ frame.method }}</span>{% endif %}
+    <span class="dd-trace-file">{% if link %}<a href="{{ link }}">{% endif %}{{ parts|slice(0, -1)|join('/') }}{{ parts|length > 1 ? '/' }}<strong>{{ parts|last }}{{ frame.line ? ':' ~ frame.line }}</strong>{% if link %}</a>{% endif %}</span>
 {% endmacro %}
 
 {% block toolbar %}
@@ -655,7 +708,7 @@
                                         </div>
                                         <div id="query-{{ loop.index }}" class="hidden dd-mt-5">
                                             <div class="dd-fs-12">
-                                                {{ queryGroup.sql|doctrine_format_sql(highlight = true)|raw }}
+                                                {{ _self.sql(queryGroup.sql, []) }}
                                             </div>
                                         </div>
                                     </td>

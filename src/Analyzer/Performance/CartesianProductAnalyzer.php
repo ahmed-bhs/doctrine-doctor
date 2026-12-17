@@ -198,6 +198,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
             suggestion: $this->createSuggestion($joinCount, $tables, $sql, $this->rootRelations($queryData->sql, $tables, $metadataMap)),
             queries: [$queryData],
             backtrace: $queryData->backtrace,
+            joins: $this->collectionJoinDetector->joinSources($queryData->sql, array_values($tables)),
         );
 
         return $this->issueFactory->create($issueData);

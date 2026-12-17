@@ -24,7 +24,11 @@
             document.querySelectorAll('[data-clipboard-text]').forEach(function(button) {
                 button.classList.remove('hidden');
                 button.addEventListener('click', function() {
-                    navigator.clipboard.writeText(button.getAttribute('data-clipboard-text'));
+                    navigator.clipboard.writeText(button.getAttribute('data-clipboard-text')).then(function() {
+                        if (!button.classList.contains('dd-sql-copy')) return;
+                        button.textContent = {{ 'Copied!'|dd_trans|json_encode|raw }};
+                        setTimeout(function() { button.textContent = {{ 'Copy'|dd_trans|json_encode|raw }}; }, 2000);
+                    });
                 })
             });
         }

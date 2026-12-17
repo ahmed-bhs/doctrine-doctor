@@ -378,7 +378,8 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
             'entity'         => $entityClass,
             'execution_time' => $executionTime,
             'queries'        => [$query],
-            'backtrace'      => $this->createEntityBacktrace($classMetadata),
+            'backtrace'      => $this->extractBacktrace($query),
+            'joins'          => $this->collectionJoinDetector->joinSources($sql, [$join['alias'] ?? $tableName]),
         ]);
 
         $performanceIssue->setSeverity('critical');
@@ -414,6 +415,7 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
                 'alias'     => $alias,
                 'queries'   => [$query],
                 'backtrace' => $backtrace,
+                'joins'     => $this->collectionJoinDetector->joinSources($sql, [$alias]),
             ]);
 
             $performanceIssue->setSeverity('warning');
@@ -558,36 +560,4 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
 
         return substr($sql, 0, $maxLength) . '...';
     }
-
-    /**
-     * @return array<int, array<string, mixed>>|null
-     */
-    private function createEntityBacktrace(ClassMetadata $classMetadata): ?array
-    {
-        try {
-            $reflectionClass = $classMetadata->getReflectionClass();
-            $fileName        = $reflectionClass->getFileName();
-            $startLine       = $reflectionClass->getStartLine();
-
-            if (false === $fileName || false === $startLine) {
-                return null;
-            }
-
-            return [
-                [
-                    'file'     => $fileName,
-                    'line'     => $startLine,
-                    'class'    => $classMetadata->getName(),
-                    'function' => '__construct',
-                    'type'     => '::',
-                ],
-            ];
-        } catch (\Exception) {
-            return null;
-        }
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>|null
-     */
 }

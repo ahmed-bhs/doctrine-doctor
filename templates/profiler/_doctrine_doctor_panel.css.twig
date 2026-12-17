@@ -464,6 +464,252 @@
             overflow-x: auto;
         }
 
+        .dd-trace {
+            --dd-run: #C7162B;
+            --dd-cause: #E08D00;
+            --dd-line: var(--table-border-color, #dbe6f2);
+            color: var(--color-text);
+            font-size: 13px;
+        }
+
+        .dd-trace summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 2px 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .dd-trace summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .dd-trace summary::before {
+            content: '';
+            flex: none;
+            width: 5px;
+            height: 5px;
+            border: solid var(--color-muted, #6b7280);
+            border-width: 0 1.5px 1.5px 0;
+            transform: translateY(-2px) rotate(-45deg);
+        }
+
+        .dd-trace details[open] > summary::before {
+            transform: translateY(-3px) rotate(45deg);
+        }
+
+        .dd-trace summary:hover {
+            background: rgba(127, 127, 127, .1);
+        }
+
+        .dd-trace-line {
+            border: 1px solid var(--dd-line);
+            background: var(--page-background, #fff);
+        }
+
+        .dd-trace-line + .dd-trace-line {
+            border-top: 0;
+        }
+
+        .dd-trace-method {
+            font-weight: 600;
+        }
+
+        .dd-trace-file,
+        .dd-trace-file a {
+            color: var(--color-muted, #6b7280);
+            font-size: 12px;
+        }
+
+        .dd-trace-file strong {
+            color: var(--color-link, #2563eb);
+            font-weight: normal;
+        }
+
+        .dd-trace-label {
+            margin: 14px 0 6px;
+            color: var(--color-muted, #6b7280);
+            font-size: 12px;
+        }
+
+        .dd-trace-line .dd-trace-label {
+            margin: 0;
+            padding: 6px 12px;
+            border-top: 1px solid var(--dd-line);
+        }
+
+        .dd-trace-all {
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .dd-trace-all ol {
+            margin: 0;
+            padding: 0 12px 4px 36px;
+            line-height: 1.8;
+        }
+
+        .dd-trace-all li {
+            margin: 0;
+            overflow-wrap: anywhere;
+            opacity: .7;
+        }
+
+        .dd-trace-all li.dd-trace-app {
+            opacity: 1;
+        }
+
+        .dd-trace-code {
+            overflow-x: auto;
+            border-top: 1px solid var(--dd-line);
+        }
+
+        .dd-trace-code ol {
+            min-width: max-content;
+            margin: 0;
+            padding: 6px 0;
+            list-style: none;
+            color: var(--color-text);
+            font: 12px/1.75 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        .dd-trace-code li {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin: 0;
+            padding-right: 8px;
+            border-left: 3px solid transparent;
+        }
+
+        .dd-trace-code li::before {
+            content: attr(value);
+            flex: none;
+            width: 40px;
+            margin-right: -8px;
+            color: var(--color-muted, #6b7280);
+            text-align: right;
+        }
+
+        .dd-trace-code li code {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            white-space: pre;
+        }
+
+        .dd-trace-code li.selected {
+            border-left-color: var(--dd-run);
+            background: rgba(199, 22, 43, .13);
+        }
+
+        .dd-trace-code li.dd-code-cause {
+            border-left-color: var(--dd-cause);
+            background: rgba(224, 141, 0, .13);
+        }
+
+        .dd-trace-code li.selected::before,
+        .dd-trace-code li.dd-code-cause::before {
+            color: inherit;
+            font-weight: 600;
+        }
+
+        .dd-trace-code u {
+            text-decoration: none;
+        }
+
+        .dd-trace-code .selected u {
+            margin: 0 -4px;
+            padding: 0 4px 4px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath fill='%23C7162B' d='M1 5.2C16 3.6 38 3.2 62 3.9S112 4.6 138 3.1 182 2.2 199 2.9C184 3.5 160 4.1 139 5.1S88 6.4 62 5.9 18 5.2 1 5.2z'/%3E%3C/svg%3E") no-repeat left bottom / 100% 8px;
+        }
+
+        .dd-trace-code small {
+            position: sticky;
+            right: 8px;
+            margin-left: auto;
+            padding: 0 6px;
+            background: var(--page-background, #fff);
+            font: 600 11px/1.75 var(--font-sans-serif, sans-serif);
+        }
+
+        .dd-trace-code li.dd-code-gap {
+            height: 14px;
+            margin: 4px 0;
+            background: rgba(127, 127, 127, .1);
+            color: var(--color-muted, #6b7280);
+        }
+
+        .dd-trace-code li.dd-code-gap::before {
+            content: '⋯';
+        }
+
+        .dd-query-number {
+            padding: 0 6px;
+            background: rgba(127, 127, 127, .18);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .dd-sql-body {
+            position: relative;
+            border-top: 1px solid var(--table-border-color, #dbe6f2);
+        }
+
+        .dd-sql-copy {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            padding: 2px 8px;
+            border: 1px solid var(--table-border-color, #dbe6f2);
+            background: var(--page-background, #fff);
+            color: var(--color-text);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .dd-sql {
+            padding: 8px 0;
+            color: var(--color-text);
+            font: 12px/1.75 'Consolas', 'Monaco', 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .dd-sql > div,
+        .dd-sql-columns > div {
+            padding: 0 12px 0 13px;
+            border-left: 3px solid transparent;
+        }
+
+        .dd-sql > .dd-code-cause {
+            border-left-color: #E08D00;
+            background: rgba(224, 141, 0, .13);
+        }
+
+        .dd-trace .dd-sql-columns > summary,
+        .dd-sql-columns > summary {
+            padding: 0 12px 0 16px;
+            cursor: pointer;
+        }
+
+        .dd-trace .dd-sql-columns > summary {
+            gap: 8px;
+        }
+
+        .dd-sql-columns > summary > span:last-child {
+            color: var(--color-muted, #6b7280);
+        }
+
+        .dd-code-comment { color: var(--highlight-comment); }
+        .dd-code-keyword { color: var(--highlight-keyword); }
+        .dd-code-string { color: var(--highlight-string); }
+        .dd-code-variable { color: var(--highlight-variable); }
+
         /* ============================================
            Status Styles - Simple & Clean
            ============================================ */

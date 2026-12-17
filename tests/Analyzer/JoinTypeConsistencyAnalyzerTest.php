@@ -74,6 +74,7 @@ final class JoinTypeConsistencyAnalyzerTest extends TestCase
         self::assertStringContainsString('IS NOT NULL', $issue->getDescription());
         self::assertStringContainsString('INNER JOIN', $issue->getDescription());
         self::assertEquals('info', $data['severity']);
+        self::assertNotEmpty($issues->toArray()[0]->getQueries());
     }
 
     #[Test]
@@ -130,6 +131,7 @@ final class JoinTypeConsistencyAnalyzerTest extends TestCase
         self::assertEquals('aggregation_with_inner_join', $data['type']);
         self::assertEquals('SUM with INNER JOIN May Cause Incorrect Results', $issue->getTitle());
         self::assertStringContainsString('SUM(o.total)', $issue->getDescription());
+        self::assertNotEmpty($issues->toArray()[0]->getQueries());
     }
 
     #[Test]

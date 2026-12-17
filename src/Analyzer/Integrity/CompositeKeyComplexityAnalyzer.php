@@ -206,8 +206,6 @@ class CompositeKeyComplexityAnalyzer implements MetadataAnalyzerInterface
                 'file' => $fileName,
                 'line' => $startLine,
                 'class' => $classMetadata->getName(),
-                'function' => '__construct',
-                'type' => '::',
             ]];
         } catch (\Exception) {
             return null;

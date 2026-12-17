@@ -30,7 +30,29 @@ final readonly class QueryEnricher
      */
     public function enrich(string $connection, array $queries): array
     {
-        return $this->withHydratedEntities($this->withRowCounts($connection, $queries));
+        return $this->withHydratedEntities($this->withRowCounts($connection, $this->withoutOwnFrames($queries)));
+    }
+
+    /**
+     * The row counter runs inside every query, so this bundle is in its trace. Installed outside vendor/ (symlink,
+     * mount), it would pass for application code.
+     * @param array<mixed> $queries
+     * @return array<mixed>
+     */
+    private function withoutOwnFrames(array $queries): array
+    {
+        $ownCode = \dirname(__DIR__, 2) . \DIRECTORY_SEPARATOR;
+
+        foreach ($queries as $index => $query) {
+            if (is_array($query) && is_array($query['backtrace'] ?? null)) {
+                $queries[$index]['backtrace'] = array_values(array_filter(
+                    $query['backtrace'],
+                    static fn (mixed $frame): bool => !is_array($frame) || !str_starts_with((string) ($frame['file'] ?? ''), $ownCode),
+                ));
+            }
+        }
+
+        return $queries;
     }
 
     /**

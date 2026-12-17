@@ -203,6 +203,7 @@ abstract class AbstractIssue implements DeduplicatableIssueInterface
             'severity'          => $this->severity->value,
             'suggestion'        => $this->suggestion instanceof SuggestionInterface ? $this->suggestion->toArray() : null,
             'backtrace'         => $this->backtrace,
+            'joins'             => $this->data['joins'] ?? [],
             'queries'           => $this->queries,
             'duplicatedIssues'  => array_map(fn (IssueInterface $issue) => [
                 'title'       => $issue->getTitle(),

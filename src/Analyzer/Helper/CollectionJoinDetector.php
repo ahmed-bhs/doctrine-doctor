@@ -179,6 +179,158 @@ class CollectionJoinDetector
     }
 
     /**
+     * How the code that builds the query can name these joins: the association they follow, the table or the entity.
+     * "parent" is the association that leads to the entity the join starts from, null for the root.
+     *
+     * @param list<string> $joined aliases or tables of the joins
+     * @return list<array{names: list<string>, parent: ?string, alias?: string}>
+     */
+    public function joinSources(string $sql, array $joined): array
+    {
+        $tables = [];
+        $starts = [];
+        $main = $this->sqlExtractor->extractMainTable($sql);
+        if (null !== $main) {
+            $tables[$main['alias'] ?? $main['table']] = $main['table'];
+        }
+
+        $sources = [];
+        foreach ($this->sqlExtractor->extractJoins($sql) as $join) {
+            $alias = $join['alias'] ?? $join['table'];
+            $tables[$alias] = $join['table'];
+            $starts[$alias] = $this->joinStart($join, $alias, $tables);
+
+            if (!\in_array($alias, $joined, true) && !\in_array($join['table'], $joined, true)) {
+                continue;
+            }
+
+            $from = $starts[$alias];
+            $metadata = $this->buildMetadataMap()[$join['table']] ?? null;
+            $sources[] = [
+                'alias' => $alias,
+                'names' => array_values(array_unique(array_filter([
+                    ...(null === $from ? [] : $from['fields']),
+                    $join['table'],
+                    ...(null === $metadata ? [] : [$metadata->getName(), substr((string) strrchr('\\' . $metadata->getName(), '\\'), 1)]),
+                ]))),
+                'parent' => null === $from ? null : ($starts[$from['alias']]['fields'][0] ?? null),
+            ];
+        }
+
+        return $sources;
+    }
+
+    /**
+     * The association each join follows, the two SQL joins of a ManyToMany counting as one. Null when one is not known.
+     *
+     * @return list<array{alias: string, from: string, field: string, collection: bool, type: string}>|null
+     */
+    public function associations(string $sql): ?array
+    {
+        $map = $this->buildMetadataMap();
+        $main = $this->sqlExtractor->extractMainTable($sql);
+        $tables = null === $main ? [] : [$main['alias'] ?? $main['table'] => $main['table']];
+        $joinTables = [];
+        $associations = [];
+
+        foreach ($this->sqlExtractor->extractJoins($sql) as $join) {
+            $alias = $join['alias'] ?? $join['table'];
+            $tables[$alias] = $join['table'];
+            $start = $this->joinStart($join, $alias, $tables);
+            if (null === $start || 1 !== \count($start['fields'])) {
+                return null;
+            }
+
+            $from = $joinTables[$start['alias']] ?? $start['alias'];
+            if (!isset($map[$join['table']])) {
+                $joinTables[$alias] = $from;
+                continue;
+            }
+
+            $field = $start['fields'][0];
+            $owner = $map[$tables[$from]] ?? null;
+            if (null === $owner || !$owner->hasAssociation($field)) {
+                return null;
+            }
+
+            $associations[] = ['alias' => $alias, 'from' => $from, 'field' => $field, 'collection' => $owner->isCollectionValuedAssociation($field), 'type' => $join['type']];
+        }
+
+        return $associations;
+    }
+
+    /**
+     * The alias a join starts from and the associations it can follow, read in its ON condition.
+     *
+     * @param array{type: string, table: string, alias: ?string, expr: mixed} $join
+     * @param array<string, string> $tables table by alias
+     * @return array{alias: string, fields: list<string>}|null
+     */
+    private function joinStart(array $join, string $alias, array $tables): ?array
+    {
+        $expression = $join['expr'];
+        $conditions = \is_object($expression) && property_exists($expression, 'on') && \is_array($expression->on) ? $expression->on : [];
+        $clause = implode(' ', array_map(static fn (mixed $condition): string => $condition instanceof \Stringable ? (string) $condition : '', $conditions));
+        preg_match_all('/`?(\w+)`?\.`?(\w+)`?\s*=\s*`?(\w+)`?\.`?(\w+)`?/', $clause, $pairs, PREG_SET_ORDER);
+
+        foreach ($pairs as [, $left, $leftColumn, $right, $rightColumn]) {
+            [$other, $otherColumn, $ownColumn] = $left === $alias ? [$right, $rightColumn, $leftColumn] : [$left, $leftColumn, $rightColumn];
+            if (($left !== $alias && $right !== $alias) || $other === $alias || !isset($tables[$other])) {
+                continue;
+            }
+
+            $fields = $this->associationsBetween($tables[$other], $otherColumn, $join['table'], $ownColumn);
+
+            return ['alias' => $other, 'fields' => $fields];
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function associationsBetween(string $fromTable, string $fromColumn, string $toTable, string $toColumn): array
+    {
+        $fields = [];
+
+        // Not the map by table: entities of a single table inheritance share theirs.
+        foreach ($this->entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
+            foreach ($metadata->getAssociationMappings() as $field => $mapping) {
+                $field = (string) $field;
+                $joinTable = MappingHelper::getProperty($mapping, 'joinTable');
+                $inverse = $mapping;
+                $mappedBy = MappingHelper::getString($mapping, 'mappedBy');
+                if (null !== $mappedBy) {
+                    $target = $this->entityManager->getClassMetadata($mapping->targetEntity);
+                    $inverse = $target->hasAssociation($mappedBy) ? $target->getAssociationMapping($mappedBy) : $mapping;
+                    $joinTable = MappingHelper::getProperty($inverse, 'joinTable');
+                }
+
+                $joinTableName = null === $joinTable ? null : MappingHelper::getString($joinTable, 'name');
+                $targetTable = $this->entityManager->getClassMetadata($mapping->targetEntity)->getTableName();
+                $matches = null !== $joinTableName
+                    ? ($metadata->getTableName() === $fromTable && $joinTableName === $toTable) || ($joinTableName === $fromTable && $targetTable === $toTable)
+                    : $metadata->getTableName() === $fromTable && $targetTable === $toTable
+                        && $this->joinColumnName($inverse) === (null === $mappedBy ? $fromColumn : $toColumn);
+
+                if ($matches) {
+                    $fields[] = $field;
+                }
+            }
+        }
+
+        return array_values(array_unique($fields));
+    }
+
+    private function joinColumnName(object|array $mapping): ?string
+    {
+        $column = MappingHelper::getArray($mapping, 'joinColumns')[0] ?? null;
+
+        return null === $column ? null : MappingHelper::getString($column, 'name');
+    }
+
+    /**
      * @param array<string, ClassMetadata> $metadataMap
      */
     public function canBeCollection(string $tableName, array $metadataMap): bool

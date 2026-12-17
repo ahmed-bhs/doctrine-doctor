@@ -234,6 +234,7 @@ class FilteredFetchJoinAnalyzer implements AnalyzerInterface
             ),
             queries: [$query],
             backtrace: $this->extractBacktrace($query),
+            joins: $this->collectionJoinDetector->joinSources($query->sql, [$table]),
         );
 
         /** @var IntegrityIssue $issue */

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\QueryFieldAccessorTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CollectionJoinDetector;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -161,13 +162,22 @@ class JoinTypeConsistencyAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             ),
             severity: Severity::info(),
             suggestion: $this->createLeftJoinWithNotNullSuggestion($tableName, $field),
-            queries: [],
+            queries: [$query], // @phpstan-ignore argument.type
             backtrace: $backtrace,
+            joins: $this->joinSources($query, $alias),
         );
 
         /** @var IntegrityIssue $issue */
         $issue = $this->issueFactory->createFromArray($issueData->toArray());
         return $issue;
+    }
+
+    /**
+     * @return list<array{names: list<string>, parent: ?string, alias?: string}>
+     */
+    private function joinSources(array|object $query, string $joined): array
+    {
+        return new CollectionJoinDetector($this->entityManager, $this->sqlExtractor)->joinSources($this->extractSQL($query), [$joined]);
     }
 
     /**
@@ -377,8 +387,9 @@ class JoinTypeConsistencyAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             description: $description,
             severity: $severity,
             suggestion: $this->createAggregationWithInnerJoinSuggestion($aggregation, $sql, $isProtected),
-            queries: [],
+            queries: [$query], // @phpstan-ignore argument.type
             backtrace: $backtrace,
+            joins: $this->joinSources($query, (string) $finding['multiplier']),
         );
 
         return new PerformanceIssue($issueData->toArray());

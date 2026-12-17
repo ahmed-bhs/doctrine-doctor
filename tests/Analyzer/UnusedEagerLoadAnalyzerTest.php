@@ -48,6 +48,7 @@ final class UnusedEagerLoadAnalyzerTest extends TestCase
         self::assertSame('unused_eager_load', $issue->getType());
         self::assertStringContainsString('Unused Eager Load', $issue->getTitle());
         self::assertStringContainsString('user', $issue->getDescription());
+        self::assertSame($sql, $issue->getQueries()[0]['sql']);
     }
 
     #[Test]
