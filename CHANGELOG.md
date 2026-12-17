@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The trace shows the code in cause.** It listed every call as JSON. It now opens on the line that runs the query,
+  with the exact call underlined, and the lines that cause the finding even when they are far above: the variable the
+  query is built in is followed to the `join()`, `where()` or `orderBy()` calls, also in another class, a trait or the
+  caller, and an N+1 shows its loop. A finding about one join shows that join only. Callers take one line
+  each; the full trace is last. A query run by a Twig template points to the template, not to its compiled PHP.
+- **Queries are quicker to read.** The column list is folded, so FROM, JOIN and WHERE come first; the join the finding
+  is about stands out; a long list of parameters takes one line. Each query shows its time and row count, can be copied,
+  and is numbered when there are several.
+
+### Fixed
+
+- **The fixes for too many JOINs and for lazy loading use your code.** They showed an `Order` and its `customer`, or
+  `e.relation`. They now name your entities and associations, and put each collection in its own query.
+- **The trace points to the query, not to an entity.** LEFT JOIN on a NOT NULL relation showed the entity class instead
+  of the code that runs the query. Findings about a mapping no longer name a `__construct()` they have nothing to do with.
+- **The bundle is never taken for application code.** Installed outside `vendor/`, its row counter was the first
+  "application" line of every trace, which misled `exclude_paths` and the location of findings.
+- **The ORM version shows when the bundle is not in `vendor/`.** The panel said "N/A" when the bundle was mounted or
+  symlinked from another folder. The version now comes from Composer instead of a guessed `composer.lock` path.
+- **Every finding about a query shows it.** The "Queries" button was missing on over-eager loading, unused JOIN, LEFT
+  JOIN with IS NOT NULL, aggregate over a JOIN, comparison with NULL, division by zero, full entity loading, unclosed
+  transaction and missing version field. They are still grouped as before.
+
 ## [2.25.1] - 2026-12-16
 
 ### Changed

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
@@ -39,6 +40,7 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
          * Critical threshold for truly excessive eager loading (cartesian product risk)
          */
         private readonly int $criticalJoinThreshold = 10,
+        private readonly ?FetchJoinCode $fetchJoinCode = null,
     ) {
     }
 
@@ -75,7 +77,7 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                                 ],
                             ),
                             severity: $joinCount > $this->criticalJoinThreshold ? Severity::critical() : Severity::warning(),
-                            suggestion: $this->generateSuggestion($joinCount),
+                            suggestion: $this->generateSuggestion($joinCount, $queryData->sql),
                             queries: [$queryData],
                             backtrace: $queryData->backtrace,
                         );
@@ -132,7 +134,7 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         return $result;
     }
 
-    private function generateSuggestion(int $joinCount): SuggestionInterface
+    private function generateSuggestion(int $joinCount, string $sql): SuggestionInterface
     {
         $suggestions = [
             '// Join only what the page shows',
@@ -147,7 +149,7 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         return $this->suggestionFactory->createFromTemplate(
             templateName: 'Performance/query_optimization',
             context: [
-                'code' => implode("\n", $suggestions),
+                'code' => $this->fetchJoinCode?->withoutCollections($sql) ?? implode("\n", $suggestions),
                 'optimization' => sprintf(
                     '%d JOINs in one query often means more data is fetched than the page uses.',
                     $joinCount,

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Concern\TriggerLocationTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\CachedSqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -28,12 +30,15 @@ use Psr\Log\LoggerInterface;
 
 class GetReferenceAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface
 {
+    use TriggerLocationTrait;
+
     public function __construct(
         private readonly IssueFactoryInterface $issueFactory,
         private readonly SuggestionFactoryInterface $suggestionFactory,
         private readonly int $threshold = 2,
         private readonly ?LoggerInterface $logger = null,
         private readonly CachedSqlStructureExtractor $sqlExtractor = new CachedSqlStructureExtractor(),
+        private readonly ?FetchJoinCode $fetchJoinCode = null,
     ) {
     }
 
@@ -120,13 +125,15 @@ class GetReferenceAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
 
                     if ('lazy_loading' === $context) {
                         // Lazy loading detected - recommend eager loading
+                        $fetchJoin = $this->fetchJoinCode?->forLazyLoads($simpleSelectQueries);
                         $suggestion = $this->suggestionFactory->createFromTemplate(
                             templateName: 'Performance/eager_loading',
                             context: [
                                 'entity' => 'Entity',
-                                'relation' => 'relation',
+                                'relation' => $fetchJoin['relation'] ?? $tableList,
+                                'code' => $fetchJoin['code'] ?? null,
                                 'query_count' => $totalCount,
-                                'trigger_location' => null,
+                                'trigger_location' => $this->extractTriggerLocation($allQueries[0]->backtrace),
                             ],
                             suggestionMetadata: new SuggestionMetadata(
                                 type: SuggestionType::performance(),

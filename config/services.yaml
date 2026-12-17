@@ -277,6 +277,7 @@ services:
         arguments:
             $joinThreshold: '%doctrine_doctor.analyzers.eager_loading.join_threshold%'
             $criticalJoinThreshold: '%doctrine_doctor.analyzers.eager_loading.critical_join_threshold%'
+            $fetchJoinCode: '@AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode'
             $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'
         tags:
             - { name: doctrine_doctor.analyzer }
@@ -293,6 +294,7 @@ services:
         arguments:
             $suggestionFactory: '@AhmedBhs\DoctrineDoctor\Factory\SuggestionFactory'
             $threshold: '%doctrine_doctor.analyzers.get_reference.threshold%'
+            $fetchJoinCode: '@AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode'
             $logger: '@?logger'
             $sqlExtractor: '@AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor'
         tags:
@@ -653,6 +655,12 @@ services:
         arguments:
             $entityManager: '@doctrine_doctor.entity_manager'
             $sqlExtractor: '@AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor'
+
+    AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode:
+        arguments:
+            $entityManager: '@doctrine_doctor.entity_manager'
+            $sqlExtractor: '@AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor'
+            $collectionJoinDetector: '@AhmedBhs\DoctrineDoctor\Analyzer\Helper\CollectionJoinDetector'
 
     AhmedBhs\DoctrineDoctor\Analyzer\Performance\JoinOptimizationAnalyzer:
         arguments:

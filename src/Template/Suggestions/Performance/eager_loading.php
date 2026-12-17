@@ -10,6 +10,7 @@ $entity          = (string) ($context['entity'] ?? 'Entity');
 $relation        = (string) ($context['relation'] ?? 'items');
 $queryCount      = (int) ($context['query_count'] ?? 0);
 $triggerLocation = (string) ($context['trigger_location'] ?? t('the calling code'));
+$realCode        = (string) ($context['code'] ?? '');
 $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
 
 ob_start();
@@ -21,12 +22,16 @@ ob_start();
     <?php echo t('Joining it with <code>addSelect()</code> loads it together with the parents.'); ?>
 </div>
 
+<?php if ('' !== $realCode) { ?>
+<div class="query-item"><pre><code class="language-php"><?php echo $e($realCode); ?></code></pre></div>
+<?php } else { ?>
 <div class="query-item"><pre><code class="language-php">$entities = $repository-&gt;createQueryBuilder('e')
     -&gt;leftJoin('e.<?php echo $e($relation); ?>', 'r')
     -&gt;addSelect('r')
     -&gt;getQuery()
     -&gt;getResult();
 // One LEFT JOIN query instead of <?php echo $queryCount; ?></code></pre></div>
+<?php } ?>
 
 <p><?php echo t("Do not set <code>fetch: 'EAGER'</code> on the mapping for this: it applies to every query on the entity."); ?></p>
 
