@@ -24,6 +24,8 @@ False positives found by running the analysis on every request of a real applica
 - **The UniqueEntity lookup is not unordered pagination.** Its `LIMIT 2` only asks whether another row exists.
 - **A cartesian product risk counts collections only.** A OneToOne and a `findOneBy()` in a loop were counted as
   collections of the parent.
+- **One `find()` per table is not an inefficient entity loading.** Two loads by id on two tables were reported: a
+  request loads the entities it works on. Only a table loaded by id again and again is reported.
 - **The `doctrine-doctor-issues` tool is found by AI Mate 0.13 and later**, which discover `#[MateTool]` instead of
   `#[McpTool]`. Both are declared.
 

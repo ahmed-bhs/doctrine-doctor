@@ -82,6 +82,9 @@ class GetReferenceAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
                     }
                 }
 
+                // One load of a table is the entity the request works on: only repeated loads cost queries.
+                $simpleSelectQueries = array_filter($simpleSelectQueries, fn (array $queries): bool => count($queries) >= $this->threshold);
+
                 // Calculate total count across all tables
                 $totalCount = array_sum(array_map(count(...), $simpleSelectQueries));
 

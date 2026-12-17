@@ -75,6 +75,8 @@ final class GetReferenceAnalyzerTest extends TestCase
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->build();
 
@@ -159,10 +161,25 @@ final class GetReferenceAnalyzerTest extends TestCase
     }
 
     #[Test]
-    public function it_aggregates_queries_from_multiple_tables(): void
+    public function it_does_not_flag_one_find_per_table(): void
+    {
+        // A request loads the entities it works on, one each: no repetition getReference() would save.
+        $queries = QueryDataBuilder::create()
+            ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
+            ->addQuery('SELECT * FROM orders WHERE id = ?')
+            ->build();
+
+        self::assertCount(0, $this->analyzer->analyze($queries));
+    }
+
+    #[Test]
+    public function it_aggregates_the_tables_loaded_by_id_repeatedly(): void
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM orders WHERE id = ?')
             ->build();
@@ -170,14 +187,11 @@ final class GetReferenceAnalyzerTest extends TestCase
         $issues = $this->analyzer->analyze($queries);
 
         self::assertCount(1, $issues);
-        $issue = $issues->toArray()[0];
-
-        $description = $issue->getDescription();
-        self::assertStringContainsString('3', $description);
-        self::assertStringContainsString('table', $description);
+        $description = $issues->toArray()[0]->getDescription();
+        self::assertStringContainsString('4', $description);
         self::assertStringContainsString('users', $description);
         self::assertStringContainsString('products', $description);
-        self::assertStringContainsString('orders', $description);
+        self::assertStringNotContainsString('orders', $description);
     }
 
     #[Test]
@@ -280,6 +294,8 @@ final class GetReferenceAnalyzerTest extends TestCase
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->build();
 
@@ -302,6 +318,7 @@ final class GetReferenceAnalyzerTest extends TestCase
                 [['file' => 'UserRepository.php', 'line' => 42]],
                 10.0,
             )
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->build();
 
@@ -333,7 +350,9 @@ final class GetReferenceAnalyzerTest extends TestCase
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM users WHERE id = ?')
             ->addQuery('INSERT INTO logs (message) VALUES ("test")')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('UPDATE users SET status = "active" WHERE id = 5')
             ->build();
@@ -343,8 +362,8 @@ final class GetReferenceAnalyzerTest extends TestCase
         self::assertCount(1, $issues);
         $issue = $issues->toArray()[0];
 
-        // Should only count the 2 SELECT queries
-        self::assertStringContainsString('2 find() queries', $issue->getTitle());
+        // Should only count the 4 SELECT queries
+        self::assertStringContainsString('4 find() queries', $issue->getTitle());
     }
 
     #[Test]
@@ -352,6 +371,8 @@ final class GetReferenceAnalyzerTest extends TestCase
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT t0_.* FROM users t0_ WHERE t0_.id = ?')
+            ->addQuery('SELECT t0_.* FROM users t0_ WHERE t0_.id = ?')
+            ->addQuery('SELECT a.* FROM products a WHERE a.id = ?')
             ->addQuery('SELECT a.* FROM products a WHERE a.id = ?')
             ->build();
 
@@ -462,7 +483,9 @@ final class GetReferenceAnalyzerTest extends TestCase
             ->addQuery('SELECT * FROM users WHERE id = ?')
             ->addQuery('SELECT * FROM users WHERE id = ?')  // duplicate
             ->addQuery('SELECT * FROM products WHERE id = ?')  // different
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM orders WHERE id = ?')    // different
+            ->addQuery('SELECT * FROM orders WHERE id = ?')
             ->build();
 
         $issues = $this->analyzer->analyze($queries);
@@ -470,8 +493,8 @@ final class GetReferenceAnalyzerTest extends TestCase
         self::assertCount(1, $issues);
         $issue = $issues->toArray()[0];
 
-        // Should report 4 total queries
-        self::assertStringContainsString('4 find() queries detected', $issue->getTitle());
+        // Should report 6 total queries
+        self::assertStringContainsString('6 find() queries detected', $issue->getTitle());
 
         // But should show 3 unique patterns (users appears twice but counted once)
         $issueData = $issue->getData();
@@ -490,6 +513,8 @@ final class GetReferenceAnalyzerTest extends TestCase
 
         $queries = QueryDataBuilder::create()
             ->addQueryWithBacktrace('SELECT * FROM sylius_product_image WHERE id = ?', $backtrace)
+            ->addQueryWithBacktrace('SELECT * FROM sylius_product_image WHERE id = ?', $backtrace)
+            ->addQueryWithBacktrace('SELECT * FROM sylius_channel_pricing WHERE id = ?', $backtrace)
             ->addQueryWithBacktrace('SELECT * FROM sylius_channel_pricing WHERE id = ?', $backtrace)
             ->build();
 
@@ -536,6 +561,8 @@ final class GetReferenceAnalyzerTest extends TestCase
     {
         $queries = QueryDataBuilder::create()
             ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM users WHERE id = ?')
+            ->addQuery('SELECT * FROM products WHERE id = ?')
             ->addQuery('SELECT * FROM products WHERE id = ?')
             ->build();
 
@@ -558,6 +585,8 @@ final class GetReferenceAnalyzerTest extends TestCase
 
         $queries = QueryDataBuilder::create()
             ->addQueryWithBacktrace('SELECT * FROM product_images WHERE id = ?', $backtrace)
+            ->addQueryWithBacktrace('SELECT * FROM product_images WHERE id = ?', $backtrace)
+            ->addQueryWithBacktrace('SELECT * FROM product_variants WHERE id = ?', $backtrace)
             ->addQueryWithBacktrace('SELECT * FROM product_variants WHERE id = ?', $backtrace)
             ->build();
 
