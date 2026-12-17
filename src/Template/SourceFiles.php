@@ -67,6 +67,30 @@ final class SourceFiles
     }
 
     /**
+     * Twig writes the template path and "// line N" marks in the PHP file it compiles.
+     *
+     * @return array{0: string, 1: int}|null
+     */
+    public static function templateLine(string $file, int $line): ?array
+    {
+        if (!str_contains($file, 'twig') || str_contains(str_replace('\\', '/', $file), '/vendor/') || !is_file($file)) {
+            return null;
+        }
+
+        $code = (string) file_get_contents($file);
+        if (1 !== preg_match('/new Source\("(?:[^"\\\\]|\\\\.)*", "(?:[^"\\\\]|\\\\.)*", "((?:[^"\\\\]|\\\\.)+)"\)/', $code, $source)) {
+            return null;
+        }
+
+        $before = implode("\n", \array_slice(explode("\n", $code), 0, $line));
+        if (0 === preg_match_all('#^\s*// line (\d+)$#m', $before, $marks)) {
+            return null;
+        }
+
+        return [stripcslashes($source[1]), (int) end($marks[1])];
+    }
+
+    /**
      * @return array{0: string, 1: list<Node>}
      */
     private function read(string $file): array

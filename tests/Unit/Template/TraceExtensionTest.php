@@ -48,21 +48,21 @@ final class TraceExtensionTest extends TestCase
             // line 3
             yield "a";
             // line 12
-            yield $exam->getPatient();
-            return new Source("", "exam/index.html.twig", "/app/templates/exam/index.html.twig");
+            yield $order->getCustomer();
+            return new Source("", "order/index.html.twig", "/app/templates/order/index.html.twig");
             PHP);
 
         try {
             $frames = TraceExtension::frames([
-                ['file' => $compiled, 'line' => 5, 'class' => 'App\Entity\Exam', 'function' => 'getPatient'],
+                ['file' => $compiled, 'line' => 5, 'class' => 'App\Entity\Order', 'function' => 'getCustomer'],
                 ['file' => $compiled, 'line' => 5, 'class' => '__TwigTemplate_1', 'function' => 'block_body'],
-                ['file' => '/app/src/Controller/ExamController.php', 'line' => 40, 'function' => 'render'],
+                ['file' => '/app/src/Controller/OrderController.php', 'line' => 40, 'function' => 'render'],
             ]);
         } finally {
             unlink($compiled);
         }
 
         self::assertCount(2, $frames);
-        self::assertSame(['file' => '/app/templates/exam/index.html.twig', 'line' => 12, 'method' => null, 'call' => 'getPatient', 'app' => true], $frames[0]);
+        self::assertSame(['file' => '/app/templates/order/index.html.twig', 'line' => 12, 'method' => null, 'call' => 'getCustomer', 'app' => true], $frames[0]);
     }
 }

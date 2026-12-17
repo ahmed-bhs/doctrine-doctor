@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Helper;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\DTO\QueryData;
+use AhmedBhs\DoctrineDoctor\Template\SourceFiles;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -223,7 +224,7 @@ final readonly class FetchJoinCode
      */
     private function queries(array $fields): string
     {
-        // Hospital.institution then Institution.organisation make one chain, started by the entity nothing else loads.
+        // Post.author then Author.company make one chain, started by the entity nothing else loads.
         $blocks = [];
         $written = [];
         $targeted = array_merge(...array_map(array_values(...), array_values($fields)));
@@ -268,13 +269,18 @@ final readonly class FetchJoinCode
      *
      * @param array<mixed> $backtrace
      * @param ClassMetadata<object> $target
-     * @return array{file: string, line: int, class: string, call: string}|null
+     * @return array{file: string, line: int, class: string, call: string, method: string}|null
      */
     private function caller(array $backtrace, ClassMetadata $target): ?array
     {
         $backtrace = array_values($backtrace);
+        $method = '';
         foreach ($backtrace as $index => $frame) {
             $next = $backtrace[$index + 1] ?? null;
+            // Twig reads the entity from its own code: the method is the last one called on the entity.
+            if (\is_array($frame) && \is_string($frame['class'] ?? null) && \is_string($frame['function'] ?? null) && is_a($frame['class'], $target->getName(), true)) {
+                $method = $frame['function'];
+            }
             if (!\is_array($frame) || !\is_string($frame['file'] ?? null) || str_contains(str_replace('\\', '/', $frame['file']), '/vendor/')) {
                 continue;
             }
@@ -284,30 +290,100 @@ final readonly class FetchJoinCode
                 continue;
             }
 
-            return ['file' => $frame['file'], 'line' => (int) ($frame['line'] ?? 0), 'class' => $class, 'call' => \is_string($frame['function'] ?? null) ? $frame['function'] : ''];
+            return ['file' => $frame['file'], 'line' => (int) ($frame['line'] ?? 0), 'class' => $class, 'call' => \is_string($frame['function'] ?? null) ? $frame['function'] : '', 'method' => $method];
         }
 
         return null;
     }
 
     /**
-     * The association read just before the call: "institution" of Hospital in $event->getHospital()->getInstitution()->getName().
+     * The association read just before the call: "author" of Post in $comment->getPost()->getAuthor()->getName(),
+     * or in {{ comment.post.author.name }}.
      *
-     * @param array{file: string, line: int, class: string, call: string} $caller
+     * @param array{file: string, line: int, class: string, call: string, method: string} $caller
      * @param ClassMetadata<object> $target
      * @return array{0: class-string, 1: string}|null
-     *
-     * @SuppressWarnings("PHPMD.NPathComplexity")
      */
     private function associationRead(array $caller, ClassMetadata $target): ?array
     {
+        $template = SourceFiles::templateLine($caller['file'], $caller['line']);
+        $found = [];
+        foreach (null === $template ? $this->phpPaths($caller) : $this->twigPaths($template[0], $template[1], $caller['method']) as $path) {
+            $association = $this->associationOf($path['names'], $path['variable'], $path['class'], $target);
+            if (null === $association) {
+                return null;
+            }
+            $found[implode('.', $association)] = $association;
+        }
+
+        return 1 === \count($found) ? array_values($found)[0] : null;
+    }
+
+    /**
+     * @param array{file: string, line: int, class: string, call: string, method: string} $caller
+     * @return list<array{names: list<string>, variable: string, class: ?string}>
+     */
+    private function phpPaths(array $caller): array
+    {
         $line = is_file($caller['file']) ? (file($caller['file']) ?: [])[$caller['line'] - 1] ?? '' : '';
         if ('' === $caller['call'] || 1 !== preg_match('/(\$\w+)((?:\??->\w+(?:\(\))?)+)\??->' . preg_quote($caller['call'], '/') . '\(/', $line, $match)) {
-            return null;
+            return [];
         }
 
         preg_match_all('/->(?:get(?=[A-Z]))?(\w+)/', $match[2], $steps);
-        $names = array_map(lcfirst(...), $steps[1]);
+
+        return [['names' => array_map(lcfirst(...), $steps[1]), 'variable' => ltrim($match[1], '$'), 'class' => '$this' === $match[1] ? $caller['class'] : null]];
+    }
+
+    /**
+     * The paths of a template line that end with the method called on the entity.
+     *
+     * @return list<array{names: list<string>, variable: string, class: null}>
+     */
+    private function twigPaths(string $file, int $line, string $method): array
+    {
+        $lines = is_file($file) ? \array_slice(file($file) ?: [], 0, $line) : [];
+        $read = lcfirst((string) preg_replace('/^(?:get|is|has)(?=[A-Z])/', '', $method));
+        preg_match_all('/(?<![\w.\'"])([a-z_]\w*)((?:\??\.\w+(?:\(\))?)+)/i', $lines[$line - 1] ?? '', $matches, PREG_SET_ORDER);
+
+        $paths = [];
+        foreach ($matches as $match) {
+            $names = $this->twigNames($match[2]);
+            // {{ post.author }} prints the entity itself.
+            $end = '__toString' === $method ? \count($names) : array_search($read, $names, true);
+            if (\is_int($end) && $end > 0) {
+                $names = \array_slice($names, 0, $end);
+                // {% for comment in post.comments %}: comment comes from "comments".
+                if (1 === $end && preg_match_all('/\{%-?\s*for\s+(?:\w+\s*,\s*)?' . $match[1] . '\s+in\s+\w+((?:\??\.\w+(?:\(\))?)+)/', implode('', $lines), $loops) > 0) {
+                    $source = $this->twigNames((string) end($loops[1]));
+                    $names = [(string) end($source), ...$names];
+                }
+                $paths[] = ['names' => $names, 'variable' => $match[1], 'class' => null];
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function twigNames(string $path): array
+    {
+        preg_match_all('/\.(?:get(?=[A-Z]))?(\w+)/', $path, $steps);
+
+        return array_map(lcfirst(...), $steps[1]);
+    }
+
+    /**
+     * @param list<string> $names the associations read one after the other, the last one gives the target
+     * @param string $variable the variable they start from
+     * @param ?string $class the class they start from, when it is known
+     * @param ClassMetadata<object> $target
+     * @return array{0: class-string, 1: string}|null
+     */
+    private function associationOf(array $names, string $variable, ?string $class, ClassMetadata $target): ?array
+    {
         $field = array_pop($names);
         $before = array_pop($names);
 
@@ -321,18 +397,20 @@ final readonly class FetchJoinCode
             }
         }
 
-        // What comes before tells which entity it is: the target of "hospital", or the class of $this.
-        $possible = [];
+        // What comes before tells which entity it is: the target of "post", or the class of $this.
+        $possible = null === $before && null !== $class ? [$class] : [];
         foreach ($all as $metadata) {
             if (null !== $before && $metadata->hasAssociation($before)) {
                 $possible[] = $metadata->getAssociationTargetClass($before);
             }
         }
-        if (null === $before && '$this' === $match[1]) {
-            $possible[] = $caller['class'];
-        }
         if ([] !== $possible) {
             $owners = array_filter($owners, static fn (string $owner): bool => array_any($possible, static fn (string $class): bool => is_a($class, $owner, true)));
+        }
+
+        // $comment is a Comment when several entities are left.
+        if (\count($owners) > 1 && null === $before) {
+            $owners = array_filter($owners, fn (string $owner): bool => 0 === strcasecmp($this->shortName($this->entityManager->getClassMetadata($owner)), $variable));
         }
 
         return null !== $field && 1 === \count($owners) ? [array_values($owners)[0], $field] : null;

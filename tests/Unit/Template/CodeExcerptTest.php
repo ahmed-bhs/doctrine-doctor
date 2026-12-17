@@ -44,7 +44,7 @@ final class CodeExcerptTest extends TestCase
             private function base(): QueryBuilder
             {
                 return $this->createQueryBuilder('e')
-                    ->innerJoin('e.hospital', 'h');
+                    ->innerJoin('e.customer', 'h');
             }
 
             private function onlyActive(QueryBuilder $builder): void
@@ -90,7 +90,7 @@ final class CodeExcerptTest extends TestCase
     {
         $causes = $this->causes(self::REPOSITORY, 'return $query->getResult()', 'getResult', 'Too Many JOINs in Single Query (6 tables)');
 
-        self::assertSame(["->leftJoin('e.domain', 'd')", "->innerJoin('e.hospital', 'h');", "\$builder->join('e.status', 's');"], $causes);
+        self::assertSame(["->leftJoin('e.domain', 'd')", "->innerJoin('e.customer', 'h');", "\$builder->join('e.status', 's');"], $causes);
     }
 
     #[Test]
@@ -136,7 +136,7 @@ final class CodeExcerptTest extends TestCase
                 public function outside(): array
                 {
                     $not = $this->createQueryBuilder('n')
-                        ->leftJoin('n.hospital', 'h');
+                        ->leftJoin('n.customer', 'h');
                     $qb = $this->createQueryBuilder('u')
                         ->where('u.id NOT IN (' . $not->getDQL() . ')');
                     $alias = $this->addJoinOnce($qb, 'u.group');
@@ -147,7 +147,7 @@ final class CodeExcerptTest extends TestCase
             PHP;
 
         self::assertSame(
-            ["->leftJoin('n.hospital', 'h');", "\$alias = \$this->addJoinOnce(\$qb, 'u.group');"],
+            ["->leftJoin('n.customer', 'h');", "\$alias = \$this->addJoinOnce(\$qb, 'u.group');"],
             $this->causes($code, '->getResult()', 'getResult', 'Too Many JOINs in Single Query (6 tables)'),
         );
     }
@@ -179,22 +179,22 @@ final class CodeExcerptTest extends TestCase
             foreach ($done as $item) {
                 $item->close();
             }
-            foreach ($exams as $exam) {
+            foreach ($orders as $order) {
                 $a = 1;
                 $b = 2;
                 $c = 3;
-                echo $exam->getPatient()->getName();
+                echo $order->getCustomer()->getName();
             }
             PHP;
 
-        self::assertSame(['foreach ($exams as $exam) {'], $this->causes($code, 'getPatient', 'getName', 'N+1 Query Detected: 12 queries'));
+        self::assertSame(['foreach ($orders as $order) {'], $this->causes($code, 'getCustomer', 'getName', 'N+1 Query Detected: 12 queries'));
     }
 
     #[Test]
     public function it_shows_the_loop_of_a_twig_template_and_escapes_its_code(): void
     {
-        $twig = "{% for exam in exams %}\n{% for x in y %}{% endfor %}\n<b>\n<i>\n{{ exam.patient.name }}\n{% endfor %}";
-        $html = $this->render($twig, 'exam.patient', null, 'N+1 Query Detected: 12 queries', '.html.twig');
+        $twig = "{% for order in orders %}\n{% for x in y %}{% endfor %}\n<b>\n<i>\n{{ order.customer.name }}\n{% endfor %}";
+        $html = $this->render($twig, 'order.customer', null, 'N+1 Query Detected: 12 queries', '.html.twig');
 
         self::assertStringContainsString('<li value="1" class="dd-code-cause">', $html);
         self::assertStringContainsString('&lt;b&gt;', $html);

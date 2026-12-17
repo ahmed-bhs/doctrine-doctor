@@ -82,6 +82,16 @@ final class FetchJoinCodeTest extends TestCase
     }
 
     #[Test]
+    public function it_names_the_association_read_in_a_twig_template(): void
+    {
+        self::assertSame('Comment.author', $this->twigLazyLoad("{% for comment in list %}\n{{ comment.author.name }}", 'getName'));
+        self::assertSame('Comment.author', $this->twigLazyLoad("{% for comment in list %}\n{{ comment.author }}", '__toString'));
+        self::assertSame('Comment.post', $this->twigLazyLoad("{% for line in article.comments %}\n{{ line.post.title }}", 'getTitle', 'blog_posts', BlogPost::class));
+        self::assertNull($this->twigLazyLoad("{% for item in list %}\n{{ item.author.name }}", 'getName'));
+        self::assertNull($this->twigLazyLoad("{% for comment in post.comments %}\n{{ author.name }}", 'getName'));
+    }
+
+    #[Test]
     public function it_names_the_collection_loaded_for_each_owner(): void
     {
         $manyToMany = $this->fetchJoinCode->forCollection('SELECT t0.id AS id_1 FROM users t0 INNER JOIN course_teachers ON t0.id = course_teachers.user_id WHERE course_teachers.coursewithmultiplecollections_id = ?');
@@ -112,6 +122,26 @@ final class FetchJoinCodeTest extends TestCase
             ]])]]);
         } finally {
             unlink($file);
+        }
+    }
+
+    private function twigLazyLoad(string $template, string $method, string $table = 'users', string $class = User::class): ?string
+    {
+        $source = (string) tempnam(sys_get_temp_dir(), 'dd_');
+        $compiled = $source . '_twig.php';
+        file_put_contents($source, $template);
+        file_put_contents($compiled, "<?php\n// line 2\nyield 1;\nreturn new Source(\"\", \"a.html.twig\", \"{$source}\");");
+
+        try {
+            return $this->fetchJoinCode->forLazyLoads([$table => [QueryData::fromArray(['sql' => 'SELECT t0.id AS id_1 FROM t0 WHERE t0.id = ?', 'backtrace' => [
+                ['file' => '/app/src/Entity/User.php', 'line' => 9, 'class' => 'Lazy', 'function' => 'load'],
+                ['file' => '/app/vendor/twig/twig/src/Extension/CoreExtension.php', 'line' => 1, 'class' => $class, 'function' => $method],
+                ['file' => $compiled, 'line' => 3, 'class' => \Twig\Extension\CoreExtension::class, 'function' => 'getAttribute'],
+                ['file' => '/app/vendor/twig/twig/src/Template.php', 'line' => 1, 'class' => '__TwigTemplate_1', 'function' => 'doDisplay'],
+            ]])]])['relation'] ?? null;
+        } finally {
+            unlink($source);
+            unlink($compiled);
         }
     }
 

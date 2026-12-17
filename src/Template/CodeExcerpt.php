@@ -131,7 +131,7 @@ final readonly class CodeExcerpt
      */
     private function aboutJoins(array $clauses, array $joins): array
     {
-        // "'event.hospital', 'h'" and "JOIN event.hospital h": the alias h stands for "hospital".
+        // "'order.customer', 'c'" and "JOIN order.customer c": the alias c stands for "customer".
         $aliases = [];
         foreach ($clauses as $clause) {
             if (1 === preg_match('/\b\w+\.(\w+)[\'"]?(?:\s*,\s*[\'"]|\s+(?:AS\s+)?)(\w+)/i', $clause, $match)) {

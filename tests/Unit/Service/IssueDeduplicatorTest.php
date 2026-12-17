@@ -810,7 +810,7 @@ final class IssueDeduplicatorTest extends TestCase
     public function it_never_hides_a_diagnosis_behind_too_many_joins_on_the_same_sql(string $type, string $title): void
     {
         $query = new QueryData(
-            sql: 'SELECT e0_.id FROM exam e0_ LEFT JOIN document d1_ ON d1_.exam_id = e0_.id',
+            sql: 'SELECT e0_.id FROM orders e0_ LEFT JOIN document d1_ ON d1_.order_id = e0_.id',
             executionTime: QueryExecutionTime::fromMilliseconds(4.0),
         );
         $issues = IssueCollection::fromArray([
