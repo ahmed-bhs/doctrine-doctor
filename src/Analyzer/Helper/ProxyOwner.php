@@ -19,7 +19,7 @@ final class ProxyOwner
      * Which association returned the proxies: the getter called on the trigger line whose
      * association targets the lazy-loaded entity (`$item->getVariant()->getProduct()`).
      * @param array<int, array<string, mixed>>|null $backtrace
-     * @return array{entity: string, field: string}|null
+     * @return array{entity: class-string, field: string}|null
      */
     public static function resolve(EntityManagerInterface $entityManager, string $targetClass, ?array $backtrace): ?array
     {
@@ -53,7 +53,7 @@ final class ProxyOwner
      * When several match, keep those whose owner a getter of the lines above reaches.
      * @param list<string> $fields
      * @param list<string> $context
-     * @return list<array{entity: string, field: string}>
+     * @return list<array{entity: class-string, field: string}>
      */
     private static function candidates(EntityManagerInterface $entityManager, string $targetClass, array $fields, array $context): array
     {

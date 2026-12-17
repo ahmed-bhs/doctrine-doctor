@@ -2051,6 +2051,7 @@ return [
     'note: Remove the joins whose data the page does not show' => 'Retirer les jointures dont la page n\'affiche pas les données',
     'note: After: same filters, without the collections' => 'Après : mêmes filtres, sans les collections',
     'note: Then each collection in its own query' => 'Puis chaque collection dans sa propre requête',
+    'note: Once %s is loaded, before the loop' => 'Une fois %s chargé, avant la boucle',
     'note: In the query that loads %s' => 'Dans la requête qui charge %s',
     'note: the constructor is skipped on load' => 'le constructeur n\'est pas appelé au chargement',
     'note: the type builds the value object through its constructor' => 'le type construit le value object via son constructeur',

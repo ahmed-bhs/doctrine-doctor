@@ -11,6 +11,7 @@ $collectionField = (string) ($context['collection_field'] ?? 'items');
 $childEntity     = (string) ($context['child_entity'] ?? 'RelatedEntity');
 $queryCount      = (int) ($context['query_count'] ?? 0);
 $triggerLocation = (string) ($context['trigger_location'] ?? t('the calling code'));
+$realCode        = (string) ($context['code'] ?? '');
 $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
 
 $lcCollectionField = lcfirst($collectionField);
@@ -25,12 +26,16 @@ ob_start();
     <?php echo t('Selecting the joined collection loads it with the parents.'); ?>
 </div>
 
+<?php if ('' !== $realCode) { ?>
+<div class="query-item"><pre><code class="language-php"><?php echo $e($realCode); ?></code></pre></div>
+<?php } else { ?>
 <div class="query-item"><pre><code class="language-php">$entities = $repository-&gt;createQueryBuilder('e')
     -&gt;leftJoin('e.<?php echo $e($lcCollectionField); ?>', '<?php echo $e($alias); ?>')
     -&gt;addSelect('<?php echo $e($alias); ?>')
     -&gt;getQuery()
     -&gt;getResult();
 // 1 query instead of <?php echo $queryCount; ?></code></pre></div>
+<?php } ?>
 
 <p><?php echo t("If the code only calls <code>count()</code>, <code>contains()</code> or <code>slice()</code>, map the collection with <code>fetch: 'EXTRA_LAZY'</code> instead."); ?></p>
 

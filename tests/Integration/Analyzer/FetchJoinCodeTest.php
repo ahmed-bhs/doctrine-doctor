@@ -81,6 +81,20 @@ final class FetchJoinCodeTest extends TestCase
         self::assertNull($this->lazyLoads('$name = $user->getName();'));
     }
 
+    #[Test]
+    public function it_names_the_collection_loaded_for_each_owner(): void
+    {
+        $manyToMany = $this->fetchJoinCode->forCollection('SELECT t0.id AS id_1 FROM users t0 INNER JOIN course_teachers ON t0.id = course_teachers.user_id WHERE course_teachers.coursewithmultiplecollections_id = ?');
+        self::assertNotNull($manyToMany);
+        self::assertSame(['CourseWithMultipleCollections', 'teachers', 'User'], [$manyToMany['entity'], $manyToMany['field'], $manyToMany['target']]);
+
+        $oneToMany = $this->fetchJoinCode->forCollection('SELECT t0.id AS id_1 FROM blog_posts t0 WHERE t0.author_id = ?');
+        self::assertNotNull($oneToMany);
+        self::assertStringContainsString("->leftJoin('u.posts', 'p')->addSelect('p')\n    ->where('u IN (:ids)')->setParameter('ids', \$users)", $oneToMany['code']);
+
+        self::assertNull($this->fetchJoinCode->forCollection('SELECT t0.id AS id_1 FROM users t0 WHERE t0.email = ?'));
+    }
+
     /**
      * @return array{relation: string, code: string}|null
      */

@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\TriggerLocationTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\InverseOneToOneLoad;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\ProxyOwner;
@@ -57,6 +58,7 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         private readonly SuggestionFactoryInterface $suggestionFactory,
         private readonly int $threshold = 5,
         private readonly SqlStructureExtractor $sqlExtractor = new SqlStructureExtractor(),
+        private readonly ?FetchJoinCode $fetchJoinCode = null,
     ) {
     }
 
@@ -314,6 +316,18 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
             }
         }
 
+        $lazyTable = 'proxy' === $type['type'] ? $this->sqlExtractor->detectLazyLoadingPattern($sql) : null;
+        if (null !== $lazyTable) {
+            return $this->proxySuggestion($lazyTable, $queryGroup, $triggerLocation);
+        }
+
+        if ('collection' === $type['type'] && !$type['hasLimit']) {
+            $collection = $this->fetchJoinCode?->forCollection($sql);
+            if (null !== $collection) {
+                return $this->collectionSuggestion($collection['entity'], $collection['field'], $collection['target'], $queryCount, $triggerLocation, $collection['code']);
+            }
+        }
+
         // Try to detect N+1 pattern from WHERE clause (most common pattern)
         $wherePattern = $this->sqlExtractor->detectNPlusOnePattern($sql);
         if (null !== $wherePattern) {
@@ -324,32 +338,6 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         $joinPattern = $this->sqlExtractor->detectNPlusOneFromJoin($sql);
         if (null !== $joinPattern) {
             return $this->createSuggestionFromPattern($joinPattern, $type, $queryCount, $triggerLocation);
-        }
-
-        // Fallback: For proxy N+1 without detectable relation (e.g., WHERE id = ?)
-        // This happens when loading entities by ID in a loop
-        if ('proxy' === $type['type']) {
-            $lazyTable = $this->sqlExtractor->detectLazyLoadingPattern($sql);
-            if (null !== $lazyTable) {
-                $entity = $this->tableToEntity($lazyTable);
-                $owner = ProxyOwner::resolve($this->entityManager, $entity, $queryGroup[0]->backtrace);
-                $severity = $this->calculateEagerLoadingSeverity($queryCount);
-                return $this->suggestionFactory->createFromTemplate(
-                    templateName: 'Performance/batch_fetch',
-                    context: [
-                        'entity' => $owner['entity'] ?? $entity,
-                        'relation' => $owner['field'] ?? '',
-                        'query_count' => $queryCount,
-                        'trigger_location' => $triggerLocation,
-                    ],
-                    suggestionMetadata: new SuggestionMetadata(
-                        type: SuggestionType::performance(),
-                        severity: $severity,
-                        title: sprintf('Proxy N+1 Query: %d queries for %s', $queryCount, null === $owner ? $entity : $owner['entity'] . '.' . $owner['field']),
-                        tags: ['performance', 'doctrine', 'batch-fetch', 'n+1', 'proxy'],
-                    ),
-                );
-            }
         }
 
         // Repeated lookup: WHERE column = ? (e.g., slug, email, code)
@@ -395,41 +383,11 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         if ('collection' === $type['type'] && !$type['hasLimit']) {
             $collectionOwner = $this->resolveCollectionOwner($pattern['table'], $pattern['foreignKey']);
             if (null !== $collectionOwner) {
-                return $this->suggestionFactory->createFromTemplate(
-                    templateName: 'Performance/collection_eager_loading',
-                    context: [
-                        'parent_entity' => $collectionOwner['parentEntity'],
-                        'collection_field' => $collectionOwner['collectionField'],
-                        'child_entity' => $collectionOwner['childEntity'],
-                        'query_count' => $queryCount,
-                        'trigger_location' => $triggerLocation,
-                    ],
-                    suggestionMetadata: new SuggestionMetadata(
-                        type: SuggestionType::performance(),
-                        severity: $severity,
-                        title: sprintf('Collection N+1: %d queries loading %s::$%s', $queryCount, $collectionOwner['parentEntity'], $collectionOwner['collectionField']),
-                        tags: ['performance', 'doctrine', 'collection', 'n+1', 'eager-loading'],
-                    ),
-                );
+                return $this->collectionSuggestion($collectionOwner['parentEntity'], $collectionOwner['collectionField'], $collectionOwner['childEntity'], $queryCount, $triggerLocation);
             }
         }
 
         return match ($type['type']) {
-            'proxy' => $this->suggestionFactory->createFromTemplate(
-                templateName: 'Performance/batch_fetch',
-                context: [
-                    'entity' => $entity,
-                    'relation' => $relation,
-                    'query_count' => $queryCount,
-                    'trigger_location' => $triggerLocation,
-                ],
-                suggestionMetadata: new SuggestionMetadata(
-                    type: SuggestionType::performance(),
-                    severity: $severity,
-                    title: sprintf('Proxy N+1 Query: %d queries for %s.%s', $queryCount, $entity, $relation),
-                    tags: ['performance', 'doctrine', 'batch-fetch', 'n+1', 'proxy'],
-                ),
-            ),
             'collection' => $type['hasLimit']
                 ? $this->suggestionFactory->createFromTemplate(
                     templateName: 'Performance/extra_lazy',
@@ -478,6 +436,61 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
                 ),
             ),
         };
+    }
+
+    /**
+     * @param QueryData[] $queryGroup
+     */
+    private function proxySuggestion(string $lazyTable, array $queryGroup, ?string $triggerLocation): SuggestionInterface
+    {
+        $queryCount = \count($queryGroup);
+        $entity = $this->tableToEntity($lazyTable);
+        $owner = ProxyOwner::resolve($this->entityManager, $entity, $queryGroup[0]->backtrace);
+        $found = $this->fetchJoinCode?->forLazyLoads([$lazyTable => array_values($queryGroup)]);
+        if (null === $found && null !== $owner) {
+            $found = $this->fetchJoinCode?->forAssociation($owner);
+        } elseif (null !== $found && !str_contains($found['relation'], ',')) {
+            [$ownerEntity, $ownerField] = explode('.', $found['relation']);
+            $owner = ['entity' => $ownerEntity, 'field' => $ownerField];
+        }
+        $severity = $this->calculateEagerLoadingSeverity($queryCount);
+        return $this->suggestionFactory->createFromTemplate(
+            templateName: 'Performance/batch_fetch',
+            context: [
+                'entity' => $owner['entity'] ?? $entity,
+                'relation' => $owner['field'] ?? '',
+                'query_count' => $queryCount,
+                'code' => $found['code'] ?? '',
+                'trigger_location' => $triggerLocation,
+            ],
+            suggestionMetadata: new SuggestionMetadata(
+                type: SuggestionType::performance(),
+                severity: $severity,
+                title: sprintf('Proxy N+1 Query: %d queries for %s', $queryCount, null === $owner ? $entity : $owner['entity'] . '.' . $owner['field']),
+                tags: ['performance', 'doctrine', 'batch-fetch', 'n+1', 'proxy'],
+            ),
+        );
+    }
+
+    private function collectionSuggestion(string $parent, string $field, string $child, int $queryCount, ?string $triggerLocation, string $code = ''): SuggestionInterface
+    {
+        return $this->suggestionFactory->createFromTemplate(
+            templateName: 'Performance/collection_eager_loading',
+            context: [
+                'parent_entity' => $parent,
+                'collection_field' => $field,
+                'child_entity' => $child,
+                'query_count' => $queryCount,
+                'trigger_location' => $triggerLocation,
+                'code' => $code,
+            ],
+            suggestionMetadata: new SuggestionMetadata(
+                type: SuggestionType::performance(),
+                severity: $this->calculateEagerLoadingSeverity($queryCount),
+                title: sprintf('Collection N+1: %d queries loading %s::$%s', $queryCount, $parent, $field),
+                tags: ['performance', 'doctrine', 'collection', 'n+1', 'eager-loading'],
+            ),
+        );
     }
 
     /**

@@ -14,7 +14,13 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Helper;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\DTO\QueryData;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\AssociationMapping;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\JoinColumnMapping;
+use Doctrine\ORM\Mapping\ManyToManyInverseSideMapping;
+use Doctrine\ORM\Mapping\ManyToManyOwningSideMapping;
+use Doctrine\ORM\Mapping\OneToManyAssociationMapping;
+use Doctrine\ORM\Mapping\ToOneOwningSideMapping;
 
 /**
  * Writes the query builder code of a suggestion with the entities and associations of the application.
@@ -131,6 +137,92 @@ final readonly class FetchJoinCode
             }
         }
 
+        return ['relation' => implode(', ', $labels), 'code' => $this->queries($fields)];
+    }
+
+    /**
+     * @param array{entity: class-string, field: string} $owner
+     * @return array{relation: string, code: string}
+     */
+    public function forAssociation(array $owner): array
+    {
+        $metadata = $this->entityManager->getClassMetadata($owner['entity']);
+
+        return [
+            'relation' => $this->shortName($metadata) . '.' . $owner['field'],
+            'code' => $this->queries([$metadata->getName() => [$owner['field'] => $metadata->getAssociationTargetClass($owner['field'])]]),
+        ];
+    }
+
+    /**
+     * The collection that a query loads for one owner, with the code that loads it for all of them.
+     *
+     * @return array{entity: string, field: string, target: string, code: string}|null null when the mapping has no single match
+     */
+    public function forCollection(string $sql): ?array
+    {
+        $root = $this->sqlExtractor->extractMainTable($sql);
+        if (null === $root || 1 !== preg_match('/\bWHERE\s+(\w+)\.(\w+)\s*=\s*\?/i', $sql, $where)) {
+            return null;
+        }
+
+        $table = $where[1] === $root['alias'] ? $root['table'] : $where[1];
+        $found = [];
+        foreach ($this->entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
+            foreach ($metadata->getAssociationMappings() as $field => $mapping) {
+                if (\in_array([$table, $where[2]], $this->ownerColumns($mapping), true)) {
+                    $owner = $this->entityManager->getClassMetadata($mapping->inherited ?? $metadata->getName());
+                    $found[$owner->getName() . '.' . $field] = ['entity' => $this->shortName($owner), 'field' => (string) $field, 'target' => $this->shortName($this->entityManager->getClassMetadata($mapping->targetEntity))];
+                }
+            }
+        }
+
+        if (1 !== \count($found)) {
+            return null;
+        }
+
+        $found = array_values($found)[0];
+        $entity = $found['entity'];
+        $used = [];
+        $from = $this->freeAlias($entity, $used);
+        $alias = $this->freeAlias($found['field'], $used);
+        $variable = '$' . lcfirst($entity) . 's';
+
+        // Its own query: joined to the first one, it would multiply the rows of the collections already there.
+        return $found + ['code' => "// Once {$variable} is loaded, before the loop\n\$em->getRepository({$entity}::class)->createQueryBuilder('{$from}')"
+            . "\n    ->leftJoin('{$from}.{$found['field']}', '{$alias}')->addSelect('{$alias}')"
+            . "\n    ->where('{$from} IN (:ids)')->setParameter('ids', {$variable})\n    ->getQuery()->getResult();"];
+    }
+
+    /**
+     * The table and columns that hold the owner of a collection.
+     *
+     * @return list<array{string, string}>
+     */
+    private function ownerColumns(AssociationMapping $mapping): array
+    {
+        if ($mapping instanceof ManyToManyOwningSideMapping) {
+            return array_map(static fn (JoinColumnMapping $column): array => [$mapping->joinTable->name, $column->name], array_values($mapping->joinTable->joinColumns));
+        }
+        if (!$mapping instanceof ManyToManyInverseSideMapping && !$mapping instanceof OneToManyAssociationMapping) {
+            return [];
+        }
+
+        $target = $this->entityManager->getClassMetadata($mapping->targetEntity);
+        $owning = $target->hasAssociation($mapping->mappedBy) ? $target->getAssociationMapping($mapping->mappedBy) : null;
+
+        return match (true) {
+            $owning instanceof ManyToManyOwningSideMapping => array_map(static fn (JoinColumnMapping $column): array => [$owning->joinTable->name, $column->name], array_values($owning->joinTable->inverseJoinColumns)),
+            $owning instanceof ToOneOwningSideMapping => array_map(static fn (JoinColumnMapping $column): array => [$target->getTableName(), $column->name], array_values($owning->joinColumns)),
+            default => [],
+        };
+    }
+
+    /**
+     * @param non-empty-array<class-string, array<string, class-string>> $fields
+     */
+    private function queries(array $fields): string
+    {
         // Hospital.institution then Institution.organisation make one chain, started by the entity nothing else loads.
         $blocks = [];
         $written = [];
@@ -147,7 +239,7 @@ final readonly class FetchJoinCode
                 . $this->fetchJoins($class, $alias, $fields, $used, $written) . "\n    ->getQuery()->getResult();";
         }
 
-        return ['relation' => implode(', ', $labels), 'code' => implode("\n\n", $blocks)];
+        return implode("\n\n", $blocks);
     }
 
     /**

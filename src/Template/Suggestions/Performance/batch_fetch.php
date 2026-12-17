@@ -11,6 +11,7 @@ $relation        = (string) ($context['relation'] ?? 'items');
 $field           = '' === $relation ? 'relation' : $relation;
 $queryCount      = (int) ($context['query_count'] ?? 0);
 $triggerLocation = (string) ($context['trigger_location'] ?? t('the calling code'));
+$realCode        = (string) ($context['code'] ?? '');
 $e = fn (?string $str): string => htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
 
 ob_start();
@@ -22,6 +23,9 @@ ob_start();
     <?php echo t('A fetch join loads the related entities with their parents.'); ?>
 </div>
 
+<?php if ('' !== $realCode) { ?>
+<div class="query-item"><pre><code class="language-php"><?php echo $e($realCode); ?></code></pre></div>
+<?php } else { ?>
 <div class="query-item"><pre><code class="language-php">// Before: one query per proxy
 foreach ($repository-&gt;findAll() as $entity) {
     $entity-&gt;get<?php echo $e(ucfirst($field)); ?>()-&gt;getName();
@@ -34,6 +38,7 @@ $entities = $repository-&gt;createQueryBuilder('e')
     -&gt;addSelect('r')
     -&gt;getQuery()
     -&gt;getResult();</code></pre></div>
+<?php } ?>
 
 <p><?php echo t('Without <code>addSelect()</code>, the JOIN only filters and the proxies stay uninitialized.'); ?></p>
 

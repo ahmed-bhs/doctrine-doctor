@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **The fixes for too many JOINs and for lazy loading use your code.** They showed an `Order` and its `customer`, or
+- **The fixes for too many JOINs, lazy loading and N+1 use your code.** They showed an `Order` and its `customer`, or
   `e.relation`. They now name your entities and associations, and put each collection in its own query.
 - **The trace points to the query, not to an entity.** LEFT JOIN on a NOT NULL relation showed the entity class instead
   of the code that runs the query. Findings about a mapping no longer name a `__construct()` they have nothing to do with.
