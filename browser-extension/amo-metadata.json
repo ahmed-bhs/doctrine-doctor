@@ -1,0 +1,15 @@
+{
+    "categories": ["web-development"],
+    "summary": {
+        "en-US": "A toolbar button that turns Doctrine Doctor, the Doctrine ORM analysis panel of the Symfony profiler, on or off for the current site."
+    },
+    "description": {
+        "en-US": "Doctrine Doctor finds performance, security and integrity issues in the Doctrine queries of a Symfony application, in the web profiler.\n\nThis button turns it on or off for the site in the current tab: it sets or removes the DOCTRINE_DOCTOR cookie, then reloads the page. While the cookie is absent, Doctrine Doctor records and analyzes nothing.\n\nThe first click on a site asks for access to that site only, which the extension needs to read and set this one cookie. It sends nothing anywhere and collects no data.\n\nThe bundle reads the cookie once configured with doctrine_doctor.activation_cookie: DOCTRINE_DOCTOR. Source and documentation: https://github.com/ahmed-bhs/doctrine-doctor"
+    },
+    "homepage": {
+        "en-US": "https://github.com/ahmed-bhs/doctrine-doctor"
+    },
+    "version": {
+        "license": "MIT"
+    }
+}

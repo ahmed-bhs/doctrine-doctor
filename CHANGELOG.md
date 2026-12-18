@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Browser extension 1.1.0, ready for addons.mozilla.org**: it asks for access to a site on the first click there, not to every site at install, and `tabs` becomes `activeTab`. The cookie now lasts a year, so Doctrine Doctor stays on after a restart. The README tells how to publish a version.
 - **Missing index check reads boolean columns from the mapping**: it asked the database for the columns of each table, on each request, only to skip the boolean ones. The mapping already knows them, the database is still read for a table that is not mapped. On 556 real pages, analysis went from 24.6 ms to 13.9 ms per page, with the same issues.
 - **Cursor pagination check skips the queries it cannot concern**: a query without `LIMIT` or `ORDER BY` is left before it is parsed.
 

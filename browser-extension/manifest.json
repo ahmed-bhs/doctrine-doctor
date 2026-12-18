@@ -1,13 +1,13 @@
 {
     "manifest_version": 3,
     "name": "Doctrine Doctor",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Turns Doctrine Doctor on or off for the current site, with the activation cookie.",
     "permissions": [
         "cookies",
-        "tabs"
+        "activeTab"
     ],
-    "host_permissions": [
+    "optional_host_permissions": [
         "http://*/*",
         "https://*/*"
     ],
