@@ -39,6 +39,27 @@ final class SqlInjectionPatternVisitorTest extends TestCase
 
         self::assertTrue($patterns['sprintf'], 'Should detect sprintf with $_GET');
     }
+
+    public function test_detects_a_procedure_call_built_by_concatenation(): void
+    {
+        $patterns = $this->parser->detectSqlInjectionPatterns(new ReflectionMethod(TestClass::class, 'callProcedure'));
+
+        self::assertTrue($patterns['concatenation']);
+    }
+
+    public function test_text_appended_with_variables_is_not_sql(): void
+    {
+        $patterns = $this->parser->detectSqlInjectionPatterns(new ReflectionMethod(TestClass::class, 'describe'));
+
+        self::assertFalse($patterns['concatenation']);
+    }
+
+    public function test_a_keyword_inside_a_word_is_not_sql(): void
+    {
+        $patterns = $this->parser->detectSqlInjectionPatterns(new ReflectionMethod(TestClass::class, 'selectedLabel'));
+
+        self::assertFalse($patterns['concatenation']);
+    }
 }
 
 class TestClass
@@ -57,5 +78,25 @@ class TestClass
         $email = $_GET['email'] ?? '';
         $sql = sprintf("SELECT * FROM users WHERE email = '%s'", $email);
         $connection->executeQuery($sql);
+    }
+
+    public function callProcedure(\Doctrine\DBAL\Connection $connection, string $id): void
+    {
+        $connection->prepare('CALL analyse_debit(' . $id . ')')->executeQuery();
+    }
+
+    public function describe(string $name, \DOMXPath $xpath): string
+    {
+        $query = '';
+        $query .= 'Brouillon' . "\n";
+        $query .= ' sur ' . $name . ' du lundi';
+        $xpath->query('//*[@style]');
+
+        return $query;
+    }
+
+    public function selectedLabel(\Doctrine\DBAL\Connection $connection, string $label): void
+    {
+        $connection->prepare('Updated selection: ' . $label);
     }
 }

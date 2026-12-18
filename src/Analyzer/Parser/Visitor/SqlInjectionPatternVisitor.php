@@ -49,8 +49,8 @@ use PhpParser\NodeVisitorAbstract;
  */
 final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
 {
-    /** @var array<string> SQL keywords to detect SQL queries */
-    private const array SQL_KEYWORDS = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'FROM', 'WHERE'];
+    /** Whole SQL keywords, not a part of a word such as "selected", and a stored procedure call. */
+    private const string SQL_PATTERN = '/\\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|WHERE)\\b|\\bCALL\\s+\\w+\\s*\\(/i';
 
     /** @var array<string> SQL execution methods */
     private const array SQL_EXECUTION_METHODS = ['executeQuery', 'executeStatement', 'exec', 'query', 'prepare', 'createNativeQuery', 'fetchAllAssociative', 'fetchAllAssociativeIndexed', 'fetchAllKeyValue', 'fetchAllNumeric', 'fetchAssociative', 'fetchFirstColumn', 'fetchNumeric', 'fetchOne', 'iterateAssociative', 'iterateNumeric'];
@@ -68,6 +68,9 @@ final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
 
     /** @var array<string> Variables that might contain SQL (built with concatenation/interpolation) */
     private array $sqlVariables = [];
+
+    /** @var array<string> Variables holding SQL text, concatenated or not */
+    private array $sqlTextVariables = [];
 
     /** @var array<string> Variables that contain user input ($_GET,, etc.) */
     private array $userInputVariables = [];
@@ -233,16 +236,22 @@ final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
             }
         }
 
+        // $sql = "SELECT ...": what is appended to it later is SQL
+        if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)
+            && $this->hasSqlKeywordInExpression($node->expr)) {
+            $this->sqlTextVariables[] = $node->var->name;
+        }
+
         // Check for concat assignment: $sql .= "..."
         if ($node instanceof ConcatAssign) {
             // Track this variable as SQL-containing
             if ($node->var instanceof Variable) {
                 $varName = $node->var->name;
-                if (is_string($varName)) {
-                    // If it's already tracked or the expression has variables, flag it
-                    if (in_array($varName, $this->sqlVariables, true) || $this->hasVariableInExpression($node->expr)) {
-                        return true;
-                    }
+                if (is_string($varName) && $this->hasVariableInExpression($node->expr)
+                    && (in_array($varName, [...$this->sqlVariables, ...$this->sqlTextVariables], true) || $this->hasSqlKeywordInExpression($node->expr))) {
+                    $this->sqlVariables[] = $varName;
+
+                    return true;
                 }
             }
         }
@@ -280,18 +289,18 @@ final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
         return ($leftHasSql || $rightHasSql) && $hasVariable;
     }
 
+    private function isSql(string $text): bool
+    {
+        return 1 === preg_match(self::SQL_PATTERN, $text);
+    }
+
     /**
      * Check if expression contains SQL keywords.
      */
     private function hasSqlKeywordInExpression(Node $expr): bool
     {
         if ($expr instanceof String_) {
-            $value = strtoupper($expr->value);
-            foreach (self::SQL_KEYWORDS as $keyword) {
-                if (str_contains($value, $keyword)) {
-                    return true;
-                }
-            }
+            return $this->isSql($expr->value);
         }
 
         if ($expr instanceof Concat) {
@@ -355,20 +364,8 @@ final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
             return false;
         }
 
-        // Check if string contains SQL keywords
-        // Note: In interpolated strings, the static parts are EncapsedStringPart
-        foreach ($encapsed->parts as $part) {
-            if ($part instanceof String_ || $part instanceof EncapsedStringPart) {
-                $value = strtoupper($part->value);
-                foreach (self::SQL_KEYWORDS as $keyword) {
-                    if (str_contains($value, $keyword)) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        // In interpolated strings, the static parts are EncapsedStringPart
+        return array_any($encapsed->parts, fn ($part): bool => ($part instanceof String_ || $part instanceof EncapsedStringPart) && $this->isSql($part->value));
     }
 
     /**
@@ -448,13 +445,7 @@ final class SqlInjectionPatternVisitor extends NodeVisitorAbstract
         $formatArg = $firstArg->value;
         $hasSql = false;
         if ($formatArg instanceof String_) {
-            $value = strtoupper($formatArg->value);
-            foreach (self::SQL_KEYWORDS as $keyword) {
-                if (str_contains($value, $keyword)) {
-                    $hasSql = true;
-                    break;
-                }
-            }
+            $hasSql = $this->isSql($formatArg->value);
         }
 
         if (!$hasSql) {
