@@ -550,6 +550,21 @@ doctrine_doctor:
 
 ---
 
+#### Flush In Loop (Code) Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        flush_in_loop_code:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Counter Updated In PHP Analyzer
 
 ```yaml

@@ -1097,6 +1097,14 @@ return [
     'Adding a unique column at the end of the sort gives every row its own place.' => 'Ajouter une colonne unique à la fin du tri donne à chaque ligne sa propre place.',
     'When the user chooses the sort column, add the unique column after their choice, whatever it is.' => 'Quand l\'utilisateur choisit la colonne de tri, ajoutez la colonne unique après son choix, quel qu\'il soit.',
     'Add a unique column at the end of the ORDER BY of a paginated query' => 'Ajouter une colonne unique à la fin de l\'ORDER BY d\'une requête paginée',
+    // FlushInLoopCodeAnalyzer
+    'flush() in a Loop Without clear(): %s' => 'flush() dans une boucle sans clear() : %s',
+    '{method} calls flush() on each turn of a loop and never clears the EntityManager.' => '{method} appelle flush() à chaque tour de boucle et ne vide jamais l\'EntityManager.',
+    'Each flush computes the change set of every entity loaded since the start: each turn is slower than the one before, and memory only grows.' => 'Chaque flush calcule les changements de toutes les entités chargées depuis le début : chaque tour est plus lent que le précédent, et la mémoire ne fait que grandir.',
+    'Clear the EntityManager as the loop goes' => 'Vider l\'EntityManager au fil de la boucle',
+    'Flush every N rows, then clear() so the next rows start from an empty unit of work:' => 'Faire un flush toutes les N lignes, puis clear() pour que les lignes suivantes partent d\'une unit of work vide :',
+    'When each row must be saved on its own (one external call per row), keep the flush and add clear() after it. Entities loaded before clear() are detached: load again the ones used after it.' => 'Quand chaque ligne doit être enregistrée seule (un appel externe par ligne), garder le flush et ajouter clear() après. Les entités chargées avant clear() sont détachées : recharger celles utilisées après.',
+    'Flush in batches and clear() the EntityManager inside the loop' => 'Faire des flush par lots et vider l\'EntityManager dans la boucle',
     // CounterUpdatedInPhpAnalyzer
     'Counter Updated in PHP: %s::$%s in %s::%s()' => 'Compteur modifié en PHP : %s::$%s dans %s::%s()',
     '{code} reads {field}, changes it in PHP and writes it back.' => '{code} lit {field}, le modifie en PHP et le réécrit.',

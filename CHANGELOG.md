@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **flush() in a loop, seen in the source**: the runtime check only sees what a profiled request runs, so commands and workers were never checked. The new `flush_in_loop_code` check reports a method that flushes on each turn of a loop and never calls clear() or detach() (each flush then re-checks every entity loaded so far). A flush under an "every N rows" condition is left alone. Commands are warnings, other code is info. On a real project it found 8 commands, one of them flushing once per user after loading them all.
+
 - **A counter read, changed in PHP and written back**: `$user->setLoginFailure($user->getLoginFailure() + 1)` then flush() loses one change when two requests run it at the same time. The new `counter_updated_in_php` check finds it in the source, skips methods that take a lock, and suggests one atomic UPDATE (one UPDATE with a WHERE when it runs in a loop). On a real project it found 5, among them the failed-login counter.
 
 - **A QueryBuilder condition dropped by the next `where()`** (`QueryBuilderConditionReplaced`, CI). `where()` and

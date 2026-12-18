@@ -106,6 +106,10 @@ doctrine_doctor:
         query_builder_condition_replaced:
             enabled: true
 
+        # flush() in a loop of a method that never clears the EntityManager (source scan, covers commands)
+        flush_in_loop_code:
+            enabled: true
+
         # Numeric entity field read, changed in PHP and written back without a lock (source scan)
         counter_updated_in_php:
             enabled: true
