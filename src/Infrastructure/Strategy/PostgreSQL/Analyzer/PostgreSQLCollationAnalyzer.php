@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\PostgreSQL\Analyzer;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\CollationAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
@@ -259,7 +260,8 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
             $row    = $this->databasePlatformDetector->fetchAssociative($result);
 
             return ($row['count'] ?? 0) > 0;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }
@@ -278,7 +280,8 @@ final readonly class PostgreSQLCollationAnalyzer implements CollationAnalyzerInt
             $row    = $this->databasePlatformDetector->fetchAssociative($result);
 
             return false !== $row;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

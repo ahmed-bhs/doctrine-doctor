@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
@@ -86,7 +87,8 @@ class DuplicatePrivateFieldInHierarchyAnalyzer implements MetadataAnalyzerInterf
         try {
             Assert::classExists($entityClass);
             $reflectionClass = new \ReflectionClass($entityClass);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return [];
         }
 
@@ -173,7 +175,8 @@ class DuplicatePrivateFieldInHierarchyAnalyzer implements MetadataAnalyzerInterf
             $metadata = $this->entityManager->getClassMetadata($className);
 
             return $this->getMappedFieldNames($metadata);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return [];
         }
     }
@@ -184,7 +187,8 @@ class DuplicatePrivateFieldInHierarchyAnalyzer implements MetadataAnalyzerInterf
             $this->entityManager->getClassMetadata($reflectionClass->getName());
 
             return true;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
@@ -54,7 +55,8 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
 
                     yield $this->createIssue($metadata->getName(), $this->writesOf($metadata->getTableName(), $queryDataCollection));
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 // Swallow exceptions to avoid breaking the profiler
             }
         });

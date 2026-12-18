@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\QueryColumnExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -429,7 +430,8 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
             $rows = $detector->fetchAllAssociative($result);
 
             return $this->normalizeExplainOutput($rows, $detector);
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            CaughtExceptions::record($exception);
             return [];
         }
     }
@@ -574,7 +576,8 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         if (!isset($this->tableIndexesCache[$table])) {
             try {
                 $this->tableIndexesCache[$table] = array_values($this->connection->createSchemaManager()->listTableIndexes($table));
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 $this->tableIndexesCache[$table] = [];
             }
         }
@@ -700,7 +703,8 @@ class MissingIndexAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         try {
             $quoted = $this->connection->getDatabasePlatform()->quoteSingleIdentifier($table);
             $count  = (int) $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s', $quoted));
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             $count = 0;
         }
 

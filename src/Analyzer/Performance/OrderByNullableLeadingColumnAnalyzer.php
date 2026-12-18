@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -156,7 +157,8 @@ class OrderByNullableLeadingColumnAnalyzer implements AnalyzerInterface
         try {
             $schemaManager = $this->connection->createSchemaManager();
             $columns = array_values($schemaManager->listTableColumns($tableName));
-        } catch (DbalException) {
+        } catch (DbalException $exception) {
+            CaughtExceptions::record($exception);
             $columns = [];
         }
 

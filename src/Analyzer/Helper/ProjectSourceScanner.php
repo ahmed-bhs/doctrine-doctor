@@ -107,7 +107,8 @@ final class ProjectSourceScanner
     {
         try {
             $statements = $this->parser->parse((string) file_get_contents($path));
-        } catch (\PhpParser\Error) {
+        } catch (\PhpParser\Error $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
 

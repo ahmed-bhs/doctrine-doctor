@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\MySQL\Analyzer;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\TimezoneAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
@@ -102,7 +103,8 @@ final readonly class MySQLTimezoneAnalyzer implements TimezoneAnalyzerInterface
                 $dateTimeZone = new DateTimeZone($timezone);
 
                 return $dateTimeZone->getName();
-            } catch (\Exception) {
+            } catch (\Exception $exception) {
+                CaughtExceptions::record($exception);
                 return $timezone;
             }
         };
@@ -130,6 +132,7 @@ final readonly class MySQLTimezoneAnalyzer implements TimezoneAnalyzerInterface
 
             return ($row['count'] ?? 0) > 0;
         } catch (\Throwable $e) {
+            CaughtExceptions::record($e);
             if (str_contains($e->getMessage(), '1142') || str_contains($e->getMessage(), 'command denied')) {
                 return true;
             }

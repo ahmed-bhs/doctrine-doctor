@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CompositionRelationshipDetector;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
@@ -263,7 +264,8 @@ class CascadeRemoveOnIndependentEntityAnalyzer implements MetadataAnalyzerInterf
             }
 
             return false;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             // If we can't analyze the entity, fall back to conservative approach
             return false;
         }
@@ -309,7 +311,8 @@ class CascadeRemoveOnIndependentEntityAnalyzer implements MetadataAnalyzerInterf
                         return true; // Parent explicitly manages lifecycle
                     }
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 // Cannot check inverse, continue
             }
         }

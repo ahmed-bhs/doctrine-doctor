@@ -350,7 +350,8 @@ class CollectionJoinDetector
                             return true;
                         }
                     }
-                } catch (\Exception) {
+                } catch (\Exception $exception) {
+                    CaughtExceptions::record($exception);
                     continue;
                 }
             }

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -39,7 +40,8 @@ class InheritanceTypeOnNonRootEntityAnalyzer implements StaticAnalyzerInterface
             try {
                 /** @var array<ClassMetadata<object>> $allMetadata */
                 $allMetadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 return;
             }
 

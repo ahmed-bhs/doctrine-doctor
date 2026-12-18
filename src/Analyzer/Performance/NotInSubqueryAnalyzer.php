@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\QueryFieldAccessorTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -125,7 +126,8 @@ class NotInSubqueryAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyze
             $tableColumn = $this->connection->createSchemaManager()->listTableColumns($table)[strtolower($column)] ?? null;
 
             return null !== $tableColumn && $tableColumn->getNotnull();
-        } catch (DbalException) {
+        } catch (DbalException $exception) {
+            CaughtExceptions::record($exception);
             // Unknown schema: the issue is kept.
             return false;
         }

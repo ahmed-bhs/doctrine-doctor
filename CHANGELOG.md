@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   twice, another never. Reported from the second page on, when the ORDER BY, joined columns included, holds no unique
   column of the main table. The suggestion adds the id at the end of the sort.
 
+- **An analyzer that catches an exception and goes on now says so.** 83 catch blocks of the analyzers returned an
+  empty result without a trace: a broken analyzer only reported less. They now record what they catch, shown under
+  "Analyzer Errors" in the profiler debug section (filled for the first time) and, with `-v`, by
+  `doctrine:doctor:analyze` on the error output. Each entry names where it was caught, the exception and how often.
+
 ### Changed
 
 - **The trace underlines the call, not the rest of its line.** `foreach ($query->getResult() as $user) {` underlined

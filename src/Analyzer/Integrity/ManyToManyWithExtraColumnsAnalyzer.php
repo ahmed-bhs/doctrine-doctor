@@ -14,6 +14,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\DatabaseAuditAnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
@@ -197,7 +198,8 @@ class ManyToManyWithExtraColumnsAnalyzer implements DatabaseAuditAnalyzerInterfa
         try {
             /** @var class-string $entityClass */
             return (string) $this->entityManager->getClassMetadata($entityClass)->getAssociationTargetClass($fieldName);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return '';
         }
     }

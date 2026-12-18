@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Tests\Unit\Collector;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -90,6 +91,32 @@ final class DoctrineDoctorDataCollectorDeferralTest extends TestCase
             $collector->getProfilerOverhead()['db_info_time_ms'],
             $collector->getProfilerOverhead()['total_time_ms'],
         );
+    }
+
+    #[Test]
+    public function it_shows_in_debug_the_exceptions_an_analyzer_caught_and_went_on_from(): void
+    {
+        $analyzer = new class() implements AnalyzerInterface {
+            public function analyze(QueryDataCollection $queryDataCollection): IssueCollection
+            {
+                try {
+                    throw new \RuntimeException('metadata not found');
+                } catch (\RuntimeException $exception) {
+                    CaughtExceptions::record($exception);
+                }
+
+                return IssueCollection::fromArray([]);
+            }
+        };
+        $collector = $this->createDataCollector(deferAnalysisToLateCollect: true, analyzers: [$analyzer], showDebugInfo: true);
+
+        $collector->collect(new Request(), new Response());
+        $collector->lateCollect();
+
+        $errors = $collector->getDebug()['analyzer_errors'];
+        self::assertCount(1, $errors);
+        self::assertSame('metadata not found', $errors[0]['message']);
+        self::assertStringStartsWith('DoctrineDoctorDataCollectorDeferralTest.php:', $errors[0]['caught_at']);
     }
 
     #[Test]

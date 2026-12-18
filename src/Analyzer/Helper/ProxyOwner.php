@@ -59,7 +59,8 @@ final class ProxyOwner
     {
         try {
             $metadatas = $entityManager->getMetadataFactory()->getAllMetadata();
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return [];
         }
 

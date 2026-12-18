@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -64,7 +65,8 @@ class StringDefaultExpressionAnalyzer implements MetadataAnalyzerInterface
                 /** @var array<ClassMetadata<object>> $allMetadata */
                 $allMetadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
                 $platform = $this->entityManager->getConnection()->getDatabasePlatform();
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 return;
             }
 

@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\TriggerLocationTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\InverseOneToOneLoad;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
@@ -510,7 +511,8 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         try {
             /** @var class-string $childEntityClass */
             $childMetadata = $this->entityManager->getClassMetadata($childEntityClass);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
 
@@ -565,7 +567,8 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
         try {
             /** @var class-string $targetEntityClass */
             $parentMetadata = $this->entityManager->getClassMetadata($targetEntityClass);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
 
@@ -657,7 +660,8 @@ class NPlusOneAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInte
                 }
                 $this->tableToEntityCache[$metadata->getTableName()] = $metadata->getName();
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             // If metadata loading fails, cache will be empty and we'll use fallback
         }
     }

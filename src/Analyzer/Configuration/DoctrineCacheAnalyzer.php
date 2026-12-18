@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Configuration;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
@@ -231,7 +232,8 @@ class DoctrineCacheAnalyzer implements MetadataAnalyzerInterface
                     );
                 }
             }
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            CaughtExceptions::record($exception);
             return $issues;
         }
 
@@ -493,7 +495,8 @@ class DoctrineCacheAnalyzer implements MetadataAnalyzerInterface
                 'unknown',
                 'Varies',
             );
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
     }

@@ -14,6 +14,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\DatabaseAuditAnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\IssueFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
@@ -432,7 +433,8 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
                 'total' => $total,
                 'ratio' => $total > 0 ? $distinct / $total : 1.0,
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return ['distinct' => 0, 'total' => 0, 'ratio' => 1.0];
         }
     }
@@ -713,7 +715,8 @@ class ColumnTypeAnalyzer implements DatabaseAuditAnalyzerInterface
 
             // Check if file is in vendor directory
             return str_contains($filename, '/vendor/') || str_contains($filename, '\\vendor\\');
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

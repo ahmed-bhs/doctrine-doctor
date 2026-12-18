@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -110,7 +111,8 @@ class FloatInMoneyEmbeddableAnalyzer implements MetadataAnalyzerInterface
                                     foreach ($embeddableIssues as $embeddableIssue) {
                                         yield $embeddableIssue;
                                     }
-                                } catch (\Throwable) {
+                                } catch (\Throwable $exception) {
+                                    CaughtExceptions::record($exception);
                                     // Skip if metadata cannot be loaded
                                     continue;
                                 }

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -160,7 +161,8 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
                     $booleanColumns[strtolower((string) $name)] = true;
                 }
             }
-        } catch (DbalException) {
+        } catch (DbalException $exception) {
+            CaughtExceptions::record($exception);
             // Unknown columns: nothing is skipped.
         }
 
@@ -179,7 +181,8 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
         try {
             $schemaManager = $this->connection->createSchemaManager();
             $indexes = array_values($schemaManager->listTableIndexes($tableName));
-        } catch (DbalException) {
+        } catch (DbalException $exception) {
+            CaughtExceptions::record($exception);
             $indexes = [];
         }
 
@@ -192,7 +195,8 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
     {
         try {
             return $this->connection->createSchemaManager()->tablesExist([$tableName]);
-        } catch (DbalException) {
+        } catch (DbalException $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

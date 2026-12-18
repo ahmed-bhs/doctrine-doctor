@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
@@ -306,7 +307,8 @@ class PrimaryKeyStrategyAnalyzer implements MetadataAnalyzerInterface
                 'line' => $startLine,
                 'class' => $classMetadata->getName(),
             ]];
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
     }

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Security;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\DQLPatternMatcher;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\ProjectSourceScanner;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\PhpCodeParser;
@@ -316,7 +317,8 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
                 $methodIssues = $this->analyzeMethod($className, $reflectionMethod);
                 $issues       = array_merge($issues, $methodIssues);
             }
-        } catch (\ReflectionException) {
+        } catch (\ReflectionException $exception) {
+            CaughtExceptions::record($exception);
             // Class doesn't exist
         }
 
@@ -602,7 +604,8 @@ class SQLInjectionInRawQueriesAnalyzer implements \AhmedBhs\DoctrineDoctor\Analy
 
         try {
             $file = new \SplFileObject($filename, 'r');
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
 

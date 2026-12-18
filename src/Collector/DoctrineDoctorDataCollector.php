@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Collector;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\CachedSqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -605,6 +606,7 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
         $this->stopwatch?->start('doctrine_doctor.analysis', 'doctrine_doctor_profiling');
 
         $runtimeAnalyzers = iterator_to_array($this->getRuntimeAnalyzers(), false);
+        CaughtExceptions::flush(); // only what this analysis catches
 
         if ([] !== $this->data['timeline_queries']) {
             SqlNormalizationCache::warmUp($this->data['timeline_queries']);
@@ -644,6 +646,7 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
                 'analyzer_stats'            => $analyzerStats,
                 'query_time_stats'          => $this->dataCollectorHelpers->queryStatsCalculator->calculateStats($this->data['timeline_queries']),
                 'profiler_overhead_ms'      => $this->data['profiler_overhead']['total_time_ms'],
+                'analyzer_errors'           => CaughtExceptions::flush(),
             ];
         }
     }
@@ -739,6 +742,7 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
 
                 unset($issueCollection);
             } catch (\Throwable $e) {
+                CaughtExceptions::record($e);
                 $dataCollectorLogger->logErrorIfDebugEnabled('Analyzer failed: ' . $analyzer::class, $e);
 
                 $allIssues[] = new \AhmedBhs\DoctrineDoctor\Issue\ConfigurationIssue([

@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Security;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\PhpCodeParser;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -360,7 +361,8 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
 
         try {
             $attributes = $this->serializerMetadata->getMetadataFor($entityClass)->getAttributesMetadata();
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return ['excluded' => false, 'groups' => []];
         }
 
@@ -430,7 +432,8 @@ class SensitiveDataExposureAnalyzer implements MetadataAnalyzerInterface
                     'queries' => [],
                 ]);
             }
-        } catch (\ReflectionException) {
+        } catch (\ReflectionException $exception) {
+            CaughtExceptions::record($exception);
         }
 
         return null;

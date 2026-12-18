@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\PostgreSQL\Analyzer;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\TimezoneAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
@@ -78,7 +79,8 @@ final readonly class PostgreSQLTimezoneAnalyzer implements TimezoneAnalyzerInter
                 $dateTimeZone = new DateTimeZone($timezone);
 
                 return $dateTimeZone->getName();
-            } catch (\Exception) {
+            } catch (\Exception $exception) {
+                CaughtExceptions::record($exception);
                 return $timezone;
             }
         };

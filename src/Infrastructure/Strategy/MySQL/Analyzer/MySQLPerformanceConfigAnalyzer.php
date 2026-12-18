@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\MySQL\Analyzer;
 
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
 use AhmedBhs\DoctrineDoctor\Infrastructure\Strategy\Interface\PerformanceConfigAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Issue\DatabaseConfigIssue;
@@ -169,7 +170,8 @@ final readonly class MySQLPerformanceConfigAnalyzer implements PerformanceConfig
             $row    = $this->databasePlatformDetector->fetchAssociative($result);
 
             return strtoupper($row['Value'] ?? 'OFF');
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             // query_cache_type doesn't exist in MySQL 8.0+
             return 'OFF';
         }
@@ -190,7 +192,8 @@ final readonly class MySQLPerformanceConfigAnalyzer implements PerformanceConfig
             $row    = $this->databasePlatformDetector->fetchAssociative($result);
 
             return 'ON' === strtoupper($row['Value'] ?? 'OFF');
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

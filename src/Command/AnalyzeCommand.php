@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Command;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Analyzer\DatabaseAuditAnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
@@ -82,6 +83,7 @@ class AnalyzeCommand extends Command
 
         $analysis = $this->runStaticAnalyzers((bool) $input->getOption('with-database'));
         $analyzerErrors = $analysis['errors'];
+        $caughtExceptions = CaughtExceptions::flush();
         $issues = $this->issueDeduplicator
             ->deduplicate(IssueCollection::fromArray($analysis['issues']))
             ->sorting()
@@ -135,6 +137,13 @@ class AnalyzeCommand extends Command
             'github' => $this->renderGithub($output, $findings),
             default => $this->renderTable($io, $output, $analysis, $findings, $ignored, $unmatched),
         };
+
+        if ([] !== $caughtExceptions && $output->isVerbose()) {
+            $io->getErrorStyle()->note(array_merge(
+                [Translator::trans('Exceptions caught by analyzers, which went on with less:')],
+                array_map(static fn (array $caught): string => sprintf('%s %s: %s (thrown at %s, %dx)', $caught['caught_at'], $caught['exception'], $caught['message'], $caught['thrown_at'], $caught['count']), $caughtExceptions),
+            ));
+        }
 
         if ([] !== $analyzerErrors) {
             $io->error(array_merge([Translator::trans('One or more analyzers failed:')], $analyzerErrors));

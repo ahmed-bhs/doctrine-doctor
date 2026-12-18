@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Configuration;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\DatabaseAuditAnalyzerInterface;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Factory\PlatformAnalysisStrategyFactory;
 use AhmedBhs\DoctrineDoctor\Factory\SuggestionFactoryInterface;
@@ -142,7 +143,8 @@ class StrictModeAnalyzer implements DatabaseAuditAnalyzerInterface
             // Note: This will fail on older SQLite versions, which is fine
             try {
                 $this->connection->executeQuery('PRAGMA strict=ON');
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
+                CaughtExceptions::record($exception);
                 // SQLite < 3.37 doesn't support STRICT tables, ignore
             }
         } catch (\Throwable $throwable) {

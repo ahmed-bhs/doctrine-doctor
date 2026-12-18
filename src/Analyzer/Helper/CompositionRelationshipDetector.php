@@ -200,7 +200,8 @@ final class CompositionRelationshipDetector
                     }
                 }
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             // On failure, cache will be empty and lookups will be conservative
         }
     }
@@ -284,7 +285,8 @@ final class CompositionRelationshipDetector
             $inverseType = MappingHelper::getAssociationType($inverseMapping);
 
             return ClassMetadata::ONE_TO_ONE === $inverseType;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return false;
         }
     }

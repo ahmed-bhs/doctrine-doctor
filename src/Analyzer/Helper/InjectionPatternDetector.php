@@ -333,7 +333,8 @@ class InjectionPatternDetector
             }
 
             return $result;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return $result;
         }
     }

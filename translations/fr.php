@@ -1884,6 +1884,7 @@ return [
     'The --error-format value must be table, github or json.' => 'La valeur de --error-format doit être table, github ou json.',
     'Baseline with %d findings written to %s.' => 'Baseline écrite dans %2$s : %1$d problèmes.',
     'Cannot read the baseline file %s.' => 'Impossible de lire le fichier de baseline %s.',
+    'Exceptions caught by analyzers, which went on with less:' => 'Exceptions attrapées par les analyseurs, qui ont continué avec moins :',
     'One or more analyzers failed:' => 'Un ou plusieurs analyzers ont échoué :',
     'Doctrine Doctor static analysis' => 'Analyse statique Doctrine Doctor',
     'Analyzer timings' => 'Temps des analyzers',

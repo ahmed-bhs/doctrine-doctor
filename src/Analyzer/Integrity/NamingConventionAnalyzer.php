@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Integrity;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\MetadataAnalyzerTrait;
 use AhmedBhs\DoctrineDoctor\Analyzer\Concern\ShortClassNameTrait;
+use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\MappingHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\NamingConventionHelper;
 use AhmedBhs\DoctrineDoctor\Analyzer\MetadataAnalyzerInterface;
@@ -333,7 +334,8 @@ class NamingConventionAnalyzer implements MetadataAnalyzerInterface
             }
 
             return $tableAttributes[0]->newInstance();
-        } catch (\ReflectionException) {
+        } catch (\ReflectionException $exception) {
+            CaughtExceptions::record($exception);
             return null;
         }
     }
@@ -436,7 +438,8 @@ class NamingConventionAnalyzer implements MetadataAnalyzerInterface
         // The keywords of the configured database (USER is reserved on PostgreSQL, not on MySQL).
         try {
             return $this->entityManager->getConnection()->getDatabasePlatform()->getReservedKeywordsList()->isKeyword($name);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            CaughtExceptions::record($exception);
             return !str_contains($name, '_') && in_array(strtolower($name), self::SQL_RESERVED_KEYWORDS, true);
         }
     }
