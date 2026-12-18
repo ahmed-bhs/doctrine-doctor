@@ -40,6 +40,6 @@ final class QueryBuilderConditionReplacedAnalyzerTest extends TestCase
             'Condition Replaced: ExamQueries::havingReplaced() drops COUNT(e) > 1',
         ], array_map(static fn (IssueInterface $issue): string => $issue->getTitle(), $issues));
         self::assertSame(IssueType::QUERY_BUILDER_CONDITION_REPLACED->value, $issues[0]->getType());
-        self::assertSame(25, $issues[0]->getData()['line']);
+        self::assertSame(33, $issues[0]->getData()['line']);
     }
 }
