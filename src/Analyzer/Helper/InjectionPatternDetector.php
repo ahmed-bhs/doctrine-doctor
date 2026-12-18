@@ -13,6 +13,7 @@ namespace AhmedBhs\DoctrineDoctor\Analyzer\Helper;
 
 use AhmedBhs\DoctrineDoctor\Infrastructure\Cache\SqlParserCache;
 use AhmedBhs\DoctrineDoctor\Translation\Translator;
+use AhmedBhs\DoctrineDoctor\Utils\CaughtExceptions;
 use PhpMyAdmin\SqlParser\Components\Condition;
 use PhpMyAdmin\SqlParser\Statements\SelectStatement;
 

@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace AhmedBhs\DoctrineDoctor\Analyzer\Helper;
+namespace AhmedBhs\DoctrineDoctor\Utils;
 
 /**
  * Exceptions an analyzer caught and went on from. Without it, an analyzer that breaks only

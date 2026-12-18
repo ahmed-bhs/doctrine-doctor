@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Collector;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
-use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\Parser\CachedSqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
@@ -25,6 +24,7 @@ use AhmedBhs\DoctrineDoctor\Infrastructure\Cache\SqlNormalizationCache;
 use AhmedBhs\DoctrineDoctor\Issue\IssueInterface;
 use AhmedBhs\DoctrineDoctor\Service\ExportDataFormatter;
 use AhmedBhs\DoctrineDoctor\Service\IssueDeduplicator;
+use AhmedBhs\DoctrineDoctor\Utils\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\ValueObject\IssueCategory;
 use AhmedBhs\DoctrineDoctor\ValueObject\QueryExecutionTime;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;

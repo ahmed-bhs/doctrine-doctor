@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **CI of 2.27.0**: `CaughtExceptions` moves to `Utils` so the platform strategies may use it (Deptrac), the configuration reference is regenerated, and a short variable is renamed (PHPMD).
+
 ## [2.27.0] - 2026-12-18
 
 ### Added

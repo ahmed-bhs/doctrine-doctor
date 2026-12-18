@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Tests\Unit\Collector;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\AnalyzerInterface;
-use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
 use AhmedBhs\DoctrineDoctor\Analyzer\StaticAnalyzerInterface;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
 use AhmedBhs\DoctrineDoctor\Collector\AnalysisTiming;
 use AhmedBhs\DoctrineDoctor\Collector\DataCollectorHelpers;
 use AhmedBhs\DoctrineDoctor\Collector\DoctrineDoctorDataCollector;
+use AhmedBhs\DoctrineDoctor\Utils\CaughtExceptions;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

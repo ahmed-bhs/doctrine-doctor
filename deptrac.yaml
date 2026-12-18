@@ -242,6 +242,7 @@ deptrac:
       - Factory      # Use Factories to create complex objects
       - Template     # Render suggestions via templates
       - Service      # Use Services (IssueDeduplicator, etc.)
+      - Utils        # CaughtExceptions: what the analyzers caught and went on from
       # The Collector is the orchestrator of the analysis process
 
     Template:
@@ -284,6 +285,7 @@ deptrac:
       - Factory      # May use Factories
       - Collector    # Primary interaction point
       - Service      # Deduplicate findings before displaying them
+      - Utils        # CaughtExceptions: what the analyzers caught and went on from
       # Commands are thin - they delegate to the Collector
 
     # --------------------------------------------------------

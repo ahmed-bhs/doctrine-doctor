@@ -9,9 +9,9 @@
 
 declare(strict_types=1);
 
-namespace AhmedBhs\DoctrineDoctor\Tests\Unit\Analyzer\Helper;
+namespace AhmedBhs\DoctrineDoctor\Tests\Unit\Utils;
 
-use AhmedBhs\DoctrineDoctor\Analyzer\Helper\CaughtExceptions;
+use AhmedBhs\DoctrineDoctor\Utils\CaughtExceptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

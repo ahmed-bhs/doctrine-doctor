@@ -569,6 +569,10 @@ doctrine_doctor:
 
             # Enable detection of UPDATE and DELETE statements without a WHERE clause
             enabled:              true
+        query_builder_condition_replaced:
+
+            # Enable detection of a QueryBuilder where() or having() that drops a condition set before it
+            enabled:              true
         flush_in_loop_code:
 
             # Enable detection, in the source, of flush() in a loop of a method that never clears the EntityManager
@@ -576,10 +580,6 @@ doctrine_doctor:
         counter_updated_in_php:
 
             # Enable detection of a numeric entity field read, changed in PHP and written back without a lock
-            enabled:              true
-        query_builder_condition_replaced:
-
-            # Enable detection of a QueryBuilder where() or having() that drops a condition set before it
             enabled:              true
         redundant_index:
 

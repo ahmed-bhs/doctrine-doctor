@@ -173,8 +173,8 @@ class CartesianProductAnalyzer implements AnalyzerInterface
         $parents = [];
         foreach ($joins as $join) {
             $alias = $join['alias'] ?? $join['table'];
-            $on = '/\bJOIN\s+' . preg_quote((string) $join['table'], '/') . '(?:\s+(?:AS\s+)?' . preg_quote((string) $alias, '/') . ')?\s+ON\s+(.*?)(?=\s+(?:(?:LEFT|RIGHT|INNER|CROSS|FULL)(?:\s+OUTER)?\s+)?JOIN\b|\s+WHERE\b|\s+GROUP\s+BY\b|\s+ORDER\s+BY\b|\s+LIMIT\b|$)/is';
-            if (1 === preg_match($on, $sql, $match) && 1 === preg_match('/\b(?!' . preg_quote((string) $alias, '/') . '\.)(\w+)\./', $match[1], $parent)) {
+            $onClause = '/\bJOIN\s+' . preg_quote((string) $join['table'], '/') . '(?:\s+(?:AS\s+)?' . preg_quote((string) $alias, '/') . ')?\s+ON\s+(.*?)(?=\s+(?:(?:LEFT|RIGHT|INNER|CROSS|FULL)(?:\s+OUTER)?\s+)?JOIN\b|\s+WHERE\b|\s+GROUP\s+BY\b|\s+ORDER\s+BY\b|\s+LIMIT\b|$)/is';
+            if (1 === preg_match($onClause, $sql, $match) && 1 === preg_match('/\b(?!' . preg_quote((string) $alias, '/') . '\.)(\w+)\./', $match[1], $parent)) {
                 $parents[$alias] = $parent[1];
             }
         }
