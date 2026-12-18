@@ -142,7 +142,7 @@ jobs:
         run: composer test
 
   platform-tests:
-    name: Platform Tests (MySQL, PostgreSQL)
+    name: Platform Tests (MySQL, MariaDB, PostgreSQL)
     runs-on: ubuntu-latest
 
     services:
@@ -155,6 +155,18 @@ jobs:
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: doctrine_doctor_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
@@ -210,6 +222,16 @@ jobs:
           PG_USER: postgres
           PG_PASSWORD: postgres
           PG_NAME: doctrine_doctor_test
+
+      # The same MySQL checks on MariaDB, which the platform detector tells apart from MySQL
+      - name: Run platform tests on MariaDB
+        run: vendor/bin/phpunit --fail-on-skipped tests/Integration/Platform/MySQLPlatformAnalyzersTest.php
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3307
+          DB_USER: root
+          DB_PASSWORD: root
+          DB_NAME: doctrine_doctor_test
 
   deptrac:
     name: Deptrac Architecture

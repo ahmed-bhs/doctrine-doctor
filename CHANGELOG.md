@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A bookmark to turn Doctrine Doctor on or off**: Firefox removes an unsigned extension on each restart. The bookmark in `browser-extension/README.md` sets the same cookie, for a year, in any browser.
+- **Platform tests on MariaDB** in CI, next to MySQL and PostgreSQL.
+
+### Fixed
+
+- **LEFT JOIN on a NOT NULL relation: the result changed with the cache**. To know whether the foreign key may be empty, the check took the first entity with an association to the joined table and a column of the same name. Many entities hold a `user_id`, some nullable, some not, and the first one depended on the order the mapping was loaded in. On a real project the same pages gave 154 issues with a cold cache and 107 with a warm one. Only the table the ON clause starts from is now read, and both give the same issues.
+
+### Changed
+
+- **Missing index check reads boolean columns from the mapping**: it asked the database for the columns of each table, on each request, only to skip the boolean ones. The mapping already knows them, the database is still read for a table that is not mapped. On 556 real pages, analysis went from 24.6 ms to 13.9 ms per page, with the same issues.
+- **Cursor pagination check skips the queries it cannot concern**: a query without `LIMIT` or `ORDER BY` is left before it is parsed.
+
 ## [2.27.1] - 2026-12-18
 
 ### Fixed

@@ -670,6 +670,15 @@ final class JoinOptimizationAnalyzerTest extends TestCase
         self::assertNotContains('Suboptimal LEFT JOIN on NOT NULL Relation', $titles);
     }
 
+    #[Test]
+    public function it_reads_the_nullability_on_the_table_the_join_starts_from(): void
+    {
+        // Capitals and provinces also hold a NOT NULL country_id: only the embassy one decides here, and it may be empty.
+        $titles = $this->leftJoinTitles('SELECT e0_.id AS id_0, c1_.id AS id_1 FROM oto_embassies e0_ LEFT JOIN oto_countries c1_ ON e0_.country_id = c1_.id');
+
+        self::assertNotContains('Suboptimal LEFT JOIN on NOT NULL Relation', $titles);
+    }
+
     /**
      * @return list<string>
      */

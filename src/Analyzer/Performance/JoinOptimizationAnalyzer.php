@@ -322,9 +322,15 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
 
         $bestMatch = null;
         $bestMatchCount = 0;
+        $ownerTables = $this->tablesOnTheOtherSideOf($join, $sql);
 
         foreach ($metadataMap as $ownerMetadata) {
             if ($ownerMetadata === $joinedMetadata) {
+                continue;
+            }
+
+            // Many entities hold a user_id: only the table the ON clause starts from decides, whatever the order of the mapping.
+            if ([] !== $ownerTables && !in_array(strtolower($ownerMetadata->getTableName()), $ownerTables, true)) {
                 continue;
             }
 
@@ -348,6 +354,31 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
         }
 
         return $bestMatch;
+    }
+
+    /**
+     * The tables of the other aliases the ON clause names: "LEFT JOIN b ON a.b_id = b.id" gives the table of a.
+     *
+     * @return list<string>
+     */
+    private function tablesOnTheOtherSideOf(array $join, string $sql): array
+    {
+        $onClause = (string) $this->sqlExtractor->extractJoinOnClause($sql, (string) $join['full_match']);
+        preg_match_all('/\\b(\\w+)\\.\\w+/', $onClause, $aliases);
+
+        $tablesByAlias = [];
+        foreach ($this->sqlExtractor->extractAllTables($sql) as $table) {
+            $tablesByAlias[strtolower((string) ($table['alias'] ?? $table['table']))] = strtolower($table['table']);
+        }
+
+        $tables = [];
+        foreach (array_unique($aliases[1]) as $alias) {
+            if (strtolower($alias) !== strtolower((string) ($join['alias'] ?? '')) && isset($tablesByAlias[strtolower($alias)])) {
+                $tables[] = $tablesByAlias[strtolower($alias)];
+            }
+        }
+
+        return $tables;
     }
 
     /**

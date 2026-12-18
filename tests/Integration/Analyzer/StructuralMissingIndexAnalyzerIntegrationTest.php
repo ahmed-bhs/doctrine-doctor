@@ -195,6 +195,45 @@ final class StructuralMissingIndexAnalyzerIntegrationTest extends DatabaseTestCa
     }
 
     #[Test]
+    public function it_takes_a_boolean_column_from_the_mapping_whatever_the_database_type(): void
+    {
+        // The mapping says boolean, the column is a plain integer: the mapping wins, and the table is not read for it.
+        $this->connection->executeStatement('CREATE TABLE nb_quote (id INTEGER PRIMARY KEY, accepted INTEGER NULL, archived INTEGER NOT NULL, note VARCHAR(255) NULL)');
+        $analyzer = new StructuralMissingIndexAnalyzer(
+            suggestionFactory: PlatformAnalyzerTestHelper::createSuggestionFactory(),
+            connection: $this->connection,
+            entityManager: $this->entityManager,
+        );
+
+        $issueCollection = $analyzer->analyze($this->queries(
+            'SELECT n0_.id FROM nb_quote n0_ WHERE n0_.archived = 0',
+        ));
+
+        self::assertCount(0, $issueCollection);
+    }
+
+    #[Test]
+    public function it_knows_the_boolean_columns_every_class_of_a_single_table_hierarchy_adds(): void
+    {
+        // Cats and fish share one table: the boolean of each subclass is known, whichever was read last.
+        $this->connection->executeStatement('CREATE TABLE inh_animals (id INTEGER PRIMARY KEY, name VARCHAR(100), type VARCHAR(255), isIndoor INTEGER NULL, isSaltwater INTEGER NULL)');
+        $analyzer = new StructuralMissingIndexAnalyzer(
+            suggestionFactory: PlatformAnalyzerTestHelper::createSuggestionFactory(),
+            connection: $this->connection,
+            entityManager: $this->entityManager,
+        );
+
+        foreach (['isIndoor', 'isSaltwater'] as $column) {
+            $issueCollection = $analyzer->analyze($this->queries(sprintf('SELECT i0_.id FROM inh_animals i0_ WHERE i0_.%s = 1', $column)));
+
+            self::assertCount(0, $issueCollection, $column);
+        }
+
+        // A string column of the same table is still reported.
+        self::assertCount(1, $analyzer->analyze($this->queries("SELECT i0_.id FROM inh_animals i0_ WHERE i0_.name = 'Tom'")));
+    }
+
+    #[Test]
     public function it_skips_non_select_queries(): void
     {
         $queryDataCollection = QueryDataCollection::fromArray([

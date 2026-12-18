@@ -26,6 +26,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Types\BooleanType;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Detects missing indexes by comparing WHERE-equality columns against the
@@ -45,10 +46,14 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
     /** @var array<string, array<string, true>> */
     private array $booleanColumnsCache = [];
 
+    /** @var array<string, array<string, true>>|null boolean columns of each mapped table, read once from the mapping */
+    private ?array $mappedBooleanColumns = null;
+
     public function __construct(
         private readonly SuggestionFactoryInterface $suggestionFactory,
         private readonly Connection $connection,
         private readonly SqlStructureExtractor $sqlStructureExtractor = new SqlStructureExtractor(),
+        private readonly ?EntityManagerInterface $entityManager = null,
     ) {
     }
 
@@ -153,6 +158,13 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
             return $this->booleanColumnsCache[$tableName];
         }
 
+        // Reading the columns from the database costs a few ms per table on each request, the mapping already knows them.
+        $mapped = $this->mappedBooleanColumns();
+
+        if (isset($mapped[strtolower($tableName)])) {
+            return $this->booleanColumnsCache[$tableName] = $mapped[strtolower($tableName)];
+        }
+
         $booleanColumns = [];
 
         try {
@@ -167,6 +179,48 @@ class StructuralMissingIndexAnalyzer implements AnalyzerInterface
         }
 
         return $this->booleanColumnsCache[$tableName] = $booleanColumns;
+    }
+
+    /**
+     * @return array<string, array<string, true>>
+     */
+    private function mappedBooleanColumns(): array
+    {
+        if (null !== $this->mappedBooleanColumns) {
+            return $this->mappedBooleanColumns;
+        }
+
+        $this->mappedBooleanColumns = [];
+
+        if (null === $this->entityManager) {
+            return $this->mappedBooleanColumns;
+        }
+
+        try {
+            $allMetadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
+        } catch (\Throwable $throwable) {
+            CaughtExceptions::record($throwable);
+
+            return $this->mappedBooleanColumns;
+        }
+
+        foreach ($allMetadata as $metadata) {
+            if ($metadata->isMappedSuperclass || $metadata->isEmbeddedClass) {
+                continue;
+            }
+
+            // Single table inheritance: every class of the hierarchy adds its columns to the same table.
+            $table = strtolower($metadata->getTableName());
+            $this->mappedBooleanColumns[$table] ??= [];
+
+            foreach ($metadata->getFieldNames() as $fieldName) {
+                if ('boolean' === $metadata->getTypeOfField($fieldName)) {
+                    $this->mappedBooleanColumns[$table][strtolower($metadata->getColumnName($fieldName))] = true;
+                }
+            }
+        }
+
+        return $this->mappedBooleanColumns;
     }
 
     /**

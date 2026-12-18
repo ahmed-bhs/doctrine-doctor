@@ -22,3 +22,15 @@ toolbar icon. The rest of the Symfony profiler works as usual.
 - **Chrome, Edge:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick this folder.
 
 The pill is in colour when Doctrine Doctor is on for the site, grey when it is off.
+
+## Without the extension: a bookmark
+
+A bookmark does the same and stays, in any browser, without signing anything. Its cookie lasts a year, so Doctrine
+Doctor stays on after the browser restarts, until the next click. Create a bookmark with this address,
+then click it on a page of your application to turn Doctrine Doctor on, and again to turn it off:
+
+```text
+javascript:(()=>{const n='DOCTRINE_DOCTOR',on=document.cookie.split('; ').some(c=>c.startsWith(n+'='));document.cookie=on?n+'=; path=/; max-age=0':n+'=1; path=/; max-age=31536000; SameSite=Lax';location.reload();})()
+```
+
+It has no on/off icon: the Doctrine Doctor icon in the Symfony toolbar shows it is on.

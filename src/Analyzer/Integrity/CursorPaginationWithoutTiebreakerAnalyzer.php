@@ -57,6 +57,10 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
                 $seen = [];
 
                 foreach ($queryDataCollection->onlySelects() as $queryData) {
+                    // A page needs a LIMIT and a sort: test the text before parsing the query.
+                    if (false === stripos($queryData->sql, 'LIMIT') || false === stripos($queryData->sql, 'ORDER BY')) {
+                        continue;
+                    }
                     $key = $this->sqlExtractor->normalizeQuery($queryData->sql);
                     if (isset($seen[$key])) {
                         continue;
