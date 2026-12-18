@@ -1,6 +1,6 @@
 # Doctrine Doctor
 
-<img src="docs/images/logo.png" alt="Doctrine Doctor Logo" width="80" align="right">
+<img src="docs/images/logo.svg" alt="Doctrine Doctor logo: a red and blue capsule" width="96" align="right">
 
 **Find Doctrine ORM problems in the profiler. Catch them in CI.**
 

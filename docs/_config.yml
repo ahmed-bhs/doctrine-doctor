@@ -14,7 +14,7 @@ github_username: ahmed-bhs
 theme: just-the-docs
 
 # Logo
-logo: "/images/logo.png"
+logo: "/images/logo.svg"
 
 # Search
 search_enabled: true

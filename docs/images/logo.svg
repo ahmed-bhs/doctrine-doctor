@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true" style="flex: none;">
+    <defs>
+        <linearGradient id="dd-logo-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a75"/><stop offset=".45" stop-color="#e53935"/><stop offset="1" stop-color="#9e1c19"/></linearGradient>
+        <linearGradient id="dd-logo-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb3ff"/><stop offset=".45" stop-color="#1f6fe0"/><stop offset="1" stop-color="#0d3a8a"/></linearGradient>
+        <linearGradient id="dd-logo-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="dd-logo-sh"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="128" cy="222" rx="80" ry="12" fill="url(#dd-logo-sh)"/>
+    <g transform="rotate(-35 128 120)">
+        <path d="M128 78H70a42 42 0 0 0 0 84h58z" fill="url(#dd-logo-l)"/>
+        <path d="M128 78h58a42 42 0 0 1 0 84h-58z" fill="url(#dd-logo-r)"/>
+        <path d="M128 79v82" stroke="#000" stroke-opacity=".22" stroke-width="3"/>
+        <rect x="28" y="78" width="200" height="84" rx="42" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+        <rect x="48" y="87" width="160" height="26" rx="13" fill="url(#dd-logo-hl)"/>
+        <ellipse cx="62" cy="96" rx="9" ry="5" fill="#fff" fill-opacity=".9"/>
+    </g>
+</svg>

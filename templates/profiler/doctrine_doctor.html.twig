@@ -235,29 +235,10 @@
         {% set icon %}
             {% set status = collector.getStats.critical > 0 ? 'red' : (collector.getStats.warning > 0 ? 'yellow' : '') %}
 
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="sf-icon">
-                <!-- Database (style tabler) -->
-                <ellipse cx="8" cy="6" rx="6" ry="2.5" stroke-width="1.5"/>
-                <path d="M 2 6 v 6 a 6 2.5 0 0 0 12 0 v -6" stroke-width="1.5"/>
-                <path d="M 2 12 v 6 a 6 2.5 0 0 0 12 0 v -6" stroke-width="1.5"/>
-
-                <!-- Warning signs in database -->
-                <path d="M 6.5 9.5 L 7 8.5 L 7.5 9.5" stroke-width="0.9"/>
-                <circle cx="7" cy="10" r="0.3" fill="currentColor"/>
-                <path d="M 9 15 L 9.5 14 L 10 15" stroke-width="0.9"/>
-                <circle cx="9.5" cy="15.5" r="0.3" fill="currentColor"/>
-
-                <!-- Magnifying glass 🔍 style -->
-                <circle cx="16.5" cy="9.5" r="4" stroke-width="1.5"/>
-
-                <!-- Scan lines - analysis effect (thinner) -->
-                <line x1="12.5" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
-                <line x1="12" y1="9.5" x2="16.5" y2="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.9"/>
-                <line x1="12.5" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
-
-                <!-- Handle with perspective - same length but better angle -->
-                <path d="M 19.7 12.7 L 20 13 L 23.5 17 Q 24 17.8 23.5 18.5 Q 23 19.2 22.2 18.8 L 21.5 18 L 19.5 12.5 Z" fill="currentColor" opacity="0.15"/>
-                <path d="M 19.8 12.8 L 20.1 13.1 L 23.2 16.5 Q 23.6 17.1 23.2 17.7 Q 22.8 18.3 22.3 18 L 21.7 17.3 L 19.6 12.6 Z" fill="currentColor"/>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sf-icon">
+                <!-- The capsule of the browser extension (tabler "pill", MIT) -->
+                <path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/>
+                <path d="M8.5 8.5l7 7"/>
             </svg>
             <span class="sf-toolbar-value">{{ collector.getStats.total_issues }}</span>
         {% endset %}
@@ -292,29 +273,10 @@
 {% block menu %}
     <span class="label {{ collector.getStats.critical > 0 ? 'label-status-error' : (collector.getStats.warning > 0 ? 'label-status-warning' : '') }} {{ collector.getStats.total_issues == 0 and collector.timelineQueries|length == 0 ? 'disabled' }}">
         <span class="icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Database (style tabler) -->
-                <ellipse cx="8" cy="6" rx="6" ry="2.5" stroke-width="1.5"/>
-                <path d="M 2 6 v 6 a 6 2.5 0 0 0 12 0 v -6" stroke-width="1.5"/>
-                <path d="M 2 12 v 6 a 6 2.5 0 0 0 12 0 v -6" stroke-width="1.5"/>
-
-                <!-- Warning signs in database -->
-                <path d="M 6.5 9.5 L 7 8.5 L 7.5 9.5" stroke-width="0.9"/>
-                <circle cx="7" cy="10" r="0.3" fill="currentColor"/>
-                <path d="M 9 15 L 9.5 14 L 10 15" stroke-width="0.9"/>
-                <circle cx="9.5" cy="15.5" r="0.3" fill="currentColor"/>
-
-                <!-- Magnifying glass 🔍 style -->
-                <circle cx="16.5" cy="9.5" r="4" stroke-width="1.5"/>
-
-                <!-- Scan lines - analysis effect (thinner) -->
-                <line x1="12.5" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
-                <line x1="12" y1="9.5" x2="16.5" y2="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.9"/>
-                <line x1="12.5" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
-
-                <!-- Handle with perspective - same length but better angle -->
-                <path d="M 19.7 12.7 L 20 13 L 23.5 17 Q 24 17.8 23.5 18.5 Q 23 19.2 22.2 18.8 L 21.5 18 L 19.5 12.5 Z" fill="currentColor" opacity="0.15"/>
-                <path d="M 19.8 12.8 L 20.1 13.1 L 23.2 16.5 Q 23.6 17.1 23.2 17.7 Q 22.8 18.3 22.3 18 L 21.7 17.3 L 19.6 12.6 Z" fill="currentColor"/>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- The capsule of the browser extension (tabler "pill", MIT) -->
+                <path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/>
+                <path d="M8.5 8.5l7 7"/>
             </svg>
         </span>
         <strong>Doctrine Doctor</strong>
@@ -328,7 +290,7 @@
 
 {% block panel %}
     {% if not collector.isEnabled %}
-        <h2>Doctrine Doctor</h2>
+        <h2 style="display: flex; align-items: center; gap: 10px;">{% include '@DoctrineDoctor/profiler/_pill.html.twig' with {on: false} only %}Doctrine Doctor</h2>
         <div class="empty">
             {% if collector.missingActivationCookie %}
                 <p>{{ 'Doctrine Doctor was off for this request: it only runs when the request carries the <code>%s</code> cookie. Turn it on with the browser extension, then reload the page.'|dd_format(collector.missingActivationCookie|e)|raw }}</p>
@@ -338,7 +300,7 @@
         </div>
     {% else %}
     <h2 style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-        <span>Doctrine Doctor</span>
+        <span style="display: flex; align-items: center; gap: 10px;">{% include '@DoctrineDoctor/profiler/_pill.html.twig' with {on: true} only %}Doctrine Doctor</span>
         <button type="button" class="btn btn-sm" id="dd-export-button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>{{ 'Export JSON'|dd_trans }}</button>
     </h2>
 
