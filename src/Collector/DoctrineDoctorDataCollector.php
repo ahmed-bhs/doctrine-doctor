@@ -909,7 +909,7 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
     {
         $backtrace = $queryArray['backtrace'] ?? null;
 
-        if (null === $backtrace || !is_array($backtrace) || [] === $backtrace) {
+        if (!is_array($backtrace) || [] === $backtrace) {
             return false;
         }
 
@@ -917,58 +917,32 @@ class DoctrineDoctorDataCollector extends DataCollector implements LateDataColle
             return true;
         }
 
-        $firstAppFrame = null;
         $hasValidFrames = false; // Track if we found at least one valid frame
 
         // Bootstrap files that appear in every backtrace but are not application code
         $bootstrapFiles = ['index.php', 'autoload_runtime.php', 'autoload.php'];
 
         foreach ($backtrace as $frame) {
-            if (!is_array($frame)) {
-                continue;
-            }
-
-            $file = $frame['file'] ?? '';
-
+            $file = is_array($frame) ? ($frame['file'] ?? '') : '';
             if ('' === $file || !is_string($file)) {
                 continue;
             }
 
             $hasValidFrames = true;
-
             $normalizedPath = str_replace('\\', '/', $file);
 
             // Skip bootstrap entry points — they are not meaningful application frames
-            $basename = basename($normalizedPath);
-            if (\in_array($basename, $bootstrapFiles, true)) {
+            if (\in_array(basename($normalizedPath), $bootstrapFiles, true)) {
                 continue;
             }
 
-            $isExcluded = false;
-            foreach ($excludedPaths as $excludedPath) {
-                $normalizedExcludedPath = str_replace('\\', '/', $excludedPath);
-
-                if (str_contains($normalizedPath, $normalizedExcludedPath)) {
-                    $isExcluded = true;
-                    break;
-                }
-            }
-
+            $isExcluded = array_any($excludedPaths, static fn (string $excludedPath): bool => str_contains($normalizedPath, str_replace('\\', '/', $excludedPath)));
             if (!$isExcluded) {
-                $firstAppFrame = $normalizedPath;
-                break;
+                return false; // Query originates from application code
             }
         }
 
-        if (null !== $firstAppFrame) {
-            return false; // Query originates from application code
-        }
-
-        if (!$hasValidFrames) {
-            return false;
-        }
-
-        return true;
+        return $hasValidFrames;
     }
 
     /**
