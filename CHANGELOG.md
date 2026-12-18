@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.27.0] - 2026-12-18
+
 ### Added
 
 - **flush() in a loop, seen in the source**: the runtime check only sees what a profiled request runs, so commands and workers were never checked. The new `flush_in_loop_code` check reports a method that flushes on each turn of a loop and never calls clear() or detach() (each flush then re-checks every entity loaded so far). A flush under an "every N rows" condition is left alone. Commands are warnings, other code is info. On a real project it found 8 commands, one of them flushing once per user after loading them all.
