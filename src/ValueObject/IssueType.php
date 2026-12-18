@@ -43,6 +43,7 @@ enum IssueType: string
     case WRITE_WITHOUT_WHERE = 'write_without_where';
     case QUERY_BUILDER_CONDITION_REPLACED = 'query_builder_condition_replaced';
     case OFFSET_PAGINATION_WITHOUT_TIEBREAKER = 'offset_pagination_without_tiebreaker';
+    case COUNTER_UPDATED_IN_PHP = 'counter_updated_in_php';
     case UNUSED_EAGER_LOAD = 'unused_eager_load';
     case EAGER_LOADING_MAPPING = 'eager_loading_mapping';
     case GEDMO_LOGGABLE = 'gedmo_loggable';

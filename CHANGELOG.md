@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A counter read, changed in PHP and written back**: `$user->setLoginFailure($user->getLoginFailure() + 1)` then flush() loses one change when two requests run it at the same time. The new `counter_updated_in_php` check finds it in the source, skips methods that take a lock, and suggests one atomic UPDATE (one UPDATE with a WHERE when it runs in a loop). On a real project it found 5, among them the failed-login counter.
+
 - **A QueryBuilder condition dropped by the next `where()`** (`QueryBuilderConditionReplaced`, CI). `where()` and
   `having()` replace the conditions set before them, so `->where('e.enabled = 1')->join(...)->where('p.id = :id')`
   counts disabled rows too. Followed in one call chain and in the statements of one block; a branch, a new builder
@@ -25,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The version-field issue names what it saw**: "Lost Update Risk on Job: priority" with the columns written and why (updated N times, in a transaction, or locked FOR UPDATE), instead of "X entity has no version field for concurrency control".
+
 - **The trace underlines the call, not the rest of its line.** `foreach ($query->getResult() as $user) {` underlined
   everything after `getResult`. A magic finder such as `findOneByToken()` and a `count()` that loads a collection are
   underlined too; they were not found.
@@ -36,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   none is written with LIKE.
 
 ### Fixed
+
+- **Timestamps named `creationDate` and untyped date properties**: a nullable `creationDate` is reported like `createdAt`, and a property without a type or typed `DateTimeInterface` on a `datetime` column is reported as mutable, since Doctrine hydrates a DateTime. 16 fields of a real project were missed.
 
 - **SQL injection: a stored procedure call is SQL, a text is not.** `prepare('CALL analyse_debit(' . $id . ')')` was
   not reported, `CALL` was not a known keyword. And `$query .= ' sur ' . $name` was reported in any method calling

@@ -399,6 +399,7 @@ database rejects or, for a simple updatable view, writes into the tables behind 
 | BidirectionalConsistencyAnalyzer | Relationship symmetry | Mapping error | ORM malfunction |
 | CascadeConfigurationAnalyzer | Aggregate consistency | ORM/DB mismatch | Data corruption |
 | CursorPaginationWithoutTiebreakerAnalyzer | Cursor and OFFSET pagination | Non-unique sort key | Rows skipped or repeated between pages |
+| CounterUpdatedInPhpAnalyzer | Source scan of `analysis.source_dirs` | `setX(getX() + 1)` then flush, no lock | Concurrent changes lost |
 | QueryBuilderConditionReplacedAnalyzer | Source scan of `analysis.source_dirs` | `where()` or `having()` after a condition | Filter dropped, rows returned that should not be |
 | BulkWriteOnLoadedEntitiesAnalyzer | Identity map | Bulk write behind the unit of work | Stale entities, old values written back |
 | EmbeddableConstructorValidationAnalyzer | Value objects | Validation skipped on load | Invalid value objects from the database |

@@ -53,7 +53,11 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
                         continue;
                     }
 
-                    yield $this->createIssue($metadata->getName(), $this->writesOf($metadata->getTableName(), $queryDataCollection));
+                    yield $this->createIssue(
+                        $metadata->getName(),
+                        $this->writesOf($metadata->getTableName(), $queryDataCollection),
+                        \in_array($tableName, $this->getTransactionUpdateTables($queryDataCollection), true),
+                    );
                 }
             } catch (\Throwable $exception) {
                 CaughtExceptions::record($exception);
@@ -188,20 +192,46 @@ class MissingVersionFieldForConcurrencyAnalyzer implements AnalyzerInterface
     }
 
     /**
+     * The columns the UPDATEs set, in the order they first appear.
+     *
+     * @param list<QueryData> $writes
+     * @return list<string>
+     */
+    private function writtenColumns(array $writes): array
+    {
+        $columns = [];
+        foreach ($writes as $write) {
+            if (1 !== preg_match('/\bSET\s+(.+?)\s+WHERE\b/is', $write->sql, $set)) {
+                continue;
+            }
+            foreach (explode(',', $set[1]) as $assignment) {
+                $column = trim(explode('=', $assignment)[0], " `\"\t\n");
+                $columns[] = substr($column, (int) strrpos('.' . $column, '.'));
+            }
+        }
+
+        return array_values(array_unique(array_filter($columns, static fn (string $column): bool => '' !== $column)));
+    }
+
+    /**
      * @param list<QueryData> $queries
      */
-    private function createIssue(string $entityClass, array $queries): IntegrityIssue
+    private function createIssue(string $entityClass, array $queries, bool $inTransaction): IntegrityIssue
     {
         $shortClassName = $this->shortClassName($entityClass);
+        $columns = implode(', ', $this->writtenColumns($queries));
+        $updates = count(array_filter($queries, fn (QueryData $query): bool => null !== $this->extractTableFromUpdate($query->sql)));
+
+        $why = match (true) {
+            $updates >= 2 => sprintf('<code>%s</code> is updated %d times in this request (%s), and has no #[ORM\Version] field.', htmlspecialchars($shortClassName, ENT_NOQUOTES), $updates, $columns),
+            $inTransaction && $updates > 0 => sprintf('<code>%s</code> is updated inside an explicit transaction (%s), and has no #[ORM\Version] field.', htmlspecialchars($shortClassName, ENT_NOQUOTES), $columns),
+            default => sprintf('<code>%s</code> is locked with SELECT FOR UPDATE, and has no #[ORM\Version] field.', htmlspecialchars($shortClassName, ENT_NOQUOTES)),
+        };
 
         return new IntegrityIssue(new IssueData(
             type: IssueType::MISSING_VERSION_FIELD_FOR_CONCURRENCY->value,
-            title: sprintf('%s entity has no version field for concurrency control', $shortClassName),
-            description: sprintf(
-                '<code>%s</code> is written in this request (repeated UPDATEs, SELECT ... FOR UPDATE or an explicit transaction) but has no #[ORM\Version] field. '
-                . 'Two concurrent requests can overwrite each other\'s changes without any error (lost update).',
-                htmlspecialchars($entityClass, ENT_NOQUOTES),
-            ),
+            title: '' === $columns ? sprintf('Lost Update Risk on %s', $shortClassName) : sprintf('Lost Update Risk on %s: %s', $shortClassName, $columns),
+            description: $why . ' A request that read it before these writes and saves it after them overwrites them without any error (lost update).',
             severity: Severity::warning(),
             queries: $queries,
             // The code that writes the entity: where a concurrent request can overwrite it.

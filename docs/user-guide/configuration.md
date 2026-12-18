@@ -550,6 +550,21 @@ doctrine_doctor:
 
 ---
 
+#### Counter Updated In PHP Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        counter_updated_in_php:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### QueryBuilder Condition Replaced Analyzer
 
 ```yaml

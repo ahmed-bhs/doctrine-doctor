@@ -143,6 +143,31 @@ final class TimestampableTraitAnalyzerTest extends DatabaseTestCase
     }
 
     #[Test]
+    public function it_knows_a_creation_date_and_a_datetime_column_whatever_the_property_type(): void
+    {
+        $analyzer = new TimestampableTraitAnalyzer(
+            PlatformAnalyzerTestHelper::createTestEntityManager([__DIR__ . '/../Fixtures/TimestampNamingProject']),
+            PlatformAnalyzerTestHelper::createIssueFactory(),
+            PlatformAnalyzerTestHelper::createSuggestionFactory(),
+        );
+
+        $found = array_map(
+            static fn ($issue): string => $issue->getType() . ' ' . ($issue->getData()['field'] ?? $issue->getTitle()),
+            $analyzer->analyze(QueryDataBuilder::create()->build())->toArray(),
+        );
+
+        self::assertContains('timestampable_nullable_created_at Article::$creationDate', array_map($this->titleField(...), $found));
+        self::assertContains('timestampable_mutable_datetime Article::$creationDate', array_map($this->titleField(...), $found));
+        self::assertContains('timestampable_mutable_datetime Article::$modificationDate', array_map($this->titleField(...), $found));
+        self::assertNotContains('timestampable_mutable_datetime Article::$publishedAt', array_map($this->titleField(...), $found));
+    }
+
+    private function titleField(string $found): string
+    {
+        return (string) preg_replace('/^(\S+) .*?(\w+::\$\w+).*$/', '$1 $2', $found);
+    }
+
+    #[Test]
     public function it_detects_public_setters_on_timestamps(): void
     {
         // Arrange

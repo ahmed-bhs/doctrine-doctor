@@ -172,8 +172,8 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
 
         foreach ($timestampFields as $fieldName => $mapping) {
             // Check for DateTime instead of DateTimeImmutable
-            if ($this->usesMutableDateTime($classMetadata, $fieldName)) {
-                $issues[] = $this->createMutableDateTimeIssue($classMetadata, $fieldName);
+            if ($this->usesMutableDateTime($classMetadata, $fieldName, $mapping)) {
+                $issues[] = $this->createMutableDateTimeIssue($classMetadata, $fieldName, (string) MappingHelper::getString($mapping, 'type'));
             }
 
             // Collect ALL timestamp fields with their type for inconsistency detection
@@ -251,9 +251,13 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
     }
 
     /**
+     * A DateTime property, or a property without a precise type (untyped, DateTimeInterface) mapped
+     * on a datetime column: Doctrine hydrates it as a mutable DateTime.
+     *
      * @param ClassMetadata<object> $classMetadata
+     * @param array<string, mixed>|object $mapping
      */
-    private function usesMutableDateTime(ClassMetadata $classMetadata, string $fieldName): bool
+    private function usesMutableDateTime(ClassMetadata $classMetadata, string $fieldName, array|object $mapping): bool
     {
         $className = $classMetadata->getName();
         Assert::classExists($className);
@@ -263,19 +267,14 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
             return false;
         }
 
-        $reflectionProperty = $reflectionClass->getProperty($fieldName);
-        $type = $reflectionProperty->getType();
+        $type = $reflectionClass->getProperty($fieldName)->getType();
+        $typeName = $type instanceof \ReflectionNamedType ? $type->getName() : null;
 
-        if (null === $type) {
-            return false;
+        if (null === $type || \DateTimeInterface::class === $typeName) {
+            return \in_array(MappingHelper::getString($mapping, 'type'), ['datetime', 'datetimetz'], true);
         }
 
-        // Check if it's DateTime (not DateTimeImmutable)
-        if ($type instanceof \ReflectionNamedType) {
-            return 'DateTime' === $type->getName();
-        }
-
-        return false;
+        return 'DateTime' === $typeName;
     }
 
     /**
@@ -286,8 +285,8 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
         $fieldLower = strtolower($fieldName);
 
         // Check if it's a createdAt field
-        $isCreatedAt = str_contains($fieldLower, 'created')
-            || str_contains($fieldLower, 'create');
+        // createdAt, create_date, creationDate
+        $isCreatedAt = 1 === preg_match('/creat(?:e|ion)/', $fieldLower);
 
         if (!$isCreatedAt) {
             return false;
@@ -353,7 +352,7 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
     /**
      * @param ClassMetadata<object> $classMetadata
      */
-    private function createMutableDateTimeIssue(ClassMetadata $classMetadata, string $fieldName): IssueInterface
+    private function createMutableDateTimeIssue(ClassMetadata $classMetadata, string $fieldName, string $columnType): IssueInterface
     {
         $className = $classMetadata->getName();
         $lastBackslashPos = strrpos($className, '\\');
@@ -361,9 +360,12 @@ class TimestampableTraitAnalyzer implements MetadataAnalyzerInterface
 
         $description = sprintf(
             'Timestamp field <code>%s::$%s</code> uses mutable DateTime instead of DateTimeImmutable. ' .
-            'Code that modifies the returned date changes the timestamp without Doctrine noticing.',
+            'Code that modifies the returned date changes the timestamp without Doctrine noticing. ' .
+            'The column is mapped as <code>%s</code>: Doctrine hydrates a DateTime whatever the property declares, map it as <code>%s_immutable</code>.',
             htmlspecialchars($shortClassName, ENT_NOQUOTES),
             htmlspecialchars($fieldName, ENT_NOQUOTES),
+            htmlspecialchars($columnType, ENT_NOQUOTES),
+            htmlspecialchars($columnType, ENT_NOQUOTES),
         );
 
         return $this->issueFactory->createFromArray([

@@ -57,7 +57,8 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
 
         $issue = $issuesArray[0];
         self::assertInstanceOf(IntegrityIssue::class, $issue);
-        self::assertStringContainsString('AccountNoVersion', $issue->getTitle());
+        self::assertSame('Lost Update Risk on AccountNoVersion', $issue->getTitle());
+        self::assertStringContainsString('is locked with SELECT FOR UPDATE', $issue->getDescription());
         self::assertCount(1, $issuesArray[0]->getQueries());
     }
 
@@ -75,7 +76,8 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
         self::assertCount(1, $issuesArray);
 
         $issue = $issuesArray[0];
-        self::assertStringContainsString('AccountNoVersion', $issue->getTitle());
+        self::assertSame('Lost Update Risk on AccountNoVersion: email, balance', $issue->getTitle());
+        self::assertStringContainsString('is updated 2 times in this request (email, balance)', $issue->getDescription());
     }
 
     #[Test]
@@ -93,7 +95,8 @@ final class MissingVersionFieldForConcurrencyAnalyzerTest extends TestCase
         self::assertCount(1, $issuesArray);
 
         $issue = $issuesArray[0];
-        self::assertStringContainsString('AccountNoVersion', $issue->getTitle());
+        self::assertSame('Lost Update Risk on AccountNoVersion: balance', $issue->getTitle());
+        self::assertStringContainsString('is updated inside an explicit transaction (balance)', $issue->getDescription());
         self::assertStringStartsWith('UPDATE', $issuesArray[0]->getQueries()[0]['sql']);
     }
 

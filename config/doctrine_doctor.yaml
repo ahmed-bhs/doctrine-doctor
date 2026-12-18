@@ -106,6 +106,10 @@ doctrine_doctor:
         query_builder_condition_replaced:
             enabled: true
 
+        # Numeric entity field read, changed in PHP and written back without a lock (source scan)
+        counter_updated_in_php:
+            enabled: true
+
         # Declared index that another index of the same table already provides
         redundant_index:
             enabled: true

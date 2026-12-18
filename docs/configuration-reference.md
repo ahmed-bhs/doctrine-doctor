@@ -569,6 +569,10 @@ doctrine_doctor:
 
             # Enable detection of UPDATE and DELETE statements without a WHERE clause
             enabled:              true
+        counter_updated_in_php:
+
+            # Enable detection of a numeric entity field read, changed in PHP and written back without a lock
+            enabled:              true
         query_builder_condition_replaced:
 
             # Enable detection of a QueryBuilder where() or having() that drops a condition set before it

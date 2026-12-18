@@ -51,6 +51,7 @@ class IntegrityIssue extends AbstractIssue
             IssueType::WRITE_WITHOUT_WHERE->value,
             IssueType::QUERY_BUILDER_CONDITION_REPLACED->value,
             IssueType::OFFSET_PAGINATION_WITHOUT_TIEBREAKER->value,
+            IssueType::COUNTER_UPDATED_IN_PHP->value,
             IssueType::EMBEDDABLE_CONSTRUCTOR_VALIDATION->value,
             IssueType::NULLABLE_BOOLEAN->value,
             IssueType::WRITABLE_ENTITY_ON_VIEW->value,
