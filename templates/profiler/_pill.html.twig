@@ -1,38 +1,26 @@
-{# The capsule of the browser extension, in 3D: in colour when Doctrine Doctor ran for the request, grey when it was off. #}
+{# The capsule of the browser extension, flat with a shadow: in colour when Doctrine Doctor ran for the request, grey when it was off. #}
 {% if on %}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="18 10 220 220" width="{{ size|default(30) }}" height="{{ size|default(30) }}" aria-hidden="true" style="flex: none;">
-        <defs>
-            <linearGradient id="dd-pill-on-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a75"/><stop offset=".45" stop-color="#e53935"/><stop offset="1" stop-color="#9e1c19"/></linearGradient>
-            <linearGradient id="dd-pill-on-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb3ff"/><stop offset=".45" stop-color="#1f6fe0"/><stop offset="1" stop-color="#0d3a8a"/></linearGradient>
-            <linearGradient id="dd-pill-on-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <radialGradient id="dd-pill-on-sh"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        </defs>
         
         <g transform="rotate(-35 128 120)">
-            <path d="M128 78H70a42 42 0 0 0 0 84h58z" fill="url(#dd-pill-on-l)"/>
-            <path d="M128 78h58a42 42 0 0 1 0 84h-58z" fill="url(#dd-pill-on-r)"/>
-            <path d="M128 79v82" stroke="#000" stroke-opacity=".22" stroke-width="3"/>
-            <rect x="28" y="78" width="200" height="84" rx="42" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
-            <rect x="48" y="87" width="160" height="26" rx="13" fill="url(#dd-pill-on-hl)"/>
-            <ellipse cx="62" cy="96" rx="9" ry="5" fill="#fff" fill-opacity=".9"/>
+            <path d="M70 78h116a42 42 0 0 1 0 84H70a42 42 0 0 1 0-84z" fill="#1d2330" fill-opacity=".38" transform="translate(10 12)"/>
+            <path d="M128 78H70a42 42 0 0 0 0 84h58z" fill="#e53935"/>
+            <path d="M128 78h58a42 42 0 0 1 0 84h-58z" fill="#1f6fe0"/>
+            <path d="M128 80v80" stroke="#1d2330" stroke-width="6"/>
+            <path d="M70 78h116a42 42 0 0 1 0 84H70a42 42 0 0 1 0-84z" fill="none" stroke="#1d2330" stroke-width="8"/>
+            <path d="M58 101h34" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".9"/>
         </g>
     </svg>
 {% else %}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="18 10 220 220" width="{{ size|default(30) }}" height="{{ size|default(30) }}" aria-hidden="true" style="flex: none;">
-        <defs>
-            <linearGradient id="dd-pill-off-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ced6"/><stop offset=".45" stop-color="#9aa1ad"/><stop offset="1" stop-color="#6b7280"/></linearGradient>
-            <linearGradient id="dd-pill-off-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b0bb"/><stop offset=".45" stop-color="#6b7280"/><stop offset="1" stop-color="#454b55"/></linearGradient>
-            <linearGradient id="dd-pill-off-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <radialGradient id="dd-pill-off-sh"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        </defs>
         
         <g transform="rotate(-35 128 120)">
-            <path d="M128 78H70a42 42 0 0 0 0 84h58z" fill="url(#dd-pill-off-l)"/>
-            <path d="M128 78h58a42 42 0 0 1 0 84h-58z" fill="url(#dd-pill-off-r)"/>
-            <path d="M128 79v82" stroke="#000" stroke-opacity=".22" stroke-width="3"/>
-            <rect x="28" y="78" width="200" height="84" rx="42" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
-            <rect x="48" y="87" width="160" height="26" rx="13" fill="url(#dd-pill-off-hl)"/>
-            <ellipse cx="62" cy="96" rx="9" ry="5" fill="#fff" fill-opacity=".9"/>
+            <path d="M70 78h116a42 42 0 0 1 0 84H70a42 42 0 0 1 0-84z" fill="#1d2330" fill-opacity=".38" transform="translate(10 12)"/>
+            <path d="M128 78H70a42 42 0 0 0 0 84h58z" fill="#9aa1ad"/>
+            <path d="M128 78h58a42 42 0 0 1 0 84h-58z" fill="#6b7280"/>
+            <path d="M128 80v80" stroke="#1d2330" stroke-width="6"/>
+            <path d="M70 78h116a42 42 0 0 1 0 84H70a42 42 0 0 1 0-84z" fill="none" stroke="#1d2330" stroke-width="8"/>
+            <path d="M58 101h34" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".9"/>
         </g>
     </svg>
 {% endif %}

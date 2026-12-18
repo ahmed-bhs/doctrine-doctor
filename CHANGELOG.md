@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The capsule of the browser extension in the profiler**: the toolbar and the menu show it as a line icon, which takes the colour of the state like the other Symfony icons. The panel title shows it in 3D, in colour when Doctrine Doctor ran for the request, grey when it was off. The README and the documentation use the same 3D capsule as logo.
+- **The capsule of the browser extension in the profiler**: the toolbar and the menu show it as a line icon, which takes the colour of the state like the other Symfony icons. The panel title shows it flat with a shadow, in colour when Doctrine Doctor ran for the request, grey when it was off. The README and the documentation use the same capsule as logo.
 - **Browser extension 1.1.0, ready for addons.mozilla.org**: it asks for access to a site on the first click there, not to every site at install, and `tabs` becomes `activeTab`. The cookie now lasts a year, so Doctrine Doctor stays on after a restart. The README tells how to publish a version.
 - **Missing index check reads boolean columns from the mapping**: it asked the database for the columns of each table, on each request, only to skip the boolean ones. The mapping already knows them, the database is still read for a table that is not mapped. On 556 real pages, analysis went from 24.6 ms to 13.9 ms per page, with the same issues.
 - **Cursor pagination check skips the queries it cannot concern**: a query without `LIMIT` or `ORDER BY` is left before it is parsed.
