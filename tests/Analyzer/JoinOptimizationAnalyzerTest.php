@@ -611,6 +611,35 @@ final class JoinOptimizationAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_a_left_join_that_the_where_already_turns_into_an_inner_join(): void
+    {
+        // WHERE c1_.name = ? drops the rows without a country: the database already runs it as an INNER JOIN.
+        foreach (['c1_.name = ?', 'c1_.id IN (?, ?)', "c1_.name LIKE 'F%' AND c0_.id > 3", 'JSON_EXTRACT(c1_.name, ?) = 1', 'c1_.id = ? AND (c0_.id = ? OR c0_.id IS NULL)'] as $condition) {
+            $titles = $this->leftJoinTitles('SELECT c0_.id AS id_0 FROM oto_capital_cities c0_ LEFT JOIN oto_countries c1_ ON c0_.country_id = c1_.id WHERE ' . $condition . ' ORDER BY c0_.id');
+
+            self::assertNotContains('Suboptimal LEFT JOIN on NOT NULL Relation', $titles, $condition);
+        }
+    }
+
+    #[Test]
+    public function it_leaves_a_left_join_that_a_later_inner_join_already_requires(): void
+    {
+        $titles = $this->leftJoinTitles('SELECT c0_.id AS id_0 FROM oto_capital_cities c0_ LEFT JOIN oto_countries c1_ ON c0_.country_id = c1_.id INNER JOIN oto_capital_cities c2_ ON c1_.id = c2_.country_id');
+
+        self::assertNotContains('Suboptimal LEFT JOIN on NOT NULL Relation', $titles);
+    }
+
+    #[Test]
+    public function it_still_reports_a_left_join_when_the_where_keeps_rows_without_a_match(): void
+    {
+        foreach (['c1_.name IS NULL', 'c1_.name = ? OR c0_.id = ?', 'c0_.id = ?', '(c1_.name = ? OR c0_.id = ?)'] as $condition) {
+            $titles = $this->leftJoinTitles('SELECT c0_.id AS id_0 FROM oto_capital_cities c0_ LEFT JOIN oto_countries c1_ ON c0_.country_id = c1_.id WHERE ' . $condition);
+
+            self::assertContains('Suboptimal LEFT JOIN on NOT NULL Relation', $titles, $condition);
+        }
+    }
+
+    #[Test]
     public function it_traces_a_suboptimal_left_join_to_the_code_that_runs_the_query(): void
     {
         $trace = [['file' => '/app/src/Repository/CityRepository.php', 'line' => 42, 'class' => \Doctrine\ORM\AbstractQuery::class, 'function' => 'getResult']];

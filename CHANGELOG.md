@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **LEFT JOIN on a NOT NULL relation that the database already runs as an INNER JOIN**: when the WHERE requires a column of the joined table (outside any OR or IS NULL group), or a later INNER JOIN goes through it, the rows without a match are already dropped and changing the keyword gains nothing. 6 of the 17 such queries of a real project are no longer reported.
+
 - **Timestamps named `creationDate` and untyped date properties**: a nullable `creationDate` is reported like `createdAt`, and a property without a type or typed `DateTimeInterface` on a `datetime` column is reported as mutable, since Doctrine hydrates a DateTime. 16 fields of a real project were missed.
 
 - **SQL injection: a stored procedure call is SQL, a text is not.** `prepare('CALL analyse_debit(' . $id . ')')` was

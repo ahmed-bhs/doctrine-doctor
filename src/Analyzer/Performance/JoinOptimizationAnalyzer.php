@@ -297,7 +297,7 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
 
             $isNullable = $this->isJoinNullable($join, $sql, $metadata, $metadataMap);
 
-            if (false === $isNullable) {
+            if (false === $isNullable && !$this->whereRejectsNullOf($join['alias'] ?? $tableName, $sql)) {
                 return $this->createLeftJoinOnNotNullIssue($join, $metadata, $sql, $executionTime, $query);
             }
         }
@@ -359,6 +359,30 @@ class JoinOptimizationAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Anal
         $onClause = (string) $this->sqlExtractor->extractJoinOnClause($sql, (string) $join['full_match']);
         preg_match_all('/\\b(\\w+)\\.\\w+/', $onClause, $aliases);
         return array_any(array_unique($aliases[1]), fn ($alias) => $alias !== ($join['alias'] ?? null) && 1 === preg_match('/\\bLEFT\\s+(?:OUTER\\s+)?JOIN\\s+\\S+\\s+(?:AS\\s+)?' . preg_quote($alias, '/') . '\\b/i', $sql));
+    }
+
+    /**
+     * A later INNER JOIN on the joined table, or a WHERE condition on it that every row must meet, drops the rows the
+     * LEFT JOIN kept without a match: the database already runs it as an INNER JOIN, and changing the keyword gains nothing.
+     */
+    private function whereRejectsNullOf(string $alias, string $sql): bool
+    {
+        $column = '\b' . preg_quote($alias, '/') . '\.\w+';
+        if (1 === preg_match('/\bINNER\s+JOIN\s+\w+(?:\s+\w+)?\s+ON\s+(?:(?!\bJOIN\b|\bWHERE\b).)*?' . $column . '/is', $sql)) {
+            return true;
+        }
+        if (1 !== preg_match('/\bWHERE\b(.+?)(?:\bGROUP\s+BY\b|\bHAVING\b|\bORDER\s+BY\b|\bLIMIT\b|$)/is', $sql, $where)) {
+            return false;
+        }
+
+        // A bracketed group with OR or IS NULL may let the row through: only the conditions outside such groups count.
+        $required = $where[1];
+        do {
+            $required = (string) preg_replace('/\([^()]*\b(?:OR|IS\s+NULL|COALESCE|IFNULL)\b[^()]*\)/i', '1', $required, -1, $count);
+        } while ($count > 0);
+
+        return 1 !== preg_match('/\bOR\b|\bIS\s+NULL\b|\bCOALESCE\b|\bIFNULL\b/i', $required)
+            && 1 === preg_match('/' . $column . '/i', $required);
     }
 
     private function createLeftJoinOnNotNullIssue(
