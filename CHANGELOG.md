@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A chain of collections is not a cartesian product**: user → posts → comments returns each comment once, the rows add up. "Cartesian Product" now needs two collections where neither hangs below the other (a user's posts and orders). The message names the associations (`organisationsVacation, organisationsWatch`) rather than the tables. On a real project 4 of the 8 reported queries were chains.
+
 - **Joins that only filter are not eager loading**: "Excessive Eager Loading" and "Over-Eager Loading" count only the joined tables the SELECT reads. A query that joins three collections to filter its roots and selects only the roots loads nothing more, and Doctrine hydrates each root once.
 - **A short list shown whole is not a missing LIMIT**: an ORDER BY query that returns at most 50 rows under the time threshold is left alone (a select of a dozen roles needs its sort and no LIMIT). The message of the others gives the rows returned.
 

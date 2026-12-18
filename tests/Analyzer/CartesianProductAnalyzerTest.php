@@ -237,6 +237,33 @@ final class CartesianProductAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_a_chain_of_collections_where_each_row_appears_once(): void
+    {
+        // Each post carries its own comments: the rows add up, nothing is multiplied.
+        $chain = $this->entityManager->createQueryBuilder()
+            ->select('u, post, comment')
+            ->from(\AhmedBhs\DoctrineDoctor\Tests\Fixtures\Entity\User::class, 'u')
+            ->leftJoin('u.posts', 'post')
+            ->leftJoin('post.comments', 'comment')
+            ->getQuery()
+            ->getSQL();
+        self::assertIsString($chain);
+        self::assertCount(0, $this->analyzer->analyze(QueryDataBuilder::create()->addQuery($chain)->build())->toArray());
+
+        // A second collection of the user next to the chain multiplies the rows again.
+        $siblings = $this->entityManager->createQueryBuilder()
+            ->select('u, post, comment, ord')
+            ->from(\AhmedBhs\DoctrineDoctor\Tests\Fixtures\Entity\User::class, 'u')
+            ->leftJoin('u.posts', 'post')
+            ->leftJoin('post.comments', 'comment')
+            ->leftJoin('u.orders', 'ord')
+            ->getQuery()
+            ->getSQL();
+        self::assertIsString($siblings);
+        self::assertCount(1, $this->analyzer->analyze(QueryDataBuilder::create()->addQuery($siblings)->build())->toArray());
+    }
+
+    #[Test]
     public function it_detects_many_to_many_collections_fetched_with_inner_joins(): void
     {
         $sql = $this->entityManager->createQueryBuilder()

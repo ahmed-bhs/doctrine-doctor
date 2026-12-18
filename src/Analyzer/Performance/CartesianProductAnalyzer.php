@@ -144,7 +144,7 @@ class CartesianProductAnalyzer implements AnalyzerInterface
 
         $this->logger->debug('[CartesianProduct] fromTable: ' . $fromTable);
 
-        $tables = [];
+        $collections = [];
 
         foreach ($candidateJoins as $join) {
             Assert::isArray($join, 'Join must be an array');
@@ -153,11 +153,50 @@ class CartesianProductAnalyzer implements AnalyzerInterface
             $this->logger->debug('[CartesianProduct] ' . ($join['type'] ?? '?') . ' JOIN ' . ($join['table'] ?? '?') . ' isCollection=' . ($isCollection ? 'true' : 'false'));
 
             if ($isCollection) {
-                $tables[] = $join['table'];
+                $collections[$join['alias'] ?? $join['table']] = $join['table'];
             }
         }
 
-        return $tables;
+        return $this->independentCollections($sql, $joins, $collections);
+    }
+
+    /**
+     * The collections that multiply each other: two of them where neither hangs below the other. A chain
+     * (user → posts → comments) returns each comment once, its rows add up and are not a product.
+     *
+     * @param array<mixed> $joins
+     * @param array<string, string> $collections table by alias
+     * @return list<string>
+     */
+    private function independentCollections(string $sql, array $joins, array $collections): array
+    {
+        $parents = [];
+        foreach ($joins as $join) {
+            $alias = $join['alias'] ?? $join['table'];
+            $on = '/\bJOIN\s+' . preg_quote((string) $join['table'], '/') . '(?:\s+(?:AS\s+)?' . preg_quote((string) $alias, '/') . ')?\s+ON\s+(.*?)(?=\s+(?:(?:LEFT|RIGHT|INNER|CROSS|FULL)(?:\s+OUTER)?\s+)?JOIN\b|\s+WHERE\b|\s+GROUP\s+BY\b|\s+ORDER\s+BY\b|\s+LIMIT\b|$)/is';
+            if (1 === preg_match($on, $sql, $match) && 1 === preg_match('/\b(?!' . preg_quote((string) $alias, '/') . '\.)(\w+)\./', $match[1], $parent)) {
+                $parents[$alias] = $parent[1];
+            }
+        }
+        $ancestors = static function (string $alias) use ($parents): array {
+            $seen = [];
+            while (isset($parents[$alias]) && !isset($seen[$parents[$alias]])) {
+                $alias = $seen[$parents[$alias]] = $parents[$alias];
+            }
+
+            return array_keys($seen);
+        };
+
+        $independent = [];
+        foreach (array_keys($collections) as $a) {
+            foreach (array_keys($collections) as $b) {
+                if ($a !== $b && !\in_array($a, $ancestors($b), true) && !\in_array($b, $ancestors($a), true)) {
+                    $independent[$a] = $collections[$a];
+                }
+            }
+        }
+
+        return array_values($independent);
     }
 
     /**
@@ -185,6 +224,10 @@ class CartesianProductAnalyzer implements AnalyzerInterface
     {
         $joinCount = count($tables);
         $sql = $this->truncateQuery($queryData->sql);
+        $joins = $this->collectionJoinDetector->joinSources($queryData->sql, array_values($tables));
+        // The associations (organisationsVacation, organisationsWatch) say more than two "Organisation" tables.
+        $relations = array_filter(array_map(static fn (array $join): mixed => $join['parent'], $joins), is_string(...));
+        $named = count($relations) === $joinCount ? $relations : $tables;
 
         $issueData = new IssueData(
             type: IssueType::CARTESIAN_PRODUCT->value,
@@ -193,13 +236,13 @@ class CartesianProductAnalyzer implements AnalyzerInterface
                 'The query joins %d collections (%s), so the database returns one row for every combination of their rows. '
                 . 'Row count and hydration cost grow with the product of the collection sizes, not their sum.',
                 $joinCount,
-                implode(', ', array_map(DescriptionHighlighter::code(...), $tables)),
+                implode(', ', array_map(DescriptionHighlighter::code(...), $named)),
             ),
             severity: Severity::critical(),
             suggestion: $this->createSuggestion($joinCount, $tables, $sql, $this->rootRelations($queryData->sql, $tables, $metadataMap)),
             queries: [$queryData],
             backtrace: $queryData->backtrace,
-            joins: $this->collectionJoinDetector->joinSources($queryData->sql, array_values($tables)),
+            joins: $joins,
         );
 
         return $this->issueFactory->create($issueData);
