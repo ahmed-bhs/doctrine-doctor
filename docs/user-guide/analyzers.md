@@ -330,6 +330,12 @@ Doctrine ORM 3.7 `CursorPaginator` writes this condition from the ORDER BY, but 
 sort columns of the main table that cover neither the identifier, nor a unique column, nor a unique constraint (read
 from the Doctrine mapping).
 
+The same analyzer reports an OFFSET page (`setFirstResult()` above 0) whose ORDER BY, columns of other tables
+included, does not identify a row of the main table (`offset_pagination_without_tiebreaker`). Rows that tie on the
+sort have no order between them: from one page to the next the database can return them differently, and a row is
+shown twice or never. The fix adds a unique column, such as the id, at the end of the ORDER BY. The first page alone
+is not reported, nothing tells it from a top-N query.
+
 ---
 
 #### 5.2.5 BulkWriteOnLoadedEntitiesAnalyzer
@@ -392,7 +398,8 @@ database rejects or, for a simple updatable view, writes into the tables behind 
 |----------|------------|----------------|--------|
 | BidirectionalConsistencyAnalyzer | Relationship symmetry | Mapping error | ORM malfunction |
 | CascadeConfigurationAnalyzer | Aggregate consistency | ORM/DB mismatch | Data corruption |
-| CursorPaginationWithoutTiebreakerAnalyzer | Cursor pagination | Non-unique sort key | Rows skipped or repeated between pages |
+| CursorPaginationWithoutTiebreakerAnalyzer | Cursor and OFFSET pagination | Non-unique sort key | Rows skipped or repeated between pages |
+| QueryBuilderConditionReplacedAnalyzer | Source scan of `analysis.source_dirs` | `where()` or `having()` after a condition | Filter dropped, rows returned that should not be |
 | BulkWriteOnLoadedEntitiesAnalyzer | Identity map | Bulk write behind the unit of work | Stale entities, old values written back |
 | EmbeddableConstructorValidationAnalyzer | Value objects | Validation skipped on load | Invalid value objects from the database |
 | NullableBooleanAnalyzer | Mapping | Three-state boolean | NULL read as false |

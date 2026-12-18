@@ -84,7 +84,7 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
     private function analyzeQuery(QueryData $queryData): ?IntegrityIssue
     {
         $sql = $queryData->sql;
-        if (!$this->sqlExtractor->hasLimit($sql) || 1 === preg_match('/\bOFFSET\s+[1-9]/i', $sql)) {
+        if (!$this->sqlExtractor->hasLimit($sql)) {
             return null;
         }
 
@@ -92,6 +92,17 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
         $orderBy = $this->sqlExtractor->extractOrderBy($sql);
         if (null === $mainTable || null === $orderBy) {
             return null;
+        }
+
+        // A page after the first one: rows that tie on the sort can move between pages from one query to the next.
+        if (1 === preg_match('/\bOFFSET\s+[1-9]/i', $sql)) {
+            $sortColumns = $this->mainTableSortColumns($orderBy, $mainTable['alias'], untilAnotherTable: false);
+            $metadata = $this->metadataFor($mainTable['table']);
+            if (null === $metadata || $this->identifiesARow($metadata, $sortColumns)) {
+                return null;
+            }
+
+            return $this->createOffsetIssue($queryData, $mainTable['table'], $sortColumns, $orderBy, $metadata);
         }
 
         $sortColumns = $this->mainTableSortColumns($orderBy, $mainTable['alias']);
@@ -118,16 +129,18 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
      *
      * @return list<string>
      */
-    private function mainTableSortColumns(string $orderBy, ?string $alias): array
+    private function mainTableSortColumns(string $orderBy, ?string $alias, bool $untilAnotherTable = true): array
     {
         $columns = [];
         foreach (explode(',', $orderBy) as $item) {
             $expression = trim((string) preg_replace('/\s+(ASC|DESC)\b.*$/i', '', trim($item)));
-            if (1 !== preg_match('/^(?:(\w+)\.)?`?(\w+)`?$/', $expression, $match)) {
-                break;
-            }
-            if ('' !== $match[1] && null !== $alias && 0 !== strcasecmp($match[1], $alias)) {
-                break;
+            $ofMainTable = 1 === preg_match('/^(?:(\w+)\.)?`?(\w+)`?$/', $expression, $match)
+                && ('' === $match[1] || null === $alias || 0 === strcasecmp($match[1], $alias));
+            if (!$ofMainTable) {
+                if ($untilAnotherTable) {
+                    break;
+                }
+                continue;
             }
             $columns[] = $match[2];
         }
@@ -217,6 +230,48 @@ class CursorPaginationWithoutTiebreakerAnalyzer implements AnalyzerInterface
             ),
             severity: Severity::warning(),
             suggestion: $this->createSuggestion($metadata, $sortColumns, $identifier),
+            queries: [$queryData],
+            backtrace: $queryData->backtrace,
+        );
+
+        return new IntegrityIssue($issueData->toArray());
+    }
+
+    /**
+     * @param list<string> $sortColumns
+     * @param ClassMetadata<object> $metadata
+     */
+    private function createOffsetIssue(QueryData $queryData, string $table, array $sortColumns, string $orderBy, ClassMetadata $metadata): IntegrityIssue
+    {
+        $sort = [] !== $sortColumns ? implode(', ', $sortColumns) : trim((string) preg_replace('/\s+(ASC|DESC)\b/i', '', $orderBy));
+        $identifier = $metadata->getIdentifierColumnNames()[0] ?? 'id';
+        $firstField = $sortColumns[0] ?? null;
+
+        $issueData = new IssueData(
+            type: IssueType::OFFSET_PAGINATION_WITHOUT_TIEBREAKER->value,
+            title: sprintf('Offset Pagination on Non-Unique Sort: %s (%s)', $table, $sort),
+            description: sprintf(
+                'This page of <code>%s</code> is sorted on (%s), which does not identify a row. '
+                . 'The database may order rows that tie differently from one page to the next: some are shown twice, others never.',
+                htmlspecialchars($table, ENT_QUOTES),
+                htmlspecialchars($sort, ENT_QUOTES),
+            ),
+            severity: Severity::warning(),
+            suggestion: $this->suggestionFactory->createFromTemplate(
+                templateName: 'Integrity/offset_pagination_without_tiebreaker',
+                context: [
+                    'entity'           => $metadata->getName(),
+                    'sort_field'       => null === $firstField ? null : $this->safely($metadata->getFieldForColumn(...), $firstField),
+                    'identifier_field' => $this->safely($metadata->getFieldForColumn(...), $identifier),
+                    'direction'        => 1 === preg_match('/^[^,]*\bDESC\b/i', $orderBy) ? 'DESC' : 'ASC',
+                ],
+                suggestionMetadata: new SuggestionMetadata(
+                    type: SuggestionType::integrity(),
+                    severity: Severity::warning(),
+                    title: 'End the sort with a unique column',
+                    tags: ['integrity', 'pagination', 'offset'],
+                ),
+            ),
             queries: [$queryData],
             backtrace: $queryData->backtrace,
         );

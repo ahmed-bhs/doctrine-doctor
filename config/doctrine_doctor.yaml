@@ -102,6 +102,10 @@ doctrine_doctor:
         write_without_where:
             enabled: true
 
+        # QueryBuilder where() or having() that drops a condition set before it (source scan)
+        query_builder_condition_replaced:
+            enabled: true
+
         # Declared index that another index of the same table already provides
         redundant_index:
             enabled: true

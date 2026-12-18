@@ -98,11 +98,36 @@ final class CursorPaginationWithoutTiebreakerAnalyzerTest extends TestCase
     }
 
     #[Test]
-    public function an_offset_page_is_left_to_the_offset_analyzers(): void
+    public function an_offset_page_sorted_on_a_date_alone_shows_rows_twice_or_never(): void
     {
-        $qb = $this->page()->andWhere('l.createdAt < :last')->orderBy('l.createdAt', 'DESC')->setFirstResult(self::PAGE_SIZE);
+        $issues = $this->analyze($this->page()->orderBy('l.createdAt', 'DESC')->setFirstResult(self::PAGE_SIZE));
+
+        self::assertCount(1, $issues);
+        self::assertSame(IssueType::OFFSET_PAGINATION_WITHOUT_TIEBREAKER->value, $issues[0]->getType());
+        self::assertSame('Offset Pagination on Non-Unique Sort: cp_log_entry (createdAt)', $issues[0]->getTitle());
+        self::assertStringContainsString("addOrderBy('l.id', 'DESC')", $issues[0]->getSuggestion()?->getCode() ?? '');
+    }
+
+    #[Test]
+    public function an_offset_page_sorted_on_a_joined_column_alone_has_no_tiebreaker(): void
+    {
+        $qb = $this->page()->join(LogEntry::class, 'o', 'WITH', 'o.channel = l.channel')->orderBy('o.reference', 'ASC')->setFirstResult(self::PAGE_SIZE);
+
+        self::assertCount(1, $this->analyze($qb));
+    }
+
+    #[Test]
+    public function an_offset_page_that_ends_with_a_unique_column_is_stable(): void
+    {
+        $qb = $this->page()->orderBy('l.createdAt', 'DESC')->addOrderBy('l.id', 'DESC')->setFirstResult(self::PAGE_SIZE);
 
         self::assertCount(0, $this->analyze($qb));
+    }
+
+    #[Test]
+    public function the_first_page_alone_is_not_known_to_be_paginated(): void
+    {
+        self::assertCount(0, $this->analyze($this->page()->orderBy('l.createdAt', 'DESC')));
     }
 
     #[Test]

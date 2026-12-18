@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A QueryBuilder condition dropped by the next `where()`** (`QueryBuilderConditionReplaced`, CI). `where()` and
+  `having()` replace the conditions set before them, so `->where('e.enabled = 1')->join(...)->where('p.id = :id')`
+  counts disabled rows too. Followed in one call chain and in the statements of one block; a branch, a new builder
+  or a `resetDQLPart()` starts over. Found on a real application, where it was the only report.
+- **An OFFSET page sorted on columns that do not identify a row** (`offset_pagination_without_tiebreaker`, reported by
+  `CursorPaginationWithoutTiebreaker`). Rows that tie on the sort can change order between two pages: one is shown
+  twice, another never. Reported from the second page on, when the ORDER BY, joined columns included, holds no unique
+  column of the main table. The suggestion adds the id at the end of the sort.
+
 ### Changed
 
 - **The trace underlines the call, not the rest of its line.** `foreach ($query->getResult() as $user) {` underlined
@@ -20,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   none is written with LIKE.
 
 ### Fixed
+
+- **SQL injection: a stored procedure call is SQL, a text is not.** `prepare('CALL analyse_debit(' . $id . ')')` was
+  not reported, `CALL` was not a known keyword. And `$query .= ' sur ' . $name` was reported in any method calling
+  something named `query()` or `prepare()`: appending a variable now counts only when the text or the variable holds
+  SQL, and keywords must be whole words (`selected` and `updatedAt` are not SQL). On a real application, 68 of 89
+  methods reported built text, not SQL.
 
 False positives found by running the analysis on every request of a real application's Behat suite.
 

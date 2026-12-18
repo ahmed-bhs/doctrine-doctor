@@ -569,6 +569,10 @@ doctrine_doctor:
 
             # Enable detection of UPDATE and DELETE statements without a WHERE clause
             enabled:              true
+        query_builder_condition_replaced:
+
+            # Enable detection of a QueryBuilder where() or having() that drops a condition set before it
+            enabled:              true
         redundant_index:
 
             # Enable detection of declared indexes that another index of the same table already provides

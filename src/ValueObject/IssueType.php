@@ -41,6 +41,8 @@ enum IssueType: string
     case HAVING_WITHOUT_AGGREGATE = 'having_without_aggregate';
     case COUNT_INSTEAD_OF_EXISTS = 'count_instead_of_exists';
     case WRITE_WITHOUT_WHERE = 'write_without_where';
+    case QUERY_BUILDER_CONDITION_REPLACED = 'query_builder_condition_replaced';
+    case OFFSET_PAGINATION_WITHOUT_TIEBREAKER = 'offset_pagination_without_tiebreaker';
     case UNUSED_EAGER_LOAD = 'unused_eager_load';
     case EAGER_LOADING_MAPPING = 'eager_loading_mapping';
     case GEDMO_LOGGABLE = 'gedmo_loggable';

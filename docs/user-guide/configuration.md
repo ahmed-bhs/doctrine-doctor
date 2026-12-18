@@ -550,6 +550,21 @@ doctrine_doctor:
 
 ---
 
+#### QueryBuilder Condition Replaced Analyzer
+
+```yaml
+doctrine_doctor:
+    analyzers:
+        query_builder_condition_replaced:
+            enabled: true
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enabled` | boolean | `true` | Enable/disable analyzer |
+
+---
+
 #### Redundant Index Analyzer
 
 ```yaml
