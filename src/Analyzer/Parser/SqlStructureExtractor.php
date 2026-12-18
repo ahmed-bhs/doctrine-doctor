@@ -268,6 +268,16 @@ class SqlStructureExtractor
         return $this->performanceAnalyzer->hasOrderBy($sql);
     }
 
+    /**
+     * Whether the SELECT list reads columns of this alias (or table): a join that does not is there to filter, it loads nothing.
+     */
+    public function selectLoads(string $sql, string $alias): bool
+    {
+        $select = preg_split('/\bFROM\b/i', $sql, 2)[0] ?? '';
+
+        return 1 === preg_match('/(?:^\s*SELECT\s+(?:DISTINCT\s+)?\*|,\s*\*)|\b' . preg_quote($alias, '/') . '\.(?:\w+|\*)/i', $select);
+    }
+
     public function hasLimit(string $sql): bool
     {
         return $this->performanceAnalyzer->hasLimit($sql);

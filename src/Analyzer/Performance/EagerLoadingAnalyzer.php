@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace AhmedBhs\DoctrineDoctor\Analyzer\Performance;
 
 use AhmedBhs\DoctrineDoctor\Analyzer\Helper\FetchJoinCode;
+use AhmedBhs\DoctrineDoctor\Analyzer\Parser\SqlStructureExtractor;
 use AhmedBhs\DoctrineDoctor\Collection\IssueCollection;
 use AhmedBhs\DoctrineDoctor\Collection\QueryDataCollection;
 use AhmedBhs\DoctrineDoctor\DTO\IssueData;
@@ -89,11 +90,15 @@ class EagerLoadingAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\Analyzer
         );
     }
 
+    /**
+     * The joined tables the SELECT loads: a join that only filters loads nothing.
+     */
     private function countJoins(string $sql): int
     {
-        $stripped = $this->stripSubqueries($sql);
-        $count = preg_match_all('/\bJOIN\b/i', $stripped);
-        return false === $count ? 0 : $count;
+        preg_match_all('/\bJOIN\s+(\w+)(?:\s+(?:AS\s+)?(?!ON\b|USING\b|WHERE\b|INNER\b|LEFT\b|RIGHT\b|CROSS\b|JOIN\b|FULL\b|NATURAL\b|STRAIGHT_JOIN\b)(\w+))?/i', $this->stripSubqueries($sql), $joins, PREG_SET_ORDER);
+        $extractor = new SqlStructureExtractor();
+
+        return count(array_filter($joins, static fn (array $join): bool => $extractor->selectLoads($sql, ($join[2] ?? '') ?: $join[1])));
     }
 
     private function stripSubqueries(string $sql): string

@@ -1097,6 +1097,7 @@ return [
     'Adding a unique column at the end of the sort gives every row its own place.' => 'Ajouter une colonne unique à la fin du tri donne à chaque ligne sa propre place.',
     'When the user chooses the sort column, add the unique column after their choice, whatever it is.' => 'Quand l\'utilisateur choisit la colonne de tri, ajoutez la colonne unique après son choix, quel qu\'il soit.',
     'Add a unique column at the end of the ORDER BY of a paginated query' => 'Ajouter une colonne unique à la fin de l\'ORDER BY d\'une requête paginée',
+    'This time it returned %d rows.' => 'Cette fois, elle a renvoyé %d lignes.',
     // FlushInLoopCodeAnalyzer
     'flush() in a Loop Without clear(): %s' => 'flush() dans une boucle sans clear() : %s',
     '{method} calls flush() on each turn of a loop and never clears the EntityManager.' => '{method} appelle flush() à chaque tour de boucle et ne vide jamais l\'EntityManager.',

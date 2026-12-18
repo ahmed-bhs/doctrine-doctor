@@ -39,6 +39,8 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
 {
     use QueryFieldAccessorTrait;
 
+    private const int SHORT_LIST_ROWS = 50;
+
     public function __construct(
         private readonly SuggestionFactoryInterface $suggestionFactory,
         private readonly SqlStructureExtractor $sqlExtractor = new SqlStructureExtractor(),
@@ -105,6 +107,12 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
                         // not by data volume. If they ever slow down the executionTime guard will re-enable the warning.
                         if ($executionTime < $this->minExecutionTimeMs
                             && $this->hasFkEqualityWhereClause($sql)) {
+                            continue;
+                        }
+
+                        // A short list shown whole needs its sort and no LIMIT: only the volume makes it a problem.
+                        $rowCount = $this->rowCountOf($query);
+                        if (null !== $rowCount && $rowCount <= self::SHORT_LIST_ROWS && $executionTime < $this->minExecutionTimeMs) {
                             continue;
                         }
 
@@ -183,6 +191,10 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
             $executionTime,
             $context,
         );
+        $rowCount = $this->rowCountOf($query);
+        if (null !== $rowCount) {
+            $description .= sprintf(' This time it returned %d rows.', $rowCount);
+        }
 
         $issueData = new IssueData(
             type: 'order_by_without_limit',
@@ -266,6 +278,13 @@ class OrderByWithoutLimitAnalyzer implements \AhmedBhs\DoctrineDoctor\Analyzer\A
         }
 
         return 'unknown';
+    }
+
+    private function rowCountOf(array|object $query): ?int
+    {
+        $rowCount = is_array($query) ? ($query['rowCount'] ?? null) : ($query->rowCount ?? null);
+
+        return is_int($rowCount) ? $rowCount : null;
     }
 
     /**

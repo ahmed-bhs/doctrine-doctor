@@ -476,6 +476,18 @@ final class OrderByWithoutLimitAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_a_short_list_shown_whole_and_names_the_rows_of_a_long_one(): void
+    {
+        $short = QueryDataBuilder::create()->addQueryWithRowCount('SELECT * FROM domain ORDER BY name ASC', 12, 0.001)->build();
+        self::assertCount(0, $this->analyzer->analyze($short), 'a dozen rows shown whole need no LIMIT');
+
+        $long = QueryDataBuilder::create()->addQueryWithRowCount('SELECT * FROM orders ORDER BY created_at DESC', 500, 0.001)->build();
+        $issues = $this->analyzer->analyze($long)->toArray();
+        self::assertCount(1, $issues);
+        self::assertStringContainsString('500 rows', $issues[0]->getDescription());
+    }
+
+    #[Test]
     public function it_detects_get_single_result_as_single_result_context(): void
     {
         // getSingleResult should also be detected as single_result context

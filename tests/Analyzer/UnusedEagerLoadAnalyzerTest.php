@@ -365,6 +365,25 @@ final class UnusedEagerLoadAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_reports_two_loaded_collections_but_not_collections_joined_only_to_filter(): void
+    {
+        $analyzer = new UnusedEagerLoadAnalyzer(
+            \AhmedBhs\DoctrineDoctor\Tests\Integration\PlatformAnalyzerTestHelper::createTestEntityManager([__DIR__ . '/../Fixtures/Entity']),
+            new IssueFactory(),
+            new SuggestionFactory(new PhpTemplateRenderer()),
+        );
+        $joins = ' FROM users u0_ LEFT JOIN blog_posts b1_ ON u0_.id = b1_.author_id LEFT JOIN orders o2_ ON u0_.id = o2_.user_id';
+        $titles = static fn (string $sql): array => array_map(
+            static fn ($issue): string => $issue->getTitle(),
+            $analyzer->analyze(QueryDataBuilder::create()->addQuery($sql, 0.010)->build())->toArray(),
+        );
+
+        self::assertContains('Over-Eager Loading: 2 collection JOINs in one query', $titles('SELECT u0_.id AS id_0, b1_.id AS id_1, o2_.id AS id_2' . $joins));
+        // Only the users are loaded: the joins filter them, Doctrine hydrates each user once.
+        self::assertNotContains('Over-Eager Loading: 2 collection JOINs in one query', $titles('SELECT u0_.id AS id_0' . $joins . ' WHERE b1_.id = ? AND o2_.id = ?'));
+    }
+
+    #[Test]
     public function it_detects_over_eager_loading_with_many_joins(): void
     {
         $sql = 'SELECT a.id FROM article a '

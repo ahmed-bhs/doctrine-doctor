@@ -400,7 +400,9 @@ class UnusedEagerLoadAnalyzer implements AnalyzerInterface
         $detector = $this->collectionJoinDetector();
 
         foreach ($joins as $join) {
-            if ($detector->isCollectionJoin($join, $metadataMap, $sql, $fromTable)) {
+            // A collection joined only to filter is not loaded: Doctrine hydrates each root once.
+            if ($this->sqlExtractor->selectLoads($sql, $join['alias'] ?? $join['table'])
+                && $detector->isCollectionJoin($join, $metadataMap, $sql, $fromTable)) {
                 ++$collectionCount;
             }
         }

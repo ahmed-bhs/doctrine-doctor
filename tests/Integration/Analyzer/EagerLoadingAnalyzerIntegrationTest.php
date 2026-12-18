@@ -95,7 +95,7 @@ final class EagerLoadingAnalyzerIntegrationTest extends DatabaseTestCase
 
         // Simulate a query with multiple joins
         $dql = <<<DQL
-        SELECT p, a
+        SELECT p, a, posts, orders, comments
         FROM AhmedBhs\DoctrineDoctor\Tests\Fixtures\Entity\BlogPost p
         JOIN p.author a
         LEFT JOIN a.posts posts

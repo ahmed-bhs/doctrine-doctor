@@ -65,6 +65,19 @@ final class EagerLoadingAnalyzerTest extends TestCase
     }
 
     #[Test]
+    public function it_counts_only_the_joined_tables_the_select_loads(): void
+    {
+        $joins = ' FROM users u JOIN posts p ON p.user_id = u.id JOIN comments c ON c.post_id = p.id'
+            . ' JOIN likes l ON l.comment_id = c.id JOIN tags t ON t.post_id = p.id';
+
+        $filtering = $this->analyzer->analyze(QueryDataBuilder::create()->addQuery('SELECT u.id, u.name' . $joins . ' WHERE t.name = ? AND l.id > 0 LIMIT 1', 0.050)->build());
+        self::assertCount(0, $filtering->toArray(), 'joins that only filter load nothing');
+
+        $loading = $this->analyzer->analyze(QueryDataBuilder::create()->addQuery('SELECT u.id, p.title, c.body, l.id, t.name' . $joins, 0.050)->build());
+        self::assertSame(['Excessive Eager Loading: 4 JOINs'], array_map(static fn ($issue): string => $issue->getTitle(), $loading->toArray()));
+    }
+
+    #[Test]
     public function it_does_not_detect_joins_below_threshold(): void
     {
         // Arrange: Query with only 3 JOINs (below threshold)
@@ -383,7 +396,7 @@ final class EagerLoadingAnalyzerTest extends TestCase
         // But in practice, regex \bJOIN\b should not match inside strings
         $queries = QueryDataBuilder::create()
             ->addQuery(
-                "SELECT 'JOIN is a keyword' as note FROM users
+                "SELECT 'JOIN is a keyword' as note, posts.title, comments.body, likes.id, tags.name FROM users
                 JOIN posts ON posts.user_id = users.id
                 JOIN comments ON comments.post_id = posts.id
                 JOIN likes ON likes.comment_id = comments.id
@@ -395,11 +408,8 @@ final class EagerLoadingAnalyzerTest extends TestCase
         // Act
         $issues = $this->analyzer->analyze($queries);
 
-        // Assert: Should count actual JOINs (4), not the one in string
-        // Note: Current implementation uses \bJOIN\b which will match inside strings too
-        // This test documents current behavior
-        $issuesArray = $issues->toArray();
-        self::assertGreaterThan(0, count($issuesArray));
+        // Assert: the 4 joins the SELECT loads, not the word in the string
+        self::assertSame(['Excessive Eager Loading: 4 JOINs'], array_map(static fn ($issue): string => $issue->getTitle(), $issues->toArray()));
     }
 
     #[Test]
