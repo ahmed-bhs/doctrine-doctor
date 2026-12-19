@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.27.2] - 2026-12-19
+
 ### Added
 
 - **A bookmark to turn Doctrine Doctor on or off**: Firefox removes an unsigned extension on each restart. The bookmark in `browser-extension/README.md` sets the same cookie, for a year, in any browser.
