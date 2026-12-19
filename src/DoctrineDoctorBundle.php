@@ -17,6 +17,7 @@ use AhmedBhs\DoctrineDoctor\Collector\AnalysisResultStore;
 use AhmedBhs\DoctrineDoctor\DependencyInjection\Compiler\AnalyzerExecutionModePass;
 use AhmedBhs\DoctrineDoctor\DependencyInjection\Compiler\ConditionalLoggerPass;
 use AhmedBhs\DoctrineDoctor\DependencyInjection\Compiler\RemoveOrmServicesPass;
+use AhmedBhs\DoctrineDoctor\Infrastructure\Cache\SqlParserCache;
 use AhmedBhs\DoctrineDoctor\Translation\Translator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -57,6 +58,11 @@ class DoctrineDoctorBundle extends Bundle
             Translator::setLocale(\is_string($locale) ? $locale : 'en');
         }
 
+        if ($this->container?->hasParameter('kernel.cache_dir')) {
+            $cacheDir = $this->container->getParameter('kernel.cache_dir');
+            SqlParserCache::useDirectory(\is_string($cacheDir) ? $cacheDir . '/doctrine_doctor/sql' : null);
+        }
+
         // Collectors loaded from the profiler storage have no services: give them
         // access to the results of deferred analyses (AnalysisTiming::OnView)
         if ($this->container?->has(AnalysisResultStore::class)) {
@@ -70,6 +76,7 @@ class DoctrineDoctorBundle extends Bundle
     public function shutdown(): void
     {
         AnalysisResultStore::useAsDefault(null);
+        SqlParserCache::useDirectory(null);
     }
 
     public function build(ContainerBuilder $container): void
